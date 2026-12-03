@@ -53,6 +53,8 @@ All roles use the same web app. The role depends on the code the person joins wi
 | R-8 | The host sets the maximum number of players when creating a lobby (default 5). A join beyond the limit is refused with a clear message. A disconnected player keeps their place. | Brief (limit, default 5), Proposed (refusal, keeping a disconnected player's place) | 1 |
 | R-9 | The display shows a QR code next to the join address and lobby code. Scanning it opens the join page with the lobby code already filled in, so the player only types a name. Typing the address by hand still works. | Brief | 1 |
 | R-10 | The QR code is large on the lobby screen. While seats are free, a small one stays in a corner of the board so latecomers can join. | Proposed | 1 |
+| R-11 | One game has one host: exactly one device holds the host controls at a time, either the single-device display or the controller. While that device is connected, nobody else can claim the host spot with the host code. When it leaves or disconnects, the host code can claim the spot again, and the same device can always rejoin with its own session. The shared display can stay a display while a controller holds the controls (R-3). | Brief | 4 |
+| R-12 | A game that has been idle for 30 minutes with no host device connected ends, and its code is freed. | Brief | 4 |
 
 ---
 
@@ -97,6 +99,8 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-14 | In setup the host turns steals on or off (default on). With steals off, only the first buzz counts and a wrong answer ends the question with no points. | Brief | 3 |
 | G-15 | Once anyone has buzzed, a question can only end by being judged Right or Wrong; the host can't close it. If nobody buzzes within 15 seconds of the question being shown, the host gets a Close button (no points) so the game can go on. Players can still buzz until the host uses it. | Brief | 3 |
 | G-16 | With steals on and wagering on, the buzz order is settled before betting. After the first buzz the queue for #2 is open; it closes at the second buzz, or 5 seconds after the first if nobody buzzes second. Betting opens when the queue closes, and no buzzes count after that. Screens describe this as the queue being open or closed, not as a steal, because #2 only answers if #1 is wrong. | Brief (wait for #2; queue wording), Proposed (5 s) | 3 |
+| G-18 | The host can start again with the same players and settings: **Play again** on the final standings, and **Restart** during a game after a confirmation. Scores reset and the game goes back to the lobby. | Brief | 4 |
+| G-19 | A replay picks different questions. Questions already played in this lobby are avoided while unplayed ones remain. Where a column has run out, it reuses earlier questions, and the setup screen says so. | Brief (different questions), Proposed (reuse when out) | 4 |
 
 ---
 
@@ -150,6 +154,8 @@ A player with 0 points at that moment passes automatically and their score does 
 | C-9 | Picking a whole category gives one column drawing on all its questions, sub-categories included. A category and one of its own sub-categories can't both be columns. | Proposed | 2 |
 | C-10 | Each column has one question per point value. Where a column has several questions at a value, one is picked at random when the game starts. | Proposed | 2 |
 | C-11 | Only host devices can export a set, because sets contain answers (R-6). Imports are limited to 1 MB per file, and the host can delete imported sets; built-in sets can't be deleted. | Proposed | 2 |
+| C-12 | Only the device holding a game's host controls (R-11) can import, export or delete question sets, or use the editor. Display-only screens and players can't. | Brief | 4 |
+| C-13 | The host can write question sets in the app: create a set and edit its categories, sub-categories, questions, answers and values. Imported sets can be edited the same way. Built-in sets stay read-only, but can be copied into a new editable set. Saved sets are checked like imports (C-4, C-11). | Brief (editor; copy built-ins) | 5 |
 
 ---
 
@@ -180,7 +186,8 @@ A player with 0 points at that moment passes automatically and their score does 
 | 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
 | 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-11 |
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
-| 4 — Game-night polish | Screens stay awake during a game | N-11–N-13 |
+| 4 — Game-night polish | Screens stay awake during a game; one host per game; library locked to that host; restart and replay with new questions | N-11–N-13, R-11, R-12, C-12, G-18, G-19 |
+| 5 — Authoring | In-app question editor | C-13 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 
@@ -195,6 +202,9 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-03 | What does "only one host at a time" mean? | One game = one host: one device holds the controls; others can't claim the spot unless that device leaves. Library changes are limited to that device. | R-11, C-12 |
+| 2026-12-03 | When does an abandoned game end? | After 30 minutes idle with no host device connected. | R-12 |
+| 2026-12-03 | Restart, replay and the editor | Play again after game over and Restart mid-game (with a confirm), with new questions; the editor covers new and imported sets, and built-ins can be copied. | G-18, G-19, C-13 |
 | 2026-12-03 | Wording, passing, and closing unbuzzed questions | Screens say "queue open/closed" rather than "steal". A 0 bet is a pass. Close appears only after 15 s with no buzz. | G-15, G-16, W-3 |
 | 2026-12-03 | How do steals and betting interact? | Steals on: only #1 and #2 count; one steal; betting waits for #2 (or 5 s). Steals off: only #1 counts; betting opens at the first buzz. #2 may bet, capped by W-10. | G-9, G-14, G-16, W-1, W-2 |
 | 2026-12-03 | Can bets change? Can a question be closed unjudged? | Bets are final once placed. Once anyone buzzes, the question must be judged; it can only be closed with no buzz. | W-13, G-15 |
