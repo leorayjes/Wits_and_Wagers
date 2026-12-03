@@ -104,7 +104,7 @@ Merged to `main` on 2026-12-03.
 
 ## Phase 3 — Wagering
 
-Branch: `phase-3/wagering`.
+Merged to `main` on 2026-12-03.
 
 ### Decisions
 - [x] Resolve open questions: wagering all game when turned on; one betting round on the first answer; steals become a setup option with a payout cap; display reveals results; bonus value sets the cap; 20 s default timer (W-1, W-3, W-9–W-12, G-14; SPEC §7)
@@ -138,6 +138,7 @@ Branch: `phase-3/wagering`.
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Phase 3 merged to `main`; AD-18 Accepted | W-1–W-13, G-14–G-16 |
 | 2026-12-03 | Queue wording instead of "steal"; a 0 bet is a pass; Close only after 15 s with no buzz | G-15, G-16, W-3 |
 | 2026-12-03 | Phase 3 revised: one steal, betting waits for #2, bets final, judged questions can't be closed | G-9, G-15, G-16, W-1, W-2, W-7, W-13 |
 | 2026-12-03 | Phase 3 on `phase-3/wagering`: private betting rounds, steals option, steal payout cap | W-1–W-13, G-14 |

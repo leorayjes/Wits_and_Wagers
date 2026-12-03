@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1 and 2 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-17 are Accepted; AD-18 is Proposed (Phase 3, on `phase-3/wagering`).
+**Status:** Phases 1–3 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-18 are Accepted.
 
 ---
 
@@ -351,7 +351,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-18 — Wagering is a server-timed phase, with bets settled on the first answer
 
-- **Status:** Proposed · **Serves:** W-1–W-13, G-9, G-14–G-16, R-6 (on-screen queue wording: G-16)
+- **Status:** Accepted · **Serves:** W-1–W-13, G-9, G-14–G-16, R-6 (on-screen queue wording: G-16)
 - **Context:** Bets must stay private until the answer is judged (W-6), must not stall the game, and must keep answering worth more than betting (W-3, W-10).
 - **Decision:**
   - **When betting happens:** betting waits until the buzz order is settled, so no money goes down while the steal slot is still open (W-1, G-16). Only the buzzes that can matter count: #1, plus #2 with steals on (G-9, G-14).
