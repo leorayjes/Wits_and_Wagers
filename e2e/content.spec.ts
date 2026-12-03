@@ -37,9 +37,7 @@ test('imports, exports, mixes in a sub-category column, and reveals a bonus (C-4
   await expect(game.panel.getByText(`Imported "${set.name}".`)).toBeVisible();
 
   // Replace the default board with one sub-category and the imported category (C-5, C-8).
-  for (const name of ['Science', 'Geography', 'History', 'Movies & TV', 'Food & Drink', 'Sports']) {
-    await game.setChecked(new RegExp(`^${name.replace('&', '\\&')} \\(`), false);
-  }
+  await game.clearDefaultBoard();
   await game.panel.locator('summary', { hasText: 'Nature & Space' }).click();
   await game.setChecked(/^Birds \(/, true);
   const imported = game.panel.locator('details', { hasText: set.name });

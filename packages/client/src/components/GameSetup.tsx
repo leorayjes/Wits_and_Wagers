@@ -14,6 +14,7 @@ import {
 import { MAX_WAGER_SECONDS, MIN_WAGER_SECONDS } from '@wits/shared/wagers';
 import { type ChangeEvent, useState } from 'react';
 import { socket } from '../socket';
+import { copyDraft, type Draft, newDraft, QuestionEditor } from './QuestionEditor';
 
 /** "Animals: Birds" for a sub-category column, "Science" for a whole category. */
 export function columnLabels(catalog: CatalogSet[]): Map<string, string> {
@@ -30,16 +31,21 @@ export function columnLabels(catalog: CatalogSet[]): Map<string, string> {
 export function GameSetup({
   setup,
   catalog,
+  sharedScreen,
   busy,
   act,
 }: {
   setup: Setup;
   catalog: CatalogSet[];
+  /** Single-device mode: the editor warns that answers may be on the TV. */
+  sharedScreen: boolean;
   busy: boolean;
   act: (action: HostAction) => Promise<void>;
 }) {
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
   const [working, setWorking] = useState(false);
+  // SPEC C-13: the set open in the editor, if any.
+  const [editing, setEditing] = useState<{ draft: Draft; replaceId: string | null } | null>(null);
   const selected = new Set(setup.columns);
   const disabled = busy || working;
 
@@ -107,6 +113,34 @@ export function GameSetup({
     });
   };
 
+  /** Loads a set's questions (host only) to edit it, or to copy a built-in one (C-13). */
+  const openInEditor = (set: CatalogSet) =>
+    run(async () => {
+      const result = await socket.emitWithAck('host:exportSet', { setId: set.id });
+      if (!result.ok) throw new Error(result.message);
+      const full = JSON.parse(result.data.json) as Draft;
+      setEditing(
+        set.builtIn
+          ? { draft: copyDraft(full), replaceId: null }
+          : { draft: full, replaceId: set.id },
+      );
+      return null;
+    });
+
+  if (editing) {
+    return (
+      <QuestionEditor
+        initial={editing.draft}
+        replaceId={editing.replaceId}
+        sharedScreen={sharedScreen}
+        onDone={(saved) => {
+          setEditing(null);
+          if (saved) setNote({ text: `Saved "${saved}".`, error: false });
+        }}
+      />
+    );
+  }
+
   return (
     <section className="setup">
       <h3>
@@ -169,6 +203,9 @@ export function GameSetup({
             ))}
           </ul>
           <div className="setup-set-actions">
+            <button className="link" disabled={disabled} onClick={() => openInEditor(set)}>
+              {set.builtIn ? 'Copy' : 'Edit'}
+            </button>
             <button className="link" disabled={disabled} onClick={() => exportSet(set)}>
               Export
             </button>
@@ -299,7 +336,13 @@ export function GameSetup({
         </select>
       </label>
 
-      <h3>Import a question set</h3>
+      <h3>Write or import a question set</h3>
+      <button
+        disabled={disabled}
+        onClick={() => setEditing({ draft: newDraft(), replaceId: null })}
+      >
+        New set
+      </button>
       <input
         type="file"
         accept=".json,application/json"

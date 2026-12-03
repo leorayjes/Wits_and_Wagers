@@ -65,6 +65,10 @@ A quick tunnel's address changes every run. Use a named tunnel for a stable host
 
 **Buzzer fairness (N-7):** buzz order is the order the server *receives* buzzes. Players on your Wi-Fi reach the server faster than players coming through the tunnel. If you mix the two, tell everyone to join through the same address (the QR already points everyone at one address).
 
+### Writing questions
+
+In the lobby, the host's setup panel has **New set**, plus **Edit** on imported sets and **Copy** on built-in ones (C-13). Saved sets are checked like imports and kept on the server for future games. If the board is on a shared screen, write questions on a controller device, so nobody sees the answers.
+
 ### Configuration
 
 | Variable | Default | Purpose |

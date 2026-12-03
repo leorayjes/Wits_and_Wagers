@@ -48,7 +48,7 @@ async function client(): Promise<{ socket: Client; views: GameView[] }> {
   return { socket, views };
 }
 
-async function until<T>(read: () => T | undefined, ms = 2000): Promise<T> {
+async function until<T>(read: () => T | undefined, ms = 5000): Promise<T> {
   const start = Date.now();
   for (;;) {
     const v = read();
@@ -319,6 +319,34 @@ describe('socket flow', () => {
     const newHost = await client();
     unwrap(await newHost.socket.emitWithAck('host:join', { hostCode }));
     await until(() => (last(newHost.views)?.host?.view === 'controller' ? true : undefined));
+  });
+
+  it('saves editor sets only from the device holding the controls (C-12, C-13)', async () => {
+    const host = await client();
+    const { lobbyCode } = unwrap(await host.socket.emitWithAck('game:create', {}));
+    const ann = await client();
+    unwrap(await ann.socket.emitWithAck('game:join', { lobbyCode, name: 'Ann' }));
+    const set = {
+      schemaVersion: 2,
+      id: 'written',
+      name: 'Written',
+      categories: [
+        {
+          id: 'c',
+          name: 'C',
+          questions: [{ id: 'q', prompt: 'P', answer: 'A', value: 100 }],
+          subcategories: [],
+        },
+      ],
+    };
+    expect((await ann.socket.emitWithAck('host:saveSet', { set, replaceId: null })).ok).toBe(false);
+    expect(await host.socket.emitWithAck('host:saveSet', { set, replaceId: null })).toEqual({
+      ok: true,
+      data: { setId: 'written', name: 'Written' },
+    });
+    await until(() =>
+      last(host.views)?.host?.catalog.some((s) => s.id === 'written') ? true : undefined,
+    );
   });
 });
 

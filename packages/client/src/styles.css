@@ -963,3 +963,41 @@ button.board-cell:hover {
   border-radius: 8px;
   text-align: center;
 }
+
+/* ---------- Question editor (SPEC C-13) ---------- */
+.editor {
+  display: grid;
+  gap: 0.6rem;
+}
+.editor h3 {
+  margin: 0;
+}
+.editor-category,
+.editor-sub {
+  border: 1px solid #3a46a8;
+  border-radius: 8px;
+  padding: 0.6rem;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.editor-sub {
+  border-style: dashed;
+}
+.editor-questions {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.editor-question {
+  display: grid;
+  grid-template-columns: 1fr 1fr 4.5rem auto;
+  gap: 0.3rem;
+  align-items: center;
+}
+.editor input.invalid,
+.editor .invalid {
+  border-color: var(--bad);
+  outline: 2px solid var(--bad);
+}

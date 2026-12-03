@@ -52,7 +52,13 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
             </span>
           </div>
           {view.host && (
-            <GameSetup setup={view.host.setup} catalog={view.host.catalog} busy={busy} act={act} />
+            <GameSetup
+              setup={view.host.setup}
+              catalog={view.host.catalog}
+              sharedScreen={view.host.view === 'both'}
+              busy={busy}
+              act={act}
+            />
           )}
           <button
             className="primary big"

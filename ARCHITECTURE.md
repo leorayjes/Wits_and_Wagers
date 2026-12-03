@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–3 and screen wake (Phase 4) are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-19 are Accepted. AD-20 is Proposed (on `feature/single-host`). AD-21 and AD-22 are Proposed designs for work not yet started.
+**Status:** Phases 1–3 and screen wake (Phase 4) are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-19 are Accepted. AD-20 is Proposed (on `feature/single-host`), AD-21 (on `feature/replay`) and AD-22 (on `feature/question-editor`).
 
 ---
 
@@ -474,16 +474,27 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-22 — The question editor edits a draft and saves through import validation
 
-- **Status:** Proposed (not started; `feature/question-editor`) · **Serves:** C-13, C-12, C-4, C-11
+- **Status:** Proposed (on `feature/question-editor`, built on `feature/single-host`) · **Serves:** C-13, C-12, C-4, C-11
 - **Decision:**
-  - A host-only editor screen edits a draft question set in the browser.
-  - Saving sends the whole set over the socket (`host:saveSet`). The server validates it with the same schema and limits as imports, and writes it to `data/question-sets/`.
-  - "Copy" on a built-in set loads it as a draft under a new id.
-  - Saving over an imported set replaces it. Games already started keep their board snapshot (AD-17).
-  - Errors come back with their paths, so the editor can mark the fields they refer to.
+  - **Where it is:** in lobby setup, the device holding the controls gets **New set**, **Edit** (imported sets) and **Copy** (built-in sets).
+  - **Editing:** the editor (`QuestionEditor.tsx`) edits a draft in the browser:
+    - the set name;
+    - categories and sub-categories;
+    - questions, with prompt, answer and points.
+    - New items get random ids.
+    - Opening a set loads it through `host:exportSet`, so answers still only reach the holder (R-6).
+  - **Copying:** **Copy** gives a built-in set a new id and "(copy)" name, so the original stays read-only.
+  - **Saving:** `host:saveSet { set, replaceId }` goes through the same `holder()` check as other host powers (C-12). On the server, `QuestionLibrary.saveSet`:
+    - validates the draft with the same schema and limits as imports;
+    - refuses built-in ids, an id change on an existing set, and a new set whose id already exists;
+    - writes the result to `data/question-sets/`.
+  - **Errors:** they come back as `path: message` lines. The editor outlines each field whose path matches and lists the messages.
+  - **Running games:** they keep their board snapshot (AD-17).
+  - **Shared screens:** in single-device mode the editor warns that the screen may be shared, because answers typed there are visible.
 - **Pros:**
   - One validation path for imports and edits.
   - Built-in content stays untouched.
+  - No new storage.
 - **Cons:**
-  - Whole-set saves are simple but last-write-wins: if two hosts edit the same imported set at once, one overwrites the other.
-
+  - Whole-set saves are last-write-wins: if two hosts edit the same imported set at once, one overwrites the other.
+  - The editor fits a narrow side panel, so long sets mean scrolling.

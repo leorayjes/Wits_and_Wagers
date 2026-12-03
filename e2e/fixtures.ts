@@ -57,6 +57,25 @@ export class Table {
     await expect(box).toBeChecked({ checked });
   }
 
+  /**
+   * Unticks the default board (the built-in Starter Set's six categories). Scoped to that
+   * set, because copies of it made by other tests have the same category names.
+   */
+  async clearDefaultBoard(): Promise<void> {
+    const starter = this.panel.locator('details', { hasText: 'Starter Set' }).first();
+    for (const name of [
+      'Science',
+      'Geography',
+      'History',
+      'Movies & TV',
+      'Food & Drink',
+      'Sports',
+    ]) {
+      const label = new RegExp('^' + name.replace('&', '[&]') + ' [(]');
+      await this.setChecked(label, false, starter);
+    }
+  }
+
   /** New games get one random bonus by default (C-6); turn it off where scores are exact. */
   async noBonus(): Promise<void> {
     const count = this.panel.locator('.stepper-value');

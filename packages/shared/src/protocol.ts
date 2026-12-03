@@ -91,6 +91,11 @@ export interface ClientToServerEvents {
   'host:importSet': (req: { json: string }, ack: Ack<{ setId: string; name: string }>) => void;
   'host:exportSet': (req: { setId: string }, ack: Ack<{ fileName: string; json: string }>) => void;
   'host:deleteSet': (req: { setId: string }, ack: Ack<null>) => void;
+  // SPEC C-13: save a set written in the editor (replaceId = the imported set it edits).
+  'host:saveSet': (
+    req: { set: unknown; replaceId: string | null },
+    ack: Ack<{ setId: string; name: string }>,
+  ) => void;
 }
 
 export interface ServerToClientEvents {

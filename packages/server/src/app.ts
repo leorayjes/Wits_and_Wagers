@@ -332,6 +332,21 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       ack(opts.library.exportSet(req.setId));
     });
 
+    socket.on('host:saveSet', async (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = holder(socket); // R-11, C-12
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
+      const replaceId = typeof req?.replaceId === 'string' ? req.replaceId : null;
+      try {
+        const result = await opts.library.saveSet(req?.set, replaceId);
+        if (!result.ok) return ack(result);
+        ack(ok({ setId: result.data.id, name: result.data.name }));
+        broadcastAll();
+      } catch (err) {
+        ack(fail('BAD_REQUEST', `Could not save the set: ${(err as Error).message}`));
+      }
+    });
+
     socket.on('host:deleteSet', async (req, ack) => {
       if (typeof ack !== 'function') return;
       const ctx = holder(socket); // R-11, C-12

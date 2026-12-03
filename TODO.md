@@ -179,10 +179,10 @@ Branch: `feature/replay` (AD-21).
 
 Branch: `feature/question-editor` (AD-22).
 
-- [ ] Editor screen for the device holding the controls: sets, categories, sub-categories, questions, answers, values (C-13, C-12)
-- [ ] Create new sets, edit imported sets, copy a built-in set into a new editable one (C-13)
-- [ ] Save through the server with the same validation as imports; show errors next to the fields (C-13, C-4, C-11)
-- [ ] Tests: unit, socket and browser tests for create, edit, copy and validation errors (C-13)
+- [x] Editor screen for the device holding the controls: sets, categories, sub-categories, questions, answers, values; a warning on shared single-device screens (C-13, C-12)
+- [x] Create new sets, edit imported sets, copy a built-in set into a new editable one (C-13)
+- [x] Save through the server with the same validation as imports; outline the fields the errors point to (C-13, C-4, C-11)
+- [x] Tests: library and socket tests for save rules and permissions; browser tests for writing and playing a set, a field error, and copying a built-in (51/51 browser runs on repeat) (C-13)
 
 ## Backlog — ideas not yet in the spec
 
@@ -197,6 +197,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | In-app question editor, on `feature/question-editor` (built on `feature/single-host`) | C-13, C-12 |
 | 2026-12-03 | One host per game with hand-over; library locked to the controls holder; abandoned games end after 30 min, on `feature/single-host` | R-11, R-12, C-12 |
 | 2026-12-03 | Timing settings merged to `main` | G-15–G-17 |
 | 2026-12-03 | Spec: one host per game, library locked to the host, restart/replay with new questions, in-app editor | R-11, R-12, C-12, C-13, G-18, G-19 |

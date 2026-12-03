@@ -155,20 +155,9 @@ export class QuestionLibrary {
     } catch (err) {
       return fail('BAD_REQUEST', `That file is not valid JSON: ${(err as Error).message}`);
     }
-    const parsed = parseQuestionSet(data);
-    if (!parsed.ok) {
-      const shown = parsed.errors.slice(0, 10);
-      const more = parsed.errors.length - shown.length;
-      return fail(
-        'BAD_REQUEST',
-        [
-          'That file is not a valid question set:',
-          ...shown,
-          ...(more > 0 ? [`…and ${more} more`] : []),
-        ].join('\n'),
-      );
-    }
-    const set = parsed.set;
+    const checked = this.check(data, 'That file is not a valid question set:');
+    if (!checked.ok) return checked;
+    const set = checked.data;
     const existing = this.entries.get(set.id);
     if (existing?.builtIn) {
       return fail('NOT_ALLOWED', `"${set.id}" is a built-in set. Give your set a different id.`);
@@ -176,14 +165,61 @@ export class QuestionLibrary {
     if (existing) {
       return fail('NOT_ALLOWED', `A set with id "${set.id}" is already imported. Delete it first.`);
     }
+    return this.store(set);
+  }
+
+  /**
+   * SPEC C-13: saves a set written in the editor, with the same checks as an import (C-4,
+   * C-11). `replaceId` saves over an imported set (its id can't change); null creates a set.
+   */
+  async saveSet(data: unknown, replaceId: string | null): Promise<Result<QuestionSet>> {
+    if (!this.importDir) return fail('NOT_ALLOWED', 'Saving sets is turned off on this server.');
+    if (Buffer.byteLength(JSON.stringify(data ?? null), 'utf8') > MAX_IMPORT_BYTES) {
+      return fail('BAD_REQUEST', `That set is over ${MAX_IMPORT_BYTES / 1_000_000} MB.`);
+    }
+    const checked = this.check(data, 'The set has problems:');
+    if (!checked.ok) return checked;
+    const set = checked.data;
+    const existing = this.entries.get(set.id);
+    if (replaceId !== null) {
+      const target = this.entries.get(replaceId);
+      if (!target) return fail('NOT_FOUND', 'That set no longer exists.');
+      if (target.builtIn) return fail('NOT_ALLOWED', 'Built-in sets are read-only. Copy it first.');
+      if (set.id !== replaceId) return fail('BAD_REQUEST', "A saved set's id can't change.");
+      await this.write(set);
+      this.entries.set(set.id, { set, builtIn: false });
+      return ok(set);
+    }
+    if (existing) return fail('NOT_ALLOWED', `A set with id "${set.id}" already exists.`);
+    return this.store(set);
+  }
+
+  /** Schema check, with the first ten problems as `path: message` lines. */
+  private check(data: unknown, heading: string): Result<QuestionSet> {
+    const parsed = parseQuestionSet(data);
+    if (parsed.ok) return ok(parsed.set);
+    const shown = parsed.errors.slice(0, 10);
+    const more = parsed.errors.length - shown.length;
+    return fail(
+      'BAD_REQUEST',
+      [heading, ...shown, ...(more > 0 ? [`…and ${more} more`] : [])].join('\n'),
+    );
+  }
+
+  /** Adds a new imported set, within the count limit. */
+  private async store(set: QuestionSet): Promise<Result<QuestionSet>> {
     const imported = [...this.entries.values()].filter((e) => !e.builtIn).length;
     if (imported >= MAX_IMPORTED_SETS) {
       return fail('FULL', `This server already holds ${MAX_IMPORTED_SETS} imported sets.`);
     }
-    await mkdir(this.importDir, { recursive: true });
-    await writeFile(this.fileFor(set.id), `${JSON.stringify(set, null, 2)}\n`, 'utf8');
+    await this.write(set);
     this.entries.set(set.id, { set, builtIn: false });
     return ok(set);
+  }
+
+  private async write(set: QuestionSet): Promise<void> {
+    await mkdir(this.importDir!, { recursive: true });
+    await writeFile(this.fileFor(set.id), `${JSON.stringify(set, null, 2)}\n`, 'utf8');
   }
 
   /** SPEC C-4: the set as a v2 JSON file. */

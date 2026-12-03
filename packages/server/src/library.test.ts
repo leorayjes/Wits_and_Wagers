@@ -140,3 +140,43 @@ describe('import, export, delete (C-4, C-11)', () => {
     expect(warnings).toHaveLength(1);
   });
 });
+
+describe('saving from the editor (C-13)', () => {
+  const draft = (id: string, answer = 'A') => ({
+    schemaVersion: 2,
+    id,
+    name: `Draft ${id}`,
+    categories: [
+      {
+        id: 'c',
+        name: 'C',
+        questions: [{ id: 'q', prompt: 'P', answer, value: 100 }],
+        subcategories: [],
+      },
+    ],
+  });
+
+  it('creates a new set, then saves changes over it', async () => {
+    const dir = tempDir();
+    const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: dir });
+    expect((await lib.saveSet(draft('mine'), null)).ok).toBe(true);
+    expect((await lib.saveSet(draft('mine', 'Changed'), 'mine')).ok).toBe(true);
+    const saved = JSON.parse(readFileSync(path.join(dir, 'mine.json'), 'utf8'));
+    expect(saved.categories[0].questions[0].answer).toBe('Changed');
+  });
+
+  it('checks a draft like an import and reports the problem paths', async () => {
+    const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: tempDir() });
+    const r = await lib.saveSet(draft('bad', ''), null);
+    expect(!r.ok && r.message).toMatch(/categories.0.questions.0.answer/);
+  });
+
+  it('never writes over a built-in set, a different id, or an existing id', async () => {
+    const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: tempDir() });
+    expect((await lib.saveSet(draft('starter'), 'starter')).ok).toBe(false);
+    expect((await lib.saveSet(draft('starter'), null)).ok).toBe(false);
+    await lib.saveSet(draft('one'), null);
+    expect((await lib.saveSet(draft('two'), 'one')).ok).toBe(false);
+    expect((await lib.saveSet(draft('one'), null)).ok).toBe(false);
+  });
+});
