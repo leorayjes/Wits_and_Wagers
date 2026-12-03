@@ -167,6 +167,9 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-8 | The initial look copies a Jeopardy board: blue grid, gold values. Original styling can replace it later. | Brief | 1 |
 | N-9 | Self-hostable: the whole game runs as one process on one machine. It is reachable from phones on the same network, and from the internet through a tunnel (e.g. Cloudflare Tunnel) for a portable game night. | Brief | 1 |
 | N-10 | Light enough to run on a small cloud VM (e.g. EC2) or a home machine once ready for regular use. | Brief | 1 |
+| N-11 | Phones keep their screens awake while their player is in a game, from the lobby to final standings, so nobody misses a buzz or a bet because their phone locked. This must work over the plain-HTTP Wi-Fi address as well as over HTTPS (a tunnel). | Brief | 4 |
+| N-12 | The display and controller also keep their screens awake during a game. | Proposed | 4 |
+| N-13 | Where a browser allows no way to keep the screen awake, the game still works, and the phone shows a one-line hint to turn off auto-lock. | Proposed | 4 |
 
 ---
 
@@ -177,6 +180,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
 | 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-11 |
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
+| 4 — Game-night polish | Screens stay awake during a game | N-11–N-13 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 

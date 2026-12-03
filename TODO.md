@@ -135,11 +135,16 @@ Merged to `main` on 2026-12-03.
 - [x] Display: everyone's bet results after the first answer is judged (W-11)
 - [x] Browser smoke test of the revised rules with three phones. Second-buzz wait (no Close button; betting opened on #2, or at 5.4 s with no #2); bet locked once placed; no bet by the 10 s timer counted as 0; one steal capped at the value; #1 wrong with no stealer ended the question; no console errors (G-9, G-15, G-16, W-1–W-13, N-1). Run by hand with Playwright + Edge on 2026-12-03.
 
+## Phase 4 — Game-night polish
+
+- [ ] Keep phone screens awake from the lobby to final standings, over plain-HTTP Wi-Fi as well as HTTPS (N-11)
+- [ ] Keep the display and controller awake too (N-12)
+- [ ] Fall back to a one-line "turn off auto-lock" hint where nothing works (N-13)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
 
-- **Keep phones awake** during a game with the browser's screen wake lock.
 - **Game-night hosting:** a Dockerfile plus EC2 / home-server run steps (N-10), and a named Cloudflare tunnel so the join address stays the same between game nights (N-9, AD-12).
 - **Timing settings:** make the 5 s queue window (G-16) and the 15 s Close delay (G-15) lobby settings instead of fixed values.
 - **Rematch:** start a new game with the same players and settings, without everyone rejoining.
@@ -152,6 +157,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Browser tests merged to `main`; keeping screens awake added to the spec as Phase 4 | T-5, N-11–N-13 |
 | 2026-12-03 | Automated browser tests (Playwright) locally and in CI | T-5 |
 | 2026-12-03 | Phase 3 merged to `main`; AD-18 Accepted | W-1–W-13, G-14–G-16 |
 | 2026-12-03 | Queue wording instead of "steal"; a 0 bet is a pass; Close only after 15 s with no buzz | G-15, G-16, W-3 |
