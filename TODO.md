@@ -148,7 +148,7 @@ Screen wake merged to `main` on 2026-12-03.
 
 ### Timing settings
 
-Branch: `feature/timing-settings`.
+Merged to `main` on 2026-12-03.
 
 - [x] Queue window and close delay as lobby settings, validated on the server (G-15, G-16, G-17)
 - [x] Setup controls for both (the queue control is greyed out unless steals and wagering are both on), plus the host's Close hint using the chosen delay (G-17)
@@ -196,6 +196,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Timing settings merged to `main` | G-15–G-17 |
 | 2026-12-03 | Spec: one host per game, library locked to the host, restart/replay with new questions, in-app editor | R-11, R-12, C-12, C-13, G-18, G-19 |
 | 2026-12-03 | Queue window and close delay become lobby settings, on `feature/timing-settings` | G-15–G-17 |
 | 2026-12-03 | Screens stay awake during a game, on `feature/screen-wake` | N-11–N-13 |
