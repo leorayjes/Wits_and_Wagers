@@ -11,6 +11,7 @@ const session = (over: Partial<Session>): Session => ({
   playerId: null,
   hostView: null,
   sockets: new Set(),
+  offerUntil: null,
   ...over,
 });
 

@@ -28,6 +28,20 @@ export interface Session {
   hostView: HostView | null;
   /** Ids of sockets currently bound to this session. */
   sockets: Set<string>;
+  /** While in the future, one other device may claim this session's host controls (R-11). */
+  offerUntil: number | null;
+}
+
+/** How long a hand-over stays open after the holder shows the host code (SPEC R-11). */
+export const HANDOFF_MS = 2 * 60 * 1000;
+/** Games with no connected host device end after this much inactivity (SPEC R-12). */
+export const HOSTLESS_IDLE_MS = 30 * 60 * 1000;
+
+/** A session that just lost the host controls to another device. */
+export interface Retired {
+  session: Session;
+  /** True if the session no longer exists (a controller); false if it became display-only. */
+  signedOut: boolean;
 }
 
 export interface ManagerOptions {
@@ -96,15 +110,18 @@ export class GameManager {
     return ok({ game, session });
   }
 
-  /** SPEC R-3: a second host device joins as the controller. */
-  joinAsHost(rawHostCode: string): Result<{ game: Game; session: Session }> {
+  /**
+   * SPEC R-3, R-11: a device joins with the host code to take the controls. Allowed when no
+   * one holds them, when the holder has left, or while the holder has opened a hand-over.
+   */
+  joinAsHost(
+    rawHostCode: string,
+  ): Result<{ game: Game; session: Session; retired: Retired | null }> {
     const hostCode = rawHostCode.trim().toUpperCase();
     const game = [...this.games.values()].find((g) => g.hostCode === hostCode);
     if (!game) return fail('NOT_FOUND', 'That host code does not match a game.');
-    // The shared screen stops receiving answers once a private controller exists (R-6).
-    for (const s of this.sessions.values()) {
-      if (s.lobbyCode === game.lobbyCode && s.hostView === 'both') s.hostView = 'display';
-    }
+    const claim = this.claimControls(game.lobbyCode, null);
+    if (!claim.ok) return claim;
     this.touch(game.lobbyCode);
     const session = this.newSession({
       lobbyCode: game.lobbyCode,
@@ -112,7 +129,60 @@ export class GameManager {
       playerId: null,
       hostView: 'controller',
     });
-    return ok({ game, session });
+    return ok({ game, session, retired: claim.data });
+  }
+
+  /** The host session holding a game's controls (R-11), if any. */
+  controlsHolder(lobbyCode: string): Session | undefined {
+    return [...this.sessions.values()].find((s) => s.lobbyCode === lobbyCode && hasControls(s));
+  }
+
+  /** SPEC R-11: the holder opens a two-minute window for one other device to claim. */
+  offerControls(session: Session): Result<{ until: number }> {
+    if (!hasControls(session)) return fail('NOT_ALLOWED', 'Only the host can hand over.');
+    session.offerUntil = this.now() + HANDOFF_MS;
+    return ok({ until: session.offerUntil });
+  }
+
+  /** Whether `session` is display-only while another connected device holds the controls. */
+  controlsElsewhere(session: Session): boolean {
+    if (session.role !== 'host' || hasControls(session)) return false;
+    const holder = this.controlsHolder(session.lobbyCode);
+    return !!holder && holder.sockets.size > 0;
+  }
+
+  /**
+   * A display-only screen takes the controls back (single-device mode), under the same rules
+   * as a host-code claim (R-11).
+   */
+  takeControls(session: Session): Result<Retired | null> {
+    if (session.role !== 'host') return fail('NOT_ALLOWED', 'Host only.');
+    if (hasControls(session)) return ok(null);
+    const claim = this.claimControls(session.lobbyCode, session);
+    if (!claim.ok) return claim;
+    session.hostView = 'both';
+    return claim;
+  }
+
+  /** Frees the controls for `claimant` (null = a new device), or explains why not. */
+  private claimControls(lobbyCode: string, claimant: Session | null): Result<Retired | null> {
+    const holder = this.controlsHolder(lobbyCode);
+    if (!holder || holder === claimant) return ok(null);
+    const handingOver = holder.offerUntil !== null && holder.offerUntil > this.now();
+    if (holder.sockets.size > 0 && !handingOver) {
+      return fail(
+        'NOT_ALLOWED',
+        'This game already has a host. To hand over, they tap "Host code" on their screen.',
+      );
+    }
+    holder.offerUntil = null;
+    if (holder.hostView === 'controller') {
+      // A controller that loses the spot is signed out, so there is never a second host.
+      this.sessions.delete(holder.token);
+      return ok({ session: holder, signedOut: true });
+    }
+    holder.hostView = 'display'; // the shared screen stays a screen (R-3, R-6)
+    return ok({ session: holder, signedOut: false });
   }
 
   resume(token: string): Result<{ game: Game; session: Session }> {
@@ -145,9 +215,14 @@ export class GameManager {
   /** Removes games idle longer than idleMs (AD-7). Returns the removed lobby codes. */
   sweepIdle(): string[] {
     const cutoff = this.now() - this.idleMs;
+    const hostlessCutoff = this.now() - HOSTLESS_IDLE_MS;
     const removed: string[] = [];
     for (const [code, at] of this.lastActivity) {
-      if (at < cutoff) {
+      const hostConnected = this.sessionsFor(code).some(
+        (s) => s.role === 'host' && s.sockets.size > 0,
+      );
+      // Abandoned games end sooner (R-12); the long cutoff is the backstop (AD-7).
+      if (at < cutoff || (at < hostlessCutoff && !hostConnected)) {
         this.games.delete(code);
         this.lastActivity.delete(code);
         for (const s of this.sessions.values()) {
@@ -167,11 +242,12 @@ export class GameManager {
     return this.games.size;
   }
 
-  private newSession(fields: Omit<Session, 'token' | 'sockets'>): Session {
+  private newSession(fields: Omit<Session, 'token' | 'sockets' | 'offerUntil'>): Session {
     const session: Session = {
       ...fields,
       token: randomBytes(18).toString('base64url'),
       sockets: new Set(),
+      offerUntil: null,
     };
     this.sessions.set(session.token, session);
     return session;
@@ -194,4 +270,11 @@ export class GameManager {
       if (![...this.games.values()].some((g) => g.hostCode === code)) return code;
     }
   }
+}
+
+/** Whether a session holds its game's host controls (SPEC R-11, C-12). */
+export function hasControls(session: Session): boolean {
+  return (
+    session.role === 'host' && (session.hostView === 'both' || session.hostView === 'controller')
+  );
 }

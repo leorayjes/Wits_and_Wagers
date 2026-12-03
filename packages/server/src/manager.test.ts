@@ -68,4 +68,76 @@ describe('GameManager (G-1, R-2, R-3, R-4, AD-7, AD-8)', () => {
     expect(m.gameCount).toBe(0);
     expect(m.resume(created.data.session.token).ok).toBe(false);
   });
+
+  it('ends a game with no host device connected after 30 min idle, sooner than the backstop (R-12)', () => {
+    let now = 0;
+    const m = new GameManager({ library: tinyLibrary(), now: () => now });
+    const hosted = m.createGame();
+    const abandoned = m.createGame();
+    if (!hosted.ok || !abandoned.ok) throw new Error();
+    hosted.data.session.sockets.add('socket-1'); // its host is still connected
+    now = 30 * 60 * 1000 + 1;
+    expect(m.sweepIdle()).toEqual([abandoned.data.game.lobbyCode]);
+    expect(m.gameCount).toBe(1);
+  });
+});
+
+describe('host controls (R-11)', () => {
+  function created() {
+    let now = 0;
+    const m = new GameManager({ library: tinyLibrary(), now: () => now });
+    const r = m.createGame();
+    if (!r.ok) throw new Error();
+    r.data.session.sockets.add('display-socket');
+    return { m, game: r.data.game, display: r.data.session, advance: (ms: number) => (now += ms) };
+  }
+
+  it('starts with the creating screen holding the controls', () => {
+    const { m, game, display } = created();
+    expect(m.controlsHolder(game.lobbyCode)).toBe(display);
+  });
+
+  it('refuses a host-code claim while the holder is connected, unless it hands over', () => {
+    const { m, game, display, advance } = created();
+    expect(m.joinAsHost(game.hostCode).ok).toBe(false);
+    expect(m.offerControls(display).ok).toBe(true);
+    advance(2 * 60 * 1000 + 1); // the window has closed
+    expect(m.joinAsHost(game.hostCode).ok).toBe(false);
+    m.offerControls(display);
+    const claimed = m.joinAsHost(game.hostCode);
+    expect(claimed.ok && claimed.data.retired).toEqual({ session: display, signedOut: false });
+    expect(display.hostView).toBe('display');
+    expect(m.controlsHolder(game.lobbyCode)?.hostView).toBe('controller');
+  });
+
+  it('signs out a controller that is replaced, so its session cannot resume', () => {
+    const { m, game, display } = created();
+    m.offerControls(display);
+    const first = m.joinAsHost(game.hostCode);
+    if (!first.ok) throw new Error();
+    // The first controller isn't connected, so the code claims the spot from it.
+    const second = m.joinAsHost(game.hostCode);
+    expect(second.ok && second.data.retired?.signedOut).toBe(true);
+    expect(m.resume(first.data.session.token).ok).toBe(false);
+  });
+
+  it('lets the display take the controls back only when the controller has gone', () => {
+    const { m, game, display } = created();
+    m.offerControls(display);
+    const ctl = m.joinAsHost(game.hostCode);
+    if (!ctl.ok) throw new Error();
+    ctl.data.session.sockets.add('controller-socket');
+    expect(m.controlsElsewhere(display)).toBe(true);
+    expect(m.takeControls(display).ok).toBe(false);
+    ctl.data.session.sockets.clear();
+    expect(m.takeControls(display).ok).toBe(true);
+    expect(display.hostView).toBe('both');
+  });
+
+  it('only lets the holder offer a hand-over', () => {
+    const { m, game, display } = created();
+    m.offerControls(display);
+    m.joinAsHost(game.hostCode);
+    expect(m.offerControls(display).ok).toBe(false); // display-only now
+  });
 });

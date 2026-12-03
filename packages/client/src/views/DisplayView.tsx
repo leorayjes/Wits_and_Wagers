@@ -4,6 +4,7 @@
 import type { GameView } from '@wits/shared';
 import { useState } from 'react';
 import { Board } from '../components/Board';
+import { HandOver } from '../components/HandOver';
 import { BonusFx } from '../components/BonusFx';
 import { columnLabels } from '../components/GameSetup';
 import { HostControls } from '../components/HostControls';
@@ -21,7 +22,6 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
   const withControls = host.view === 'both';
   const cur = view.current;
   const [soundOn, setSoundOn] = useState(audioReady);
-  const [showHostCode, setShowHostCode] = useState(false);
   const seatsFree = view.players.length < view.maxPlayers;
   const answeringName = view.players.find((p) => p.id === cur?.answeringPlayerId)?.name;
   const title = cur ? `${cur.parentName ? `${cur.parentName}: ` : ''}${cur.categoryName}` : '';
@@ -165,12 +165,15 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
                 Enable sound
               </button>
             )}
-            <button className="link" onClick={() => setShowHostCode((s) => !s)}>
-              {showHostCode ? `Host code: ${host.hostCode}` : 'Host code'}
-            </button>
-            <button className="link" onClick={toggleControls}>
-              {withControls ? 'Hide controls' : 'Show controls'}
-            </button>
+            {/* Only the device holding the controls can hand them over (R-11). */}
+            {withControls && <HandOver host={host} label="Host code" />}
+            {host.controlsElsewhere ? (
+              <span className="muted">Controls are on another device</span>
+            ) : (
+              <button className="link" onClick={toggleControls}>
+                {withControls ? 'Hide controls' : 'Show controls'}
+              </button>
+            )}
             <button className="link" onClick={onLeave}>
               Leave
             </button>

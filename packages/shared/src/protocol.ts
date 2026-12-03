@@ -85,6 +85,8 @@ export interface ClientToServerEvents {
   'player:wager': (req: { side: WagerSide; stake: number }, ack: Ack<null>) => void;
   'host:action': (action: HostAction, ack: Ack<null>) => void;
   'host:setView': (req: { view: HostView }, ack: Ack<null>) => void;
+  // SPEC R-11: the host opens a two-minute window for another device to take the controls.
+  'host:offerControls': (ack: Ack<{ until: number }>) => void;
   // SPEC C-4, C-11: the question library. Host sessions only.
   'host:importSet': (req: { json: string }, ack: Ack<{ setId: string; name: string }>) => void;
   'host:exportSet': (req: { setId: string }, ack: Ack<{ fileName: string; json: string }>) => void;
@@ -93,6 +95,8 @@ export interface ClientToServerEvents {
 
 export interface ServerToClientEvents {
   'game:view': (view: GameView) => void;
+  /** This device's session ended, e.g. another device took over hosting (SPEC R-11). */
+  'session:ended': (reason: string) => void;
 }
 
 // ---- Views (built per device by the server's view projector) ----
@@ -192,6 +196,10 @@ export interface HostInfo {
   hostCode: string;
   /** Address phones should open; encoded in the join QR (SPEC R-9, AD-13). */
   joinUrl: string;
+  /** Another connected device holds the controls; this screen is display-only (R-11). */
+  controlsElsewhere: boolean;
+  /** This device has opened a hand-over that another device may claim (R-11). */
+  handoffOpen: boolean;
   /** Lobby setup (SPEC C-5, C-6). */
   setup: GameSetup;
   /** Every available set's categories, without questions or answers (SPEC C-4, C-5). */

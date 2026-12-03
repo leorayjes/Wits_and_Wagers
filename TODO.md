@@ -158,11 +158,12 @@ Merged to `main` on 2026-12-03.
 
 Branch: `feature/single-host` (AD-20).
 
-- [ ] Track which session holds the host controls; refuse host-code joins while that device is connected; free the spot when it leaves; let it reclaim with its own session (R-11)
-- [ ] The display can't switch its controls back on while a controller holds them (R-11)
-- [ ] Import, export and delete only from the device holding the controls; the setup UI hides them elsewhere (C-12)
-- [ ] End games idle for 30 minutes with no host device connected (R-12)
-- [ ] Tests: unit, socket and browser tests for the claim rules and library permissions (R-11, R-12, C-12)
+- [x] Track which session holds the host controls; refuse host-code joins while that device is connected; free the spot when it leaves; let it reclaim with its own session (R-11)
+- [x] Hand-over: showing the host code on the controlling screen opens a two-minute claim window; the old holder becomes display-only or is signed out (R-11, R-3)
+- [x] The display can't switch its controls back on while a controller holds them; it shows "Controls are on another device" instead (R-11)
+- [x] Host actions, import, export and delete only from the device holding the controls, enforced on the server; display-only screens show no controls (C-12)
+- [x] End games idle for 30 minutes with no host device connected (R-12)
+- [x] Tests: unit, socket and browser tests for the claim rules, hand-over, sign-out and library permissions; 28/28 browser runs on repeat (R-11, R-12, C-12)
 
 ### Restart and replay
 
@@ -196,6 +197,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | One host per game with hand-over; library locked to the controls holder; abandoned games end after 30 min, on `feature/single-host` | R-11, R-12, C-12 |
 | 2026-12-03 | Timing settings merged to `main` | G-15–G-17 |
 | 2026-12-03 | Spec: one host per game, library locked to the host, restart/replay with new questions, in-app editor | R-11, R-12, C-12, C-13, G-18, G-19 |
 | 2026-12-03 | Queue window and close delay become lobby settings, on `feature/timing-settings` | G-15–G-17 |

@@ -18,6 +18,10 @@ export function projectView(
   session: Session,
   joinUrl: string,
   catalog: CatalogSet[],
+  hosting: { controlsElsewhere: boolean; handoffOpen: boolean } = {
+    controlsElsewhere: false,
+    handoffOpen: false,
+  },
 ): GameView {
   const hasControls = session.role === 'host' && session.hostView !== 'display';
   const shown = game.phase === 'BUZZING' || game.phase === 'ANSWERING';
@@ -114,6 +118,7 @@ export function projectView(
             view: session.hostView,
             hostCode: game.hostCode,
             joinUrl,
+            ...hosting,
             setup: { ...game.setup, columns: [...game.setup.columns] },
             catalog,
           }

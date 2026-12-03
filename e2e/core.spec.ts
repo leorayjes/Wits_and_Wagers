@@ -36,7 +36,9 @@ test('a second device becomes the controller; the shared screen loses the answer
   browser,
 }) => {
   await game.join('Ann');
+  // Showing the host code opens the hand-over (R-11).
   await game.display.getByRole('button', { name: 'Host code' }).click();
+  await expect(game.display.getByText('another device can take the controls')).toBeVisible();
   const hostCode = (await game.display.getByText(/Host code: /).textContent())!
     .replace('Host code: ', '')
     .trim();
@@ -88,4 +90,43 @@ test('a phone that reloads keeps its seat and score (N-5)', async ({ game }) => 
   await expect(ann.locator('.player-name')).toHaveText('Ann');
   await expect(ann.locator('.player-score')).toHaveText('300');
   await game.expectScores({ Ann: 300 }); // still one seat, not a second Ann
+});
+
+/** Opens a fresh device and tries to join with the host code. */
+async function tryHostCode(browser: import('@playwright/test').Browser, hostCode: string) {
+  const page = await (
+    await browser.newContext({ viewport: { width: 390, height: 844 } })
+  ).newPage();
+  await page.goto('/');
+  await page.getByText('Hosting a game? Start here').click();
+  await page.getByPlaceholder('ABCD2345').fill(hostCode);
+  await page.getByRole('button', { name: 'Join as controller' }).click();
+  return page;
+}
+
+test('one host per game: a second device is refused until the host hands over (R-11)', async ({
+  game,
+  browser,
+}) => {
+  await game.display.getByRole('button', { name: 'Host code' }).click();
+  await expect(game.display.getByText('another device can take the controls')).toBeVisible();
+  const hostCode = (await game.display.getByText(/Host code: /).textContent())!
+    .replace('Host code: ', '')
+    .trim();
+  const first = await tryHostCode(browser, hostCode);
+  await expect(first.locator('.controller')).toBeVisible();
+  await expect(game.display.getByText('Controls are on another device')).toBeVisible();
+
+  // While the controller is connected, the code alone isn't enough.
+  const second = await tryHostCode(browser, hostCode);
+  await expect(second.getByText(/already has a host/)).toBeVisible();
+
+  // The controller hands over; the second device takes the controls, and the first is signed out.
+  await first.getByRole('button', { name: 'Hand over' }).click();
+  await expect(first.getByText('another device can take the controls')).toBeVisible();
+  await second.getByRole('button', { name: 'Join as controller' }).click();
+  await expect(second.locator('.controller')).toBeVisible();
+  await expect(first.getByText('Another device took over hosting this game.')).toBeVisible();
+  await first.context().close();
+  await second.context().close();
 });

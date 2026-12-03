@@ -15,7 +15,7 @@ import {
 import type { Game } from './game';
 import { resolveJoinUrl } from './joinUrl';
 import type { QuestionLibrary } from './library';
-import { GameManager, type Session } from './manager';
+import { GameManager, hasControls, type Retired, type Session } from './manager';
 import { projectView } from './project';
 
 interface SocketData {
@@ -82,7 +82,14 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         const socket = io.sockets.sockets.get(socketId);
         if (socket) {
           const catalog = session.role === 'host' ? opts.library.catalog() : [];
-          socket.emit('game:view', projectView(game, session, joinUrlFor(socket), catalog));
+          const hosting = {
+            controlsElsewhere: manager.controlsElsewhere(session),
+            handoffOpen: session.offerUntil !== null && session.offerUntil > Date.now(),
+          };
+          socket.emit(
+            'game:view',
+            projectView(game, session, joinUrlFor(socket), catalog, hosting),
+          );
         }
       }
     }
@@ -164,6 +171,24 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
     return session && game ? { session, game } : null;
   };
 
+  /** Host powers belong to the device holding the controls (SPEC R-11, C-12). */
+  const holder = (socket: WitsSocket) => {
+    const ctx = current(socket);
+    return ctx && hasControls(ctx.session) ? ctx : null;
+  };
+
+  /** Tells a device that lost the controls; a signed-out controller goes back to the start. */
+  const notifyRetired = (retired: Retired | null) => {
+    if (!retired?.signedOut) return;
+    for (const socketId of retired.session.sockets) {
+      const socket = io.sockets.sockets.get(socketId);
+      if (!socket) continue;
+      socket.data.token = null;
+      socket.emit('session:ended', 'Another device took over hosting this game.');
+    }
+    retired.session.sockets.clear();
+  };
+
   io.on('connection', (socket: WitsSocket) => {
     socket.data.token = null;
     socket.data.origin = socket.handshake.headers.origin;
@@ -195,6 +220,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       if (typeof req?.hostCode !== 'string') return ack(fail('BAD_REQUEST', 'Enter a host code.'));
       const joined = manager.joinAsHost(req.hostCode);
       if (!joined.ok) return ack(joined);
+      notifyRetired(joined.data.retired);
       const info = bind(socket, joined.data.game, joined.data.session);
       ack(ok(info));
       broadcast(joined.data.game);
@@ -238,8 +264,8 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
 
     socket.on('host:action', (rawAction, ack) => {
       if (typeof ack !== 'function') return;
-      const ctx = current(socket);
-      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      const ctx = holder(socket); // R-11, C-12
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
       const parsed = hostActionSchema.safeParse(rawAction);
       if (!parsed.success) return ack(fail('BAD_REQUEST', 'Unknown action.'));
       const result = ctx.game.hostAction(parsed.data);
@@ -257,20 +283,36 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       if (ctx.session.hostView === 'controller') {
         return ack(fail('NOT_ALLOWED', 'A controller stays a controller.'));
       }
-      if (req?.view !== 'display' && req?.view !== 'both') {
+      if (req?.view === 'display') {
+        ctx.session.hostView = 'display'; // gives up the controls
+        ctx.session.offerUntil = null;
+      } else if (req?.view === 'both') {
+        // Taking the controls back follows the same rules as a host-code claim (R-11).
+        const taken = manager.takeControls(ctx.session);
+        if (!taken.ok) return ack(taken);
+        notifyRetired(taken.data);
+      } else {
         return ack(fail('BAD_REQUEST', 'Choose display or both.'));
       }
-      ctx.session.hostView = req.view;
       ack(ok(null));
       broadcast(ctx.game);
+    });
+
+    socket.on('host:offerControls', (ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = holder(socket);
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host can hand over.'));
+      const offered = manager.offerControls(ctx.session);
+      ack(offered);
+      if (offered.ok) broadcast(ctx.game);
     });
 
     // ---- Question library (SPEC C-4, C-11): host sessions only, never plain HTTP, ----
     // ---- because sets contain answers (R-6).                                      ----
     socket.on('host:importSet', async (req, ack) => {
       if (typeof ack !== 'function') return;
-      const ctx = current(socket);
-      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      const ctx = holder(socket); // R-11, C-12
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
       if (typeof req?.json !== 'string') return ack(fail('BAD_REQUEST', 'Choose a file.'));
       try {
         const result = await opts.library.importSet(req.json);
@@ -284,16 +326,16 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
 
     socket.on('host:exportSet', (req, ack) => {
       if (typeof ack !== 'function') return;
-      const ctx = current(socket);
-      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      const ctx = holder(socket); // R-11, C-12
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
       if (typeof req?.setId !== 'string') return ack(fail('BAD_REQUEST', 'Choose a set.'));
       ack(opts.library.exportSet(req.setId));
     });
 
     socket.on('host:deleteSet', async (req, ack) => {
       if (typeof ack !== 'function') return;
-      const ctx = current(socket);
-      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      const ctx = holder(socket); // R-11, C-12
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
       if (typeof req?.setId !== 'string') return ack(fail('BAD_REQUEST', 'Choose a set.'));
       try {
         const result = await opts.library.deleteSet(req.setId);

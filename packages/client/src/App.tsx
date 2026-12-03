@@ -13,12 +13,20 @@ export function App() {
   const [view, setView] = useState<GameView | null>(null);
   const [connected, setConnected] = useState(socket.connected);
   const [resuming, setResuming] = useState(() => loadSession() !== null);
+  const [notice, setNotice] = useState<string | null>(null);
   // Every device in a game stays awake, lobby to final standings (SPEC N-11, N-12).
   const wake = useScreenWake(session !== null && view !== null);
 
   useEffect(() => {
     const onView = (v: GameView) => setView(v);
     const onDisconnect = () => setConnected(false);
+    // Another device took over hosting (SPEC R-11): back to the start, with the reason.
+    const onEnded = (reason: string) => {
+      clearSession();
+      setSession(null);
+      setView(null);
+      setNotice(reason);
+    };
     // Runs on first connect and after every reconnect (SPEC N-5).
     const onConnect = async () => {
       setConnected(true);
@@ -38,11 +46,13 @@ export function App() {
     socket.on('game:view', onView);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
+    socket.on('session:ended', onEnded);
     if (socket.connected) void onConnect();
     return () => {
       socket.off('game:view', onView);
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
+      socket.off('session:ended', onEnded);
     };
   }, []);
 
@@ -73,7 +83,22 @@ export function App() {
   }
 
   let screen;
-  if (!session || !view) screen = <Landing onEnter={enter} />;
+  if (!session || !view)
+    screen = (
+      <>
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
+        <Landing
+          onEnter={(info) => {
+            setNotice(null);
+            enter(info);
+          }}
+        />
+      </>
+    );
   else if (view.role === 'player') screen = <PlayerView view={view} onLeave={leave} />;
   else if (view.host?.view === 'controller')
     screen = <ControllerView view={view} onLeave={leave} />;

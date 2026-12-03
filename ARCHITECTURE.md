@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–3 and screen wake (Phase 4) are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-19 are Accepted; AD-20–AD-22 are Proposed designs for work not yet started.
+**Status:** Phases 1–3 and screen wake (Phase 4) are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-19 are Accepted. AD-20 is Proposed (on `feature/single-host`). AD-21 and AD-22 are Proposed designs for work not yet started.
 
 ---
 
@@ -434,23 +434,30 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-20 — One session holds a game's host controls
 
-- **Status:** Proposed (not started; `feature/single-host`) · **Serves:** R-11, R-12, C-12, R-3, R-5
+- **Status:** Proposed (on `feature/single-host`) · **Serves:** R-11, R-12, C-12, R-3, R-5
 - **Decision:**
-  - Each game records which host session holds the controls: the creator in single-device mode, or the controller.
-  - **Claiming the spot:**
-    - A host-code join is refused while the holder has a connected socket. Once the holder disconnects, the code claims the spot.
-    - The holder's own session token always resumes the spot (a reload is not "someone else").
-    - The display keeps its display-only session and can't switch its controls back on while another session holds them.
-  - **Permissions:** host actions, plus import, export, delete and the editor, are checked against the holder. Display-only sessions are refused (C-12).
-  - **Abandoned games:** the idle sweep also ends games that have had no connected host socket for 30 minutes (R-12). The existing 2-hour sweep stays as the backstop.
+  - **Who holds the controls:** `GameManager.controlsHolder()` is the one host session whose view is `both` (single-device display) or `controller`. Every host power goes through a `holder()` check in the socket layer: host actions, import, export and delete (C-12). Display-only sessions and players are refused.
+  - **Claiming (R-11):** `claimControls()` applies the rules for a host-code join, and for a display asking to show its controls again. It is allowed when:
+    - nobody holds the controls;
+    - the holder has no connected socket; or
+    - the holder opened a hand-over (`host:offerControls`, sets `offerUntil` to now + 2 min) by showing the host code.
+  - **After a claim:**
+    - A display holder becomes display-only.
+    - A controller holder is deleted and its sockets get `session:ended`, so its device returns to the start screen and its token can't resume. There is never a second host.
+    - A holder resuming its own token keeps the spot unless someone claimed it since.
+  - **Views:** host views carry `controlsElsewhere` (this screen is display-only while another device holds the controls) and `handoffOpen`.
+  - **Abandoned games (R-12):** `sweepIdle()` also removes games idle for 30 minutes with no connected host socket. The 2-hour sweep stays as the backstop (AD-7).
 - **Pros:**
-  - One check in the socket layer guards every host power.
-  - The two-device setup keeps working.
+  - One check guards every host power.
+  - The two-device setup keeps working through a deliberate hand-over.
+  - A dropped host can be replaced with the code.
 - **Cons:**
-  - A host whose phone drops can be replaced by anyone holding the host code. That's intended (R-11), but it means the code should stay private.
+  - Anyone with the host code can take over a host whose device has dropped. That's intended (R-11), but it means the code should stay private.
+  - The hand-over window is two minutes for anyone holding the code.
 - **Alternatives:**
   - *One game per server:* simpler permissions, but stops two groups from using one server.
   - *Host passwords:* more setup than a game night needs.
+  - *Asking the holder to approve each claim:* safer, but needs both devices at hand.
 
 ### AD-21 — Replays prefer questions the lobby hasn't seen
 

@@ -164,6 +164,9 @@ describe('socket flow', () => {
     unwrap(await display.socket.emitWithAck('game:create', {}));
     const hostCode = await until(() => last(display.views)?.host?.hostCode);
     const ctl = await client();
+    // Not without a hand-over while the display holds the controls (R-11).
+    expect((await ctl.socket.emitWithAck('host:join', { hostCode })).ok).toBe(false);
+    expect((await display.socket.emitWithAck('host:offerControls')).ok).toBe(true);
     unwrap(await ctl.socket.emitWithAck('host:join', { hostCode }));
     await until(() => (last(display.views)?.host?.view === 'display' ? true : undefined));
     await until(() => (last(ctl.views)?.host?.view === 'controller' ? true : undefined));
@@ -277,6 +280,45 @@ describe('socket flow', () => {
     expect(settled.results).toEqual([{ playerId: ids[1], side: 'wrong', stake: 173, delta: -173 }]);
     const scores = Object.fromEntries(last(cat.views)!.players.map((p) => [p.name, p.score]));
     expect(scores).toEqual({ Ann: 1400, Bob: 827, Cat: 1000 });
+  });
+
+  it('keeps one host per game: no second controller, and only the holder has host powers (R-11, C-12)', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+    await display.socket.emitWithAck('host:offerControls');
+    const ctl = await client();
+    unwrap(await ctl.socket.emitWithAck('host:join', { hostCode }));
+    await until(() => (last(display.views)?.host?.controlsElsewhere ? true : undefined));
+
+    // A second device can't claim while the controller is connected and hasn't offered.
+    const intruder = await client();
+    const refused = await intruder.socket.emitWithAck('host:join', { hostCode });
+    expect(!refused.ok && refused.message).toMatch(/already has a host/);
+
+    // The display-only screen has no host powers, and can't take the controls back.
+    expect((await display.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(false);
+    expect((await display.socket.emitWithAck('host:exportSet', { setId: 'tiny' })).ok).toBe(false);
+    expect((await display.socket.emitWithAck('host:setView', { view: 'both' })).ok).toBe(false);
+    expect((await ctl.socket.emitWithAck('host:exportSet', { setId: 'tiny' })).ok).toBe(true);
+
+    // The controller hands over: the new device takes it, and the old one is signed out.
+    const ended = new Promise<string>((resolve) => ctl.socket.once('session:ended', resolve));
+    await ctl.socket.emitWithAck('host:offerControls');
+    unwrap(await intruder.socket.emitWithAck('host:join', { hostCode }));
+    expect(await ended).toMatch(/took over/);
+    expect((await ctl.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(false);
+  });
+
+  it('lets the host code claim the spot once the holder has left (R-11)', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+    display.socket.disconnect();
+    await new Promise((r) => setTimeout(r, 50));
+    const newHost = await client();
+    unwrap(await newHost.socket.emitWithAck('host:join', { hostCode }));
+    await until(() => (last(newHost.views)?.host?.view === 'controller' ? true : undefined));
   });
 });
 
