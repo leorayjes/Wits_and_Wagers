@@ -1,0 +1,183 @@
+# Wits and Wagers — Product Spec
+
+## 1. Purpose and how to use this spec
+
+Wits and Wagers is a browser-based trivia game in the style of Jeopardy. It is played by a group in one room or on a call such as Discord. A host runs the board on a shared screen and players buzz in from their phones. In a later phase, players also bet privately on whether the person answering is right.
+
+This spec is the record of intent. Every requirement has an ID (for example `G-5`).
+
+- [TODO.md](TODO.md) tasks cite the requirement IDs they deliver.
+- [ARCHITECTURE.md](ARCHITECTURE.md) decisions cite the requirement IDs they serve.
+- If a change maps to no ID, update this spec first (in the same PR) or don't make the change.
+
+**Source** says where each requirement came from:
+
+- **Brief**: stated by the product owner.
+- **Proposed**: added during planning to fill a gap. It can change, and items marked Proposed are the first place to look when something feels wrong.
+
+**Phase** says when it ships (see §7).
+
+---
+
+## 2. Roles and devices
+
+All roles use the same web app. The role depends on the code the person joins with.
+
+| Role | Joins with | Sees | Does |
+| --- | --- | --- | --- |
+| **Player** | 4-digit lobby code + display name | Own score, buzzer state, own wager form | Buzzes in; places private wagers |
+| **Host display** | Creates the game | Board, current question, buzz order, scoreboard, results. **Never the answer.** | Shown on a TV or screen-shared to a call |
+| **Host controller** | Secret host code | Everything the display shows, plus the answer and the judging controls | Picks and shows questions, marks Right/Wrong, passes the question to the next player to steal |
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| R-1 | One web app serves every role. The role depends on the code used to join. | Brief | 1 |
+| R-2 | Players join a lobby with a 4-digit code. | Brief | 1 |
+| R-3 | The host can join from a second device with a separate host code. That device is the controller: it shows the answer and has Right/Wrong buttons. | Brief | 1 |
+| R-4 | The host code is distinct from the lobby code and not practical to guess, so a player cannot take host controls. | Proposed | 1 |
+| R-5 | The host can also run the whole game on one device. In that mode the answer stays hidden until the host taps to reveal it, so a screen-shared view does not leak it. | Proposed | 1 |
+| R-6 | Answers are never sent to player devices or to a display-only device. | Proposed | 1 |
+| R-7 | The host is a facilitator (the MC), not a player. The host has no score or buzzer, places no wagers, and does not count toward the player limit. | Brief | 1 |
+| R-8 | The host sets the maximum number of players when creating a lobby (default 5). A join beyond the limit is refused with a clear message. A disconnected player keeps their place. | Brief (limit, default 5), Proposed (refusal, keeping a disconnected player's place) | 1 |
+| R-9 | The display shows a QR code next to the join address and lobby code. Scanning it opens the join page with the lobby code already filled in, so the player only types a name. Typing the address by hand still works. | Brief | 1 |
+| R-10 | The QR code is large on the lobby screen. While seats are free, a small one stays in a corner of the board so latecomers can join. | Proposed | 1 |
+
+---
+
+## 3. Core gameplay loop
+
+The host selects a question from the board, previews it on the controller, then shows it. The moment it appears, buzzers go live; players race to buzz in, and the server decides the order. The host then judges each answer in buzz order until someone is right or nobody is left to steal.
+
+```mermaid
+flowchart LR
+    pick[Host selects a question<br/>controller previews it] --> show[Host shows it<br/>buzzers go live]
+    show --> order[Server orders buzzes]
+    order -. Phase 3 .-> wager[Private wagers]
+    order --> answer[Next player in order answers]
+    wager -.-> answer
+    answer --> right{Right?}
+    right -- yes --> award[Award the value]
+    right -- no --> next{Anyone left to steal?}
+    next -- yes --> answer
+    next -- no --> close[Close question, no points]
+    award --> board[Back to board]
+    close --> board
+    board --> pick
+```
+
+Until Phase 3, the dashed wager step is skipped and the buzz winner answers straight away.
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| G-1 | The host creates a lobby. The display shows the lobby code and the players who have joined. | Brief | 1 |
+| G-2 | The board is a Jeopardy-style grid: one column per category, one row per point value. Used questions are visibly spent. | Brief | 1 |
+| G-3 | The host selects a question. The controller previews the question and its answer; the display does not show it yet. | Brief (select), Proposed (preview before showing) | 1 |
+| G-4 | The host presses **Show question**. The display shows it large and buzzers go live at that same moment. Any buzz before then is ignored, without penalty. Every buzz after then is fair. | Brief | 1 |
+| G-5 | The server orders buzzes by the time it receives them. The display shows that order. | Brief | 1 |
+| G-6 | The first player in buzz order answers aloud. The host marks Right or Wrong. | Brief | 1 |
+| G-7 | Right: the player gains the question's value and the question closes. | Brief | 1 |
+| G-8 | Wrong: the player gains nothing (no deduction). | Brief | 1 |
+| G-9 | After a wrong answer the host may let the next player in buzz order steal. This repeats until someone is right, nobody is left, or the host closes the question. | Brief (steal), Proposed (buzz order decides who steals) | 1 |
+| G-10 | Right and Wrong each trigger a sound and an on-screen effect. | Brief | 1 |
+| G-11 | The display keeps a running scoreboard. | Brief | 1 |
+| G-12 | The host can correct any score by hand. | Proposed | 1 |
+| G-13 | The game ends when the board is cleared or the host ends it. The display then shows final standings. | Proposed | 1 |
+
+---
+
+## 4. Wagering
+
+After a player wins the buzz and before they answer, every other player can privately bet some of their points that the answer will be right or wrong.
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| W-1 | Wagering opens once the buzz winner is known, before they answer. | Brief | 3 |
+| W-2 | Every player except the one answering may bet **Right** or **Wrong**. | Brief | 3 |
+| W-3 | A stake is a whole number from 0 up to half the question's value. | Brief | 3 |
+| W-4 | A stake is also capped at the bettor's current points, so wagers never push a score below zero. | Proposed (follows from W-5) | 3 |
+| W-5 | A player with 0 points passes automatically (stake 0). | Brief | 3 |
+| W-6 | A bet is private while wagering is open. No other player's device, the display, or the host controller shows it. | Brief (other players), Proposed (host screens) | 3 |
+| W-7 | The answer starts once everyone has bet or passed. The host can close wagering early; anyone who hasn't bet passes. | Brief, Proposed (early close) | 3 |
+| W-8 | Settlement: a correct call gains the stake and an incorrect call loses it. The answering player is scored as in G-7 and G-8. | Brief | 3 |
+| W-9 | The host turns wagering on or off for each game. | Proposed | 3 |
+
+**Why the cap is half the value:** answering has to stay worth more than betting. Nobody should be able to win by answering a single question and then winning bets, and winning a bet should never be worth as much as answering a question.
+
+### Worked example
+
+John buzzes in first on a 500-point question. I bet the maximum, 250 points, that John is **Wrong**.
+
+| Outcome | John | Me |
+| --- | --- | --- |
+| John is right | +500 | −250 |
+| John is wrong | 0 | +250 |
+
+A player with 0 points at that moment passes automatically and their score does not change either way.
+
+---
+
+## 5. Question content
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| C-1 | Each question belongs to a category. | Brief | 1 |
+| C-2 | Each question has a prompt, an answer and a point value. | Proposed | 1 |
+| C-3 | The app ships with a built-in starter question set, so a game can run with no setup. | Proposed | 1 |
+| C-4 | The host can import and export question sets as files. | Brief | 2 |
+| C-5 | Before a game, the host chooses which categories to include and which to exclude. | Brief | 2 |
+| C-6 | Some questions, picked at random, are worth more than their face value. | Brief | 2 |
+| C-7 | Which questions are bonus questions stays hidden until the question is picked. | Proposed | 2 |
+| C-8 | A category can hold sub-categories, each a focused set of questions much like a question set of its own (for example, Anime → Villains). Deferred: how they appear on the board is decided when this is built. | Brief | 2 |
+
+---
+
+## 6. Non-functional requirements
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| N-1 | Mobile-first: the player screen is mainly one large buzzer, usable one-handed on a phone held upright. | Brief | 1 |
+| N-2 | Runs in a current mobile or desktop browser. Nothing to install. | Brief | 1 |
+| N-3 | Works in person (display on a TV) and online (display screen-shared to a call). | Brief | 1 |
+| N-4 | The server enforces privacy: each device receives only what its role may see (R-6, W-6). | Proposed | 1 |
+| N-5 | A player who reloads or briefly loses signal rejoins with the same name and score. | Proposed | 1 |
+| N-6 | A buzz press is confirmed on the player's own phone right away (visual, plus vibration where supported). | Proposed | 1 |
+| N-7 | Known limitation: buzz order is decided by when the server receives each buzz. Remote players on slow connections are at a disadvantage, and so is anyone reaching the server through a tunnel while others are on the same Wi-Fi. The host handles this by telling everyone which address to use, or by not mixing locations. The app does not enforce it. | Brief | 1 |
+| N-8 | The initial look copies a Jeopardy board: blue grid, gold values. Original styling can replace it later. | Brief | 1 |
+| N-9 | Self-hostable: the whole game runs as one process on one machine. It is reachable from phones on the same network, and from the internet through a tunnel (e.g. Cloudflare Tunnel) for a portable game night. | Brief | 1 |
+| N-10 | Light enough to run on a small cloud VM (e.g. EC2) or a home machine once ready for regular use. | Brief | 1 |
+
+---
+
+## 7. Phasing, out of scope, open questions
+
+| Phase | Delivers | Requirements |
+| --- | --- | --- |
+| 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting | R-*, G-*, C-1–C-3, N-* |
+| 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-8 |
+| 3 — Wagering | Private side bets on the answering player | W-* |
+
+**Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
+
+### Open questions
+
+Decide each of these before building the requirements it affects, and record the answer in this spec.
+
+- [ ] Does "as the game advances" mean wagering is a later build phase (planned here as Phase 3), or that it unlocks partway through each game, such as in a second round?
+- [ ] On a steal, do players bet again on the new person answering? (W-1, G-9)
+- [ ] Is a steal worth the question's full value? (G-9; assumed yes)
+- [ ] After a bet settles, does anyone see the individual bets, or only the score changes? (W-6)
+- [ ] Does a bonus question's higher value also raise the wager cap? (W-3, C-6)
+- [ ] How do sub-categories appear on the board: as their own columns, or grouped under their parent category? Deferred to Phase 2. (C-8, G-2)
+- [ ] How long do players get to place a bet before it counts as a pass? (W-7)
+- [ ] How much more are bonus questions worth, and how many are on each board? (C-6)
+- [ ] What file format should question sets use? JSON is assumed. (C-4)
+
+### Resolved
+
+| Date | Question | Decision | Spec IDs |
+| --- | --- | --- | --- |
+| 2026-12-03 | When do buzzers go live, and what happens to an early buzz? | Live the moment the host shows the question. A buzz before then is ignored, with no lockout. | G-4 |
+| 2026-12-03 | How many players per lobby? | Set by the host, default 5. The host is a facilitator, not a player. | R-7, R-8 |
+| 2026-12-03 | Sub-categories? | Deferred to Phase 2. They work like a question set inside a category (Anime → Villains). | C-1, C-8 |
+| 2026-12-03 | Who deals with buzz latency between LAN and tunnel players? | The host, by telling players which address to use or by not mixing locations. The app only documents it. | N-7 |
+| 2026-12-03 | Where does it run? | Locally first, through a tunnel for game nights, later on EC2 or a home machine. | N-9, N-10 |

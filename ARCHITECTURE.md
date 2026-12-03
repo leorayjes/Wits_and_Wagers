@@ -1,0 +1,232 @@
+# Wits and Wagers — Architecture
+
+This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
+
+**Status:** planning. No code exists yet. Every decision below is **Proposed** until the first code that depends on it is merged; it then becomes **Accepted**.
+
+---
+
+## 1. How the app works
+
+There is one Node.js server and one web client. Every device (the host display, the host controller and each player's phone) loads the same client and holds a WebSocket connection to the server. The server owns all game state. Clients send *intents* ("buzz", "mark right", "wager 200 on Wrong"). The server validates each intent, updates the game, and sends every connected device a *view* filtered for that device's role.
+
+```mermaid
+flowchart LR
+    subgraph Devices["Browsers (one client app)"]
+        D[Host display<br/>TV or screen share]
+        C[Host controller<br/>host's phone]
+        P1[Player phone]
+        P2[Player phone]
+    end
+    subgraph Server["Node.js game server"]
+        GW[Socket gateway<br/>auth by code and token]
+        GM[Game manager<br/>one state machine per lobby]
+        R[Rules<br/>scoring, wagers, buzz order]
+        V[View projector<br/>per-role filtering]
+        Q[Question sets<br/>JSON]
+    end
+    D & C & P1 & P2 <-->|WebSocket| GW
+    GW --> GM
+    GM --> R
+    GM --> Q
+    GM --> V
+    V --> GW
+```
+
+### One question, end to end
+
+1. The controller sends `selectQuestion`. The game moves to `QUESTION_SELECTED`. The controller previews the prompt **and** the answer; the display only highlights the chosen tile.
+2. The controller sends `showQuestion`. In one step, the server moves the game to `BUZZING` and then sends out the new views: the display shows the prompt and phones show a live buzzer. Each `buzz` is stamped with the server's monotonic clock as it arrives and added to the buzz order. A buzz that arrives in any other state is dropped silently.
+3. *(Phase 3)* The game moves to `WAGERING`. Each bettor's phone shows a private form, and the server sends each bettor only their own bet back.
+4. The game moves to `ANSWERING`. The controller sends `judge(right | wrong)`. The rules module computes score changes (and settles wagers), and every device gets its updated view along with a sound/effect cue.
+5. If the answer was wrong and players remain in the buzz order, the host can `passToNext` (steal) or `closeQuestion`. Otherwise the game returns to `BOARD`.
+
+### Game state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> LOBBY
+    LOBBY --> BOARD: host starts game
+    BOARD --> QUESTION_SELECTED: selectQuestion
+    QUESTION_SELECTED --> BOARD: host changes pick
+    QUESTION_SELECTED --> BUZZING: showQuestion (buzzers live)
+    BUZZING --> WAGERING: first buzz (Phase 3, wagering on)
+    BUZZING --> ANSWERING: first buzz
+    BUZZING --> BOARD: closeQuestion (nobody buzzed)
+    WAGERING --> ANSWERING: all bets in / host closes
+    ANSWERING --> BOARD: judged right / closeQuestion
+    ANSWERING --> ANSWERING: wrong + passToNext (steal)
+    BOARD --> GAME_OVER: board cleared / host ends
+    GAME_OVER --> [*]
+```
+
+---
+
+## 2. Pillars
+
+These are the load-bearing parts of the app. A change that weakens one of them needs a new AD entry.
+
+| # | Pillar | What it guarantees | Spec |
+| --- | --- | --- | --- |
+| P1 | **Authoritative server** | One source of truth for game state, buzz order and scores. Clients only display state and send intents. | G-5, G-11, W-8 |
+| P2 | **Role-filtered views** | A device never receives data its role may not see: answers go only to the controller, and each bet goes only to the player who placed it. Privacy is enforced on the server, not hidden by the UI. | R-6, W-6, N-4 |
+| P3 | **Fair buzzing** | Buzz order is the order in which the server receives the buzzes. Clients cannot affect it with timestamps. | G-4, G-5, N-7 |
+| P4 | **Pure rules core** | Scoring, steals, wager limits and settlement are side-effect-free functions in a shared package, unit tested in isolation. | G-7–G-9, W-3–W-8 |
+| P5 | **One mobile-first client** | A single web app renders one of three role UIs. The player UI is mainly the buzzer. | R-1, N-1, N-2 |
+| P6 | **Portable question content** | Question sets are plain versioned JSON files, validated against a schema, that can be imported and exported. | C-1–C-7 |
+
+---
+
+## 3. Planned layout
+
+```
+packages/
+  shared/   # types, protocol messages, rules (pure functions), question-set schema
+  server/   # Node.js: socket gateway, game manager, view projector, static hosting
+  client/   # React app: role router -> PlayerView | DisplayView | ControllerView
+content/    # built-in question sets (JSON)
+```
+
+---
+
+## 4. Decisions
+
+### AD-1 — Dedicated game server is the authority (not the host's browser)
+
+- **Status:** Proposed · **Serves:** G-5, R-3, R-5, N-4, N-5
+- **Context:** The brief says "the server (host app) will determine the order". There are two ways to do that: run the game logic in the host's browser, or on a separate server process.
+- **Decision:** A Node.js server holds all game state. The host display and controller are privileged clients of that server, not the authority themselves.
+- **Pros:** Two host devices (display + controller) share one source of truth for free. Players behind home routers or mobile networks connect without peer-to-peer setup. A host refreshing their tab does not end the game. Privacy can be enforced in one trusted place.
+- **Cons:** Requires a hosted server, unlike a pure static site. Adds one network hop for every action.
+- **Alternatives:** *Host browser as authority over WebRTC.* No server costs, but it still needs a signaling server, NAT traversal is unreliable on mobile networks, the game dies if the host tab closes, and two host devices would have to sync with each other.
+
+### AD-2 — WebSockets via Socket.IO
+
+- **Status:** Proposed · **Serves:** G-5, G-10, N-5, N-6
+- **Decision:** Use Socket.IO for all real-time messaging, with one Socket.IO room per lobby.
+- **Pros:** Built-in rooms, automatic reconnection, acknowledgement callbacks (used to confirm a buzz on the phone right away), and an HTTP long-polling fallback for restrictive networks.
+- **Cons:** A larger client bundle than raw WebSockets. It uses its own protocol, so clients must also use Socket.IO.
+- **Alternatives:** *Raw `ws`:* lighter, but rooms, reconnection and acks would have to be hand-built. *Server-sent events + POST:* one-way only, so buzz latency is worse. *Hosted pub/sub (Ably, Pusher):* adds a paid third party, and the trusted server is still needed for privacy (P2).
+
+### AD-3 — TypeScript monorepo with a shared package
+
+- **Status:** Proposed · **Serves:** P4, all protocol messages
+- **Decision:** npm workspaces with `shared`, `server` and `client` packages. Protocol message types and the rules live in `shared`.
+- **Pros:** Server and client cannot disagree about message shapes. The client can run rules locally for instant UI feedback (for example the wager limit) while the server re-checks everything.
+- **Cons:** More build tooling than a single package. The workspace setup takes some care.
+- **Alternatives:** *Separate repos:* drift between client and server. *Plain JavaScript:* faster start, but protocol mistakes surface only at runtime.
+
+### AD-4 — React + Vite single-page client with a role router
+
+- **Status:** Proposed · **Serves:** R-1, N-1, N-2, N-8
+- **Decision:** One React app built with Vite. After joining, the server returns a role, and the app renders `PlayerView`, `DisplayView` or `ControllerView`.
+- **Pros:** Fulfils "same app, different experience" (R-1). It uses a large ecosystem and fast dev builds, and is easy to make a PWA later.
+- **Cons:** React's runtime is heavier than needed for a buzzer screen. That is acceptable on modern phones.
+- **Alternatives:** *Svelte or Solid:* smaller bundles, smaller ecosystems. *Vanilla JS:* lightest, but three UIs with live state get messy without a framework.
+
+### AD-5 — Server-side view projection per role
+
+- **Status:** Proposed · **Serves:** R-6, W-6, N-4 (pillar P2)
+- **Decision:** The server never broadcasts raw game state. For each connected device it builds a view from `(gameState, role, playerId)` and sends only that. Answers appear only in controller views (and in single-device host mode, behind a reveal toggle). Each player's view includes only their own bet while wagering is open.
+- **Pros:** Privacy holds even if someone opens dev tools. The rule lives in one function that unit tests can cover.
+- **Cons:** More work on every update (one view per device), which is negligible at party scale. Every new field needs a privacy decision.
+- **Alternatives:** *Broadcast full state and hide fields in the UI:* trivially cheatable, which breaks W-6.
+
+### AD-6 — Buzz order by server receipt time
+
+- **Status:** Proposed · **Serves:** G-4, G-5, N-7 (pillar P3)
+- **Decision:** Buzzers go live when the host presses **Show question**. The server enters `BUZZING` *before* it sends the views that put the question on screen, so the window is already open when the question appears. When a `buzz` arrives in `BUZZING` state, the server stamps it with `process.hrtime.bigint()` and appends it to the order. A duplicate buzz, or one that arrives in any other state (an early buzz), is dropped with no penalty. The server acknowledges each accepted buzz with its position.
+- **Pros:** Simple, impossible to cheat by faking timestamps, and matches the brief. Tying "live" to "shown" means there is no separate arm step for the host to forget.
+- **Cons:** Players with higher network latency (remote play) are at a disadvantage. This is documented as N-7; the host handles it by telling players which address to use, not the app.
+- **Alternatives:** *Client timestamps:* fairer in theory but cheatable, and phone clocks drift. *Latency compensation (measured RTT/2 subtracted):* could be added later behind a flag, but it is complex and can be gamed by delaying pings.
+
+### AD-7 — In-memory game state, no database
+
+- **Status:** Proposed · **Serves:** G-1, N-5
+- **Decision:** Games live in a server-side `Map<lobbyCode, Game>`. They are deleted after a period of inactivity (e.g. 2 h). Question sets are files.
+- **Pros:** Zero infrastructure and instant reads and writes. It matches the out-of-scope decision not to save game history.
+- **Cons:** A server restart ends every running game. It works on one server instance only, so scaling out would need sticky sessions or a shared store.
+- **Alternatives:** *Redis or SQLite:* survives restarts and scales out. Add it when restarts or scale become a real problem.
+
+### AD-8 — Join codes and session tokens
+
+- **Status:** Proposed · **Serves:** R-2, R-3, R-4, R-7, R-8, N-5
+- **Decision:**
+  - The **lobby code** is 4 random digits, unique among active games.
+  - The **player limit** is set when the lobby is created (default 5). Only player seats count; host display and controller connections do not. A player who drops keeps their seat, and their token reclaims it.
+  - The **host code** is 8 random characters from an unambiguous alphabet (no 0/O, 1/I), shown only on the device that created the game.
+  - Every successful join returns a random **session token**, stored in `localStorage` and presented on reconnect so the device gets the same identity and score back.
+- **Pros:** 4 digits are easy to read aloud or type on a phone. The host code is not practical to guess. Reloads are painless.
+- **Cons:** 10,000 lobby codes means guessing is possible. That is acceptable, since a lobby holds no secrets for players. Tokens tie identity to one browser.
+- **Alternatives:** *Accounts:* out of scope. *Host code derived from the lobby code:* guessable, which breaks R-4.
+
+### AD-9 — Question sets as versioned JSON, validated with a schema
+
+- **Status:** Proposed · **Serves:** C-1–C-7 (pillar P6)
+- **Decision:** A set is a JSON file containing `schemaVersion`, set metadata, and categories, which hold questions (`id`, `prompt`, `answer`, `value`). Sub-categories (C-8) arrive in Phase 2 as a `schemaVersion` bump: a category may then hold sub-categories, each shaped like a small question set (Anime → Villains). The loader migrates older files forward. It is validated with Zod in `shared` on import and on load. Bonus questions are chosen at game start, not stored in the file.
+- **Pros:** Easy to hand-edit, diff in git and share. One schema covers the starter set, import and export. `schemaVersion` allows migrations later.
+- **Cons:** Editing JSON is unfriendly for non-technical hosts. A CSV import or an in-app editor may come later.
+- **Alternatives:** *CSV:* friendlier in spreadsheets, but awkward for nesting. *Database-backed editor:* heavier than Phase 2 needs.
+
+### AD-10 — Sound and effects play on host devices
+
+- **Status:** Proposed · **Serves:** G-10, N-3
+- **Decision:** Right/Wrong cues play on the display, which reaches the room's speakers or the call's screen-share audio, and optionally on the controller. Players' phones only vibrate (N-6). Audio is unlocked by the host's first tap, because browsers block autoplay.
+- **Pros:** One audio source avoids a dozen phones playing out of sync.
+- **Cons:** Online players depend on the host sharing audio along with the screen.
+
+### AD-11 — Testing strategy
+
+- **Status:** Proposed · **Serves:** P4, P2
+- **Decision:** Vitest unit tests for `shared` rules and for server state transitions and view projection (including privacy tests that assert a player view never contains an answer or another player's bet). Playwright later for multi-browser end-to-end tests (host + 3 players).
+- **Pros:** The riskiest logic (scoring, wagers, privacy) is pure and fast to test.
+- **Cons:** End-to-end tests with several real-time clients are slower and flakier, so they are kept few.
+
+---
+
+### AD-12 — Self-hosted single process, one port, same origin
+
+- **Status:** Proposed · **Serves:** N-9, N-10, N-3
+- **Context:** Testing and game nights run on the owner's own machine. They are exposed through Cloudflare Tunnel when players are remote or the venue changes. For regular use it moves to an EC2 instance or a machine at home.
+- **Decision:**
+  - One Node process serves the built client (static files) **and** Socket.IO on a single HTTP port.
+  - The client always connects to its own page's origin (`window.location`) and never to a hard-coded URL, so the same build works on `localhost`, a LAN IP, a tunnel hostname or a real domain.
+  - Configured by environment: `PORT` (default 3000) and `HOST` (default `0.0.0.0`, so phones on the same Wi-Fi can reach it). On start-up the server logs its LAN URL(s).
+  - **Game night through a tunnel:** run the server, then `cloudflared tunnel --url http://localhost:3000`, which gives a quick HTTPS URL with WebSocket support. Use a named tunnel for a stable hostname.
+  - **Later:** the same process runs on EC2 or a home machine, behind Cloudflare Tunnel or a reverse proxy (Caddy or nginx) that terminates TLS. A Dockerfile may be added then.
+- **Pros:**
+  - One origin means no CORS, one tunnel and one hostname.
+  - No cloud account is needed for testing.
+  - The tunnel gives HTTPS without opening router ports.
+  - Small footprint: in-memory state, no database (AD-7).
+- **Cons:**
+  - Uptime depends on the host machine.
+  - A quick tunnel's URL changes every run.
+  - Mixing LAN and tunnel players adds latency differences that affect buzz fairness (N-7). The host handles this by telling everyone which address to use; the QR code (AD-13) points everyone at one address by default.
+- **Alternatives:**
+  - *Separate static host + API server:* two origins, CORS, and two things to tunnel.
+  - *Serverless/edge functions:* no long-lived WebSockets and no in-memory state, which conflicts with AD-1 and AD-7.
+  - *Managed PaaS (Fly.io, Render):* fine later, but not needed now.
+
+### AD-13 — Join QR code generated on the display, from one resolved join URL
+
+- **Status:** Proposed · **Serves:** R-9, R-10, N-9, N-7
+- **Context:** At a home game night, scanning a code beats reading out an address. The address must be one that *phones* can reach, and the browser showing the display often can't know it: a display opened at `localhost` would put `localhost` in the QR, which no phone can use.
+- **Decision:**
+  - The server works out a single **join URL** and sends it in the display's view. Its priority order:
+    1. the `PUBLIC_URL` env var (for example the Cloudflare Tunnel hostname);
+    2. the origin the display was loaded from, if it isn't `localhost`/`127.0.0.1`;
+    3. the server's first LAN address.
+  - The QR encodes `<join URL>/?code=1234`. Opening it pre-fills the lobby code, so the player only enters a name.
+  - The display renders the QR in the browser with a small library (e.g. `qrcode`), next to the same URL in plain text.
+- **Pros:**
+  - Works offline on a home LAN and sends no data to third-party QR services.
+  - Everyone who scans lands on the same address, which nudges a mixed-location game toward one route (N-7).
+  - The plain-text URL stays available for anyone who can't scan.
+- **Cons:**
+  - The server has to guess the LAN address. A machine with several network interfaces (VPN, Docker, Wi-Fi + Ethernet) may pick the wrong one; setting `PUBLIC_URL` fixes it.
+  - A quick tunnel's URL changes every run, so `PUBLIC_URL` must be set each time (or use a named tunnel).
+- **Alternatives:**
+  - *QR from the display's own `window.location`:* simplest, but breaks whenever the display runs on `localhost`.
+  - *Third-party QR image API:* no dependency, but needs internet access and leaks the join URL.
+  - *Host types the URL in settings:* always correct, but one more setup step on every game night.
