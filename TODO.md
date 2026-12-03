@@ -134,6 +134,19 @@ Merged to `main` on 2026-12-03.
 - [x] Display: everyone's bet results after the first answer is judged (W-11)
 - [x] Browser smoke test of the revised rules with three phones. Second-buzz wait (no Close button; betting opened on #2, or at 5.4 s with no #2); bet locked once placed; no bet by the 10 s timer counted as 0; one steal capped at the value; #1 wrong with no stealer ended the question; no console errors (G-9, G-15, G-16, W-1–W-13, N-1). Run by hand with Playwright + Edge on 2026-12-03.
 
+## Backlog — ideas not yet in the spec
+
+These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
+
+- **Keep phones awake** during a game with the browser's screen wake lock.
+- **Game-night hosting:** a Dockerfile plus EC2 / home-server run steps (N-10), and a named Cloudflare tunnel so the join address stays the same between game nights (N-9, AD-12).
+- **Timing settings:** make the 5 s queue window (G-16) and the 15 s Close delay (G-15) lobby settings instead of fixed values.
+- **Rematch:** start a new game with the same players and settings, without everyone rejoining.
+- **Lock down the question library:** anyone who can create a game can import or delete sets today (AD-16). Consider a host password.
+- **Easier question authoring:** CSV import or an in-app editor, since hand-editing JSON is hard for non-technical hosts (AD-9).
+- **Restart safety:** a server restart ends every running game (AD-7). Saving game state would survive restarts, at the cost of a store.
+- **Delete merged remote branches** `phase-1/core-game`, `phase-2/content-tools` and `phase-3/wagering` on GitHub. This needs the owner's go-ahead.
+
 ## Done log
 
 | Date | What | Spec IDs |
