@@ -40,6 +40,8 @@ export const tinySetup: GameSetup = {
   wagering: false,
   steals: true,
   wagerSeconds: 20,
+  queueSeconds: 5,
+  closeSeconds: 15,
 };
 
 export function newGame(

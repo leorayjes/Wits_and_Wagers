@@ -97,8 +97,9 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-12 | The host can correct any score by hand. | Proposed | 1 |
 | G-13 | The game ends when the board is cleared or the host ends it. The display then shows final standings. | Proposed | 1 |
 | G-14 | In setup the host turns steals on or off (default on). With steals off, only the first buzz counts and a wrong answer ends the question with no points. | Brief | 3 |
-| G-15 | Once anyone has buzzed, a question can only end by being judged Right or Wrong; the host can't close it. If nobody buzzes within 15 seconds of the question being shown, the host gets a Close button (no points) so the game can go on. Players can still buzz until the host uses it. | Brief | 3 |
-| G-16 | With steals on and wagering on, the buzz order is settled before betting. After the first buzz the queue for #2 is open; it closes at the second buzz, or 5 seconds after the first if nobody buzzes second. Betting opens when the queue closes, and no buzzes count after that. Screens describe this as the queue being open or closed, not as a steal, because #2 only answers if #1 is wrong. | Brief (wait for #2; queue wording), Proposed (5 s) | 3 |
+| G-15 | Once anyone has buzzed, a question can only end by being judged Right or Wrong; the host can't close it. If nobody buzzes within the close delay (G-17) after the question is shown, the host gets a Close button (no points) so the game can go on. Players can still buzz until the host uses it. | Brief | 3 |
+| G-16 | With steals on and wagering on, the buzz order is settled before betting. After the first buzz the queue for #2 is open; it closes at the second buzz, or when the queue window (G-17) runs out with nobody buzzing second. Betting opens when the queue closes, and no buzzes count after that. Screens describe this as the queue being open or closed, not as a steal, because #2 only answers if #1 is wrong. | Brief | 3 |
+| G-17 | In setup the host sets the queue window (default 5 s, from 2 to 15 s) and the close delay (default 15 s, from 5 to 60 s). | Brief (settings, defaults), Proposed (ranges) | 4 |
 | G-18 | The host can start again with the same players and settings: **Play again** on the final standings, and **Restart** during a game after a confirmation. Scores reset and the game goes back to the lobby. | Brief | 4 |
 | G-19 | A replay picks different questions. Questions already played in this lobby are avoided while unplayed ones remain. Where a column has run out, it reuses earlier questions, and the setup screen says so. | Brief (different questions), Proposed (reuse when out) | 4 |
 
@@ -186,7 +187,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
 | 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-11 |
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
-| 4 — Game-night polish | Screens stay awake during a game; one host per game; library locked to that host; restart and replay with new questions | N-11–N-13, R-11, R-12, C-12, G-18, G-19 |
+| 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19 |
 | 5 — Authoring | In-app question editor | C-13 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
@@ -205,6 +206,7 @@ None open right now.
 | 2026-12-03 | What does "only one host at a time" mean? | One game = one host: one device holds the controls; others can't claim the spot unless that device leaves. Library changes are limited to that device. | R-11, C-12 |
 | 2026-12-03 | When does an abandoned game end? | After 30 minutes idle with no host device connected. | R-12 |
 | 2026-12-03 | Restart, replay and the editor | Play again after game over and Restart mid-game (with a confirm), with new questions; the editor covers new and imported sets, and built-ins can be copied. | G-18, G-19, C-13 |
+| 2026-12-03 | Should the queue window and close delay be fixed? | No: both become lobby settings, keeping 5 s and 15 s as the defaults. | G-15, G-16, G-17 |
 | 2026-12-03 | Wording, passing, and closing unbuzzed questions | Screens say "queue open/closed" rather than "steal". A 0 bet is a pass. Close appears only after 15 s with no buzz. | G-15, G-16, W-3 |
 | 2026-12-03 | How do steals and betting interact? | Steals on: only #1 and #2 count; one steal; betting waits for #2 (or 5 s). Steals off: only #1 counts; betting opens at the first buzz. #2 may bet, capped by W-10. | G-9, G-14, G-16, W-1, W-2 |
 | 2026-12-03 | Can bets change? Can a question be closed unjudged? | Bets are final once placed. Once anyone buzzes, the question must be judged; it can only be closed with no buzz. | W-13, G-15 |

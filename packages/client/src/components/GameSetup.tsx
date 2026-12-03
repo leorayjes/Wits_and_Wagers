@@ -1,8 +1,12 @@
 // Lobby setup: categories from any set, game rules, bonus rules, and the question library
-// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, W-9, W-12).
+// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, G-17, W-9, W-12).
 import type { CatalogSet, GameSetup as Setup, HostAction } from '@wits/shared';
 import {
   MAX_BOARD_COLUMNS,
+  MAX_CLOSE_SECONDS,
+  MAX_QUEUE_SECONDS,
+  MIN_CLOSE_SECONDS,
+  MIN_QUEUE_SECONDS,
   MAX_BONUS_COUNT,
   MAX_BONUS_MULTIPLIER,
   MIN_BONUS_MULTIPLIER,
@@ -212,6 +216,45 @@ export function GameSetup({
             .map((n) => (
               <option key={n} value={n}>
                 {n} seconds
+              </option>
+            ))}
+        </select>
+      </label>
+
+      <h3>Timing</h3>
+      <label className="row">
+        <span>
+          Queue for #2 <span className="muted">— after the first buzz</span>
+        </span>
+        <select
+          value={setup.queueSeconds}
+          // The queue only waits when betting must hold for #2 (G-16).
+          disabled={disabled || !setup.wagering || !setup.steals}
+          onChange={(e) => save({ queueSeconds: Number(e.target.value) })}
+        >
+          {[2, 3, 5, 8, 10, 15]
+            .filter((n) => n >= MIN_QUEUE_SECONDS && n <= MAX_QUEUE_SECONDS)
+            .map((n) => (
+              <option key={n} value={n}>
+                {n} seconds
+              </option>
+            ))}
+        </select>
+      </label>
+      <label className="row">
+        <span>
+          Close button <span className="muted">— if nobody buzzes</span>
+        </span>
+        <select
+          value={setup.closeSeconds}
+          disabled={disabled}
+          onChange={(e) => save({ closeSeconds: Number(e.target.value) })}
+        >
+          {[5, 10, 15, 20, 30, 45, 60]
+            .filter((n) => n >= MIN_CLOSE_SECONDS && n <= MAX_CLOSE_SECONDS)
+            .map((n) => (
+              <option key={n} value={n}>
+                after {n} seconds
               </option>
             ))}
         </select>

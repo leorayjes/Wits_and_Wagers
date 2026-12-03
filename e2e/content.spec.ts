@@ -53,7 +53,7 @@ test('imports, exports, mixes in a sub-category column, and reveals a bonus (C-4
     await more.click();
     await expect(game.panel.locator('.stepper-value')).toHaveText(String(n));
   }
-  await game.panel.locator('select').last().selectOption('3');
+  await game.panel.getByLabel('Worth').selectOption('3');
 
   // Export downloads the set as JSON (C-4).
   const download = game.display.waitForEvent('download');

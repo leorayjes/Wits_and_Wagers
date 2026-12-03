@@ -23,8 +23,6 @@ import {
   normalizeName,
   ok,
   settleWager,
-  STEAL_BUZZ_WINDOW_MS,
-  CLOSE_UNBUZZED_AFTER_MS,
   setupProblem,
   stealAward,
   wagerCap,
@@ -181,7 +179,7 @@ export class Game {
         this.phase = 'ANSWERING'; // #2 can still buzz in until #1 is judged
       } else if (this.setup.steals) {
         // Wait for a second buzz before any money goes down (G-16).
-        cur.buzzWindowDeadline = this.now() + STEAL_BUZZ_WINDOW_MS;
+        cur.buzzWindowDeadline = this.now() + this.setup.queueSeconds * 1000;
       } else {
         this.openWagering(cur); // W-1: only #1 matters
       }
@@ -200,7 +198,7 @@ export class Game {
   /** When the host may close an unbuzzed question (G-15), or null if that doesn't apply. */
   private closeAt(cur: CurrentQuestion): number | null {
     if (this.phase !== 'BUZZING' || cur.buzzes.length > 0 || cur.shownAt === null) return null;
-    return cur.shownAt + CLOSE_UNBUZZED_AFTER_MS;
+    return cur.shownAt + this.setup.closeSeconds * 1000;
   }
 
   /** The host may close a question nobody has buzzed on 15 s after showing it (G-15). */
@@ -364,6 +362,8 @@ export class Game {
           wagering: action.wagering,
           steals: action.steals,
           wagerSeconds: action.wagerSeconds,
+          queueSeconds: action.queueSeconds,
+          closeSeconds: action.closeSeconds,
         });
     }
   }
@@ -490,7 +490,10 @@ export class Game {
       return fail('NOT_ALLOWED', 'Someone buzzed in: judge the answer Right or Wrong.');
     }
     if (!this.canClose()) {
-      return fail('NOT_ALLOWED', 'Give players 15 seconds to buzz before closing.');
+      return fail(
+        'NOT_ALLOWED',
+        `Give players ${this.setup.closeSeconds} seconds to buzz before closing.`,
+      );
     }
     return this.finishQuestion();
   }

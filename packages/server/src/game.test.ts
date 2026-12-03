@@ -238,6 +238,8 @@ describe('lobby setup (C-5, C-6, C-9, C-11)', () => {
       wagering: false,
       steals: true,
       wagerSeconds: 20,
+      queueSeconds: 5,
+      closeSeconds: 15,
     }) as const;
 
   it('accepts known columns and bonus settings in the lobby', () => {
@@ -306,10 +308,61 @@ describe('empty setup (C-5)', () => {
         wagering: false,
         steals: true,
         wagerSeconds: 20,
+        queueSeconds: 5,
+        closeSeconds: 15,
       }).ok,
     ).toBe(true);
     const r = game.hostAction({ type: 'start' });
     expect(!r.ok && r.message).toBe('Pick at least one category.');
     expect(game.phase).toBe('LOBBY');
+  });
+});
+
+describe('timing settings (G-15, G-16, G-17)', () => {
+  it('uses the chosen close delay', () => {
+    let t = 0;
+    const game = newGame(5, { closeSeconds: 5 }, () => t);
+    addPlayers(game, 'Ann');
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'show' });
+    expect(game.nextDeadline()).toBe(5_000);
+    t = 4_999;
+    expect(game.canClose()).toBe(false);
+    const early = game.hostAction({ type: 'close' });
+    expect(!early.ok && early.message).toMatch(/5 seconds/);
+    t = 5_000;
+    expect(game.hostAction({ type: 'close' }).ok).toBe(true);
+  });
+
+  it('uses the chosen queue window', () => {
+    let t = 0;
+    const game = newGame(5, { wagering: true, steals: true, queueSeconds: 2 }, () => t);
+    const [ann, bob] = addPlayers(game, 'Ann', 'Bob') as [string, string];
+    game.hostAction({ type: 'start' });
+    game.players.get(bob)!.score = 500;
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-400' });
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    expect(game.nextDeadline()).toBe(2_000);
+    t = 2_000;
+    expect(game.expireDeadline()).toBe(true);
+    expect(game.phase).toBe('WAGERING');
+  });
+
+  it('refuses out-of-range timings in setup', () => {
+    const game = newGame();
+    const r = game.hostAction({
+      type: 'configure',
+      columns: ['tiny/sci'],
+      bonusCount: 0,
+      bonusMultiplier: 2,
+      wagering: false,
+      steals: true,
+      wagerSeconds: 20,
+      queueSeconds: 30,
+      closeSeconds: 15,
+    });
+    expect(!r.ok && r.message).toMatch(/queue window/);
   });
 });

@@ -6,11 +6,15 @@ export const MIN_MAX_PLAYERS = 1;
 export const MAX_MAX_PLAYERS = 20;
 export const MAX_NAME_LENGTH = 20;
 
-/** How long to wait for a second buzz before betting opens anyway (SPEC G-16). */
-export const STEAL_BUZZ_WINDOW_MS = 5000;
+/** The queue window for #2 (SPEC G-16, G-17): how long after the first buzz a second still counts. */
+export const DEFAULT_QUEUE_SECONDS = 5;
+export const MIN_QUEUE_SECONDS = 2;
+export const MAX_QUEUE_SECONDS = 15;
 
-/** How long a shown question must go unbuzzed before the host may close it (SPEC G-15). */
-export const CLOSE_UNBUZZED_AFTER_MS = 15_000;
+/** The close delay (SPEC G-15, G-17): how long a shown question must go unbuzzed before Close. */
+export const DEFAULT_CLOSE_SECONDS = 15;
+export const MIN_CLOSE_SECONDS = 5;
+export const MAX_CLOSE_SECONDS = 60;
 
 export const MAX_BOARD_COLUMNS = 8; // SPEC C-5
 export const DEFAULT_BONUS_COUNT = 1; // SPEC C-6

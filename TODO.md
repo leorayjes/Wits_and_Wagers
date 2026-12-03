@@ -146,6 +146,14 @@ Screen wake merged to `main` on 2026-12-03.
 - [x] Unit tests for every path, and browser tests for the lock, the video fallback, the hint and the display (N-11–N-13, AD-11)
 - [ ] Check on real phones (iPhone and Android) over the Wi-Fi address and over a tunnel that screens stay on through a whole game (N-11)
 
+### Timing settings
+
+Branch: `feature/timing-settings`.
+
+- [x] Queue window and close delay as lobby settings, validated on the server (G-15, G-16, G-17)
+- [x] Setup controls for both (the queue control is greyed out unless steals and wagering are both on), plus the host's Close hint using the chosen delay (G-17)
+- [x] Tests: setup bounds, game timing with custom values, browser tests choosing short settings through the setup UI (26/26 on repeat) (G-17, AD-11)
+
 ### One host per game, locked-down library
 
 Branch: `feature/single-host` (AD-20).
@@ -180,7 +188,6 @@ Branch: `feature/question-editor` (AD-22).
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
 
 - **Game-night hosting:** a Dockerfile plus EC2 / home-server run steps (N-10), and a named Cloudflare tunnel so the join address stays the same between game nights (N-9, AD-12).
-- **Timing settings:** make the 5 s queue window (G-16) and the 15 s Close delay (G-15) lobby settings instead of fixed values.
 - **CSV import** for question sets, for hosts who keep questions in a spreadsheet (AD-9). The in-app editor is now Phase 5 (C-13).
 - **Restart safety:** a server restart ends every running game (AD-7). Saving game state would survive restarts, at the cost of a store.
 - **Delete merged remote branches** `phase-1/core-game`, `phase-2/content-tools` and `phase-3/wagering` on GitHub. This needs the owner's go-ahead.
@@ -190,6 +197,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 | Date | What | Spec IDs |
 | --- | --- | --- |
 | 2026-12-03 | Spec: one host per game, library locked to the host, restart/replay with new questions, in-app editor | R-11, R-12, C-12, C-13, G-18, G-19 |
+| 2026-12-03 | Queue window and close delay become lobby settings, on `feature/timing-settings` | G-15–G-17 |
 | 2026-12-03 | Screens stay awake during a game, on `feature/screen-wake` | N-11–N-13 |
 | 2026-12-03 | Browser tests merged to `main`; keeping screens awake added to the spec as Phase 4 | T-5, N-11–N-13 |
 | 2026-12-03 | Automated browser tests (Playwright) locally and in CI | T-5 |

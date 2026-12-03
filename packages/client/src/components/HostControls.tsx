@@ -171,7 +171,9 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
             </button>
           ) : (
             cur.buzzOrder.length === 0 && (
-              <p className="hint">Close appears if nobody buzzes within 15 seconds.</p>
+              <p className="hint">
+                Close appears if nobody buzzes within {view.host?.setup.closeSeconds ?? 15} seconds.
+              </p>
             )
           )}
         </>

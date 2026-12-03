@@ -60,17 +60,22 @@ test('a second device becomes the controller; the shared screen loses the answer
   await controller.context().close();
 });
 
-test('Close appears only after 15 s with no buzz, and a buzz hides it (G-15)', async ({ game }) => {
+test('Close appears only after the chosen delay with no buzz, and a buzz hides it (G-15, G-17)', async ({
+  game,
+}) => {
+  await game.panel.getByLabel(/Close button/).selectOption('5');
+  await expect(game.panel.getByLabel(/Close button/)).toHaveValue('5');
   await game.join('Ann');
   await game.start();
   await game.pick(0);
   await game.show();
+  const shown = Date.now();
   const close = game.panel.getByRole('button', { name: /close question/i });
   await expect(
-    game.panel.getByText('Close appears if nobody buzzes within 15 seconds.'),
+    game.panel.getByText('Close appears if nobody buzzes within 5 seconds.'),
   ).toBeVisible();
-  await expect(close).toHaveCount(0);
-  await expect(close).toBeVisible({ timeout: 20_000 });
+  await expect(close).toBeVisible({ timeout: 10_000 });
+  expect(Date.now() - shown).toBeGreaterThanOrEqual(4_000); // not before the delay
   await game.buzz('Ann'); // players can still buzz
   await expect(close).toHaveCount(0);
 });

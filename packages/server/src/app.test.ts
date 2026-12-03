@@ -88,6 +88,8 @@ describe('socket flow', () => {
       wagering: false,
       steals: true,
       wagerSeconds: 20,
+      queueSeconds: 5,
+      closeSeconds: 15,
     });
     expect((await host.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(true);
     await host.socket.emitWithAck('host:action', { type: 'select', questionId: 'tiny/sci-400' });
@@ -204,6 +206,8 @@ describe('socket flow', () => {
       wagering: false,
       steals: true,
       wagerSeconds: 20,
+      queueSeconds: 5,
+      closeSeconds: 15,
     });
     expect((await host.socket.emitWithAck('host:deleteSet', { setId: 'extra' })).ok).toBe(true);
     await until(() =>
@@ -241,6 +245,8 @@ describe('socket flow', () => {
       wagering: true,
       steals: false, // betting opens at the first buzz
       wagerSeconds: 20,
+      queueSeconds: 5,
+      closeSeconds: 15,
     });
     await act({ type: 'start' });
     for (const id of ids) await act({ type: 'adjustScore', playerId: id, delta: 1000 });

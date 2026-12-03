@@ -67,6 +67,8 @@ export const hostActionSchema = z.discriminatedUnion('type', [
     wagering: z.boolean(),
     steals: z.boolean(),
     wagerSeconds: z.number().int(),
+    queueSeconds: z.number().int(),
+    closeSeconds: z.number().int(),
   }),
   // SPEC W-7: close betting early.
   z.object({ type: z.literal('closeWagers') }),

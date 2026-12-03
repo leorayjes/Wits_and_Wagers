@@ -5,8 +5,13 @@ import { expect, test, type Table } from './fixtures';
 async function wageringGame(game: Table, steals: boolean) {
   await game.setChecked(/^Steals/, steals);
   await game.setChecked(/^Wagering/, true);
-  await game.panel.locator('select').first().selectOption('10');
-  await expect(game.panel.locator('select').first()).toHaveValue('10');
+  await game.panel.getByLabel('Betting time').selectOption('10');
+  await expect(game.panel.getByLabel('Betting time')).toHaveValue('10');
+  if (steals) {
+    // A short queue keeps the suite quick and exercises the setting (G-17).
+    await game.panel.getByLabel(/Queue for #2/).selectOption('2');
+    await expect(game.panel.getByLabel(/Queue for #2/)).toHaveValue('2');
+  }
   await game.noBonus(); // exact caps and scores below
   for (const name of ['Ann', 'Bob', 'Cat']) await game.join(name);
   await game.start();

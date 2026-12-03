@@ -64,6 +64,8 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     wagering: false,
     steals: true,
     wagerSeconds: 20,
+    queueSeconds: 5,
+    closeSeconds: 15,
   };
   it('accepts a sensible setup', () => {
     expect(setupProblem(base)).toBeNull();
@@ -79,6 +81,15 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
   it('refuses a category together with one of its own sub-categories', () => {
     expect(setupProblem({ ...base, columns: ['s/a', 's/a/x'] })).not.toBeNull();
     expect(setupProblem({ ...base, columns: ['s/a/x', 's/a/y'] })).toBeNull();
+  });
+  it('bounds the queue window and close delay (G-17)', () => {
+    expect(setupProblem({ ...base, queueSeconds: 1 })).not.toBeNull();
+    expect(setupProblem({ ...base, queueSeconds: 16 })).not.toBeNull();
+    expect(setupProblem({ ...base, queueSeconds: 2 })).toBeNull();
+    expect(setupProblem({ ...base, closeSeconds: 4 })).not.toBeNull();
+    expect(setupProblem({ ...base, closeSeconds: 61 })).not.toBeNull();
+    expect(setupProblem({ ...base, closeSeconds: 60 })).toBeNull();
+    expect(setupProblem({ ...base, closeSeconds: 7.5 })).not.toBeNull();
   });
   it('bounds the betting timer (W-12)', () => {
     expect(setupProblem({ ...base, wagerSeconds: 9 })).not.toBeNull();

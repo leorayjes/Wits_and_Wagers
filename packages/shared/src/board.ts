@@ -3,6 +3,12 @@
 import type { Question } from './questions';
 import {
   DEFAULT_BONUS_COUNT,
+  DEFAULT_CLOSE_SECONDS,
+  DEFAULT_QUEUE_SECONDS,
+  MAX_CLOSE_SECONDS,
+  MAX_QUEUE_SECONDS,
+  MIN_CLOSE_SECONDS,
+  MIN_QUEUE_SECONDS,
   DEFAULT_BONUS_MULTIPLIER,
   MAX_BOARD_COLUMNS,
   MAX_BONUS_COUNT,
@@ -23,6 +29,10 @@ export interface GameSetup {
   steals: boolean;
   /** SPEC W-12: betting time limit. */
   wagerSeconds: number;
+  /** SPEC G-16, G-17: how long the queue for #2 stays open after the first buzz. */
+  queueSeconds: number;
+  /** SPEC G-15, G-17: how long an unbuzzed question waits before the host may close it. */
+  closeSeconds: number;
 }
 
 /** Everything in a new lobby's setup except the columns. */
@@ -32,6 +42,8 @@ export const DEFAULT_SETUP_OPTIONS = {
   wagering: false,
   steals: true,
   wagerSeconds: DEFAULT_WAGER_SECONDS,
+  queueSeconds: DEFAULT_QUEUE_SECONDS,
+  closeSeconds: DEFAULT_CLOSE_SECONDS,
 } as const;
 
 /** One column's candidate questions, already namespaced so ids are unique across sets. */
@@ -92,6 +104,12 @@ export function setupProblem(setup: GameSetup, forStart = false): string | null 
   ) {
     return `The betting timer must be ${MIN_WAGER_SECONDS} to ${MAX_WAGER_SECONDS} seconds.`;
   }
+  if (!inRange(setup.queueSeconds, MIN_QUEUE_SECONDS, MAX_QUEUE_SECONDS)) {
+    return `The queue window must be ${MIN_QUEUE_SECONDS} to ${MAX_QUEUE_SECONDS} seconds.`;
+  }
+  if (!inRange(setup.closeSeconds, MIN_CLOSE_SECONDS, MAX_CLOSE_SECONDS)) {
+    return `The close delay must be ${MIN_CLOSE_SECONDS} to ${MAX_CLOSE_SECONDS} seconds.`;
+  }
   return null;
 }
 
@@ -146,4 +164,8 @@ export function boardQuestionCount(board: GameBoard): number {
 /** A question's worth on this board: face value, times the multiplier for a bonus (C-6). */
 export function effectiveValue(board: GameBoard, question: Question): number {
   return board.bonusIds.has(question.id) ? question.value * board.bonusMultiplier : question.value;
+}
+
+function inRange(n: number, min: number, max: number): boolean {
+  return Number.isInteger(n) && n >= min && n <= max;
 }
