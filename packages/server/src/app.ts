@@ -76,7 +76,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
 
   /** Sends every device in the lobby its own filtered view (AD-5). */
   const broadcast = (game: Game) => {
-    syncWagerTimer(game);
+    syncTimer(game);
     for (const session of manager.sessionsFor(game.lobbyCode)) {
       for (const socketId of session.sockets) {
         const socket = io.sockets.sockets.get(socketId);
@@ -89,28 +89,28 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
   };
 
   /**
-   * One timer per lobby closes betting when time runs out (SPEC W-12; AD-18). The game holds
-   * the deadline; this only wakes it up.
+   * One timer per lobby wakes the game at its next deadline: the wait for a second buzz
+   * (SPEC G-16) or the end of betting (W-12; AD-18). The game holds the deadlines.
    */
-  const wagerTimers = new Map<string, { deadline: number; timer: NodeJS.Timeout }>();
-  const syncWagerTimer = (game: Game) => {
-    const deadline = game.phase === 'WAGERING' ? (game.current?.round?.deadline ?? null) : null;
-    const existing = wagerTimers.get(game.lobbyCode);
+  const timers = new Map<string, { deadline: number; timer: NodeJS.Timeout }>();
+  const syncTimer = (game: Game) => {
+    const deadline = game.nextDeadline();
+    const existing = timers.get(game.lobbyCode);
     if (existing && existing.deadline === deadline) return;
     if (existing) {
       clearTimeout(existing.timer);
-      wagerTimers.delete(game.lobbyCode);
+      timers.delete(game.lobbyCode);
     }
     if (deadline === null) return;
     const timer = setTimeout(
       () => {
-        wagerTimers.delete(game.lobbyCode);
-        if (game.expireWagering()) broadcast(game);
+        timers.delete(game.lobbyCode);
+        if (game.expireDeadline()) broadcast(game);
       },
       Math.max(0, deadline - game.now()) + 10,
     );
     timer.unref();
-    wagerTimers.set(game.lobbyCode, { deadline, timer });
+    timers.set(game.lobbyCode, { deadline, timer });
   };
 
   /** After the library changes, every lobby's hosts need the new catalog (SPEC C-4). */

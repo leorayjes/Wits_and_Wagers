@@ -43,6 +43,7 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
   else if (live && wrong) [label, state] = ['Not this time.', 'out'];
   else if (live && me.buzzPosition) [label, state] = [`#${me.buzzPosition} in line`, 'queued'];
   else if (live && pressed) [label, state] = ['Buzzed!', 'queued'];
+  else if (live && me.canBuzz && cur?.answeringPlayerId) [label, state] = ['BUZZ to steal', 'live'];
   else if (live && me.canBuzz) [label, state] = ['BUZZ', 'live'];
 
   return (
@@ -59,18 +60,14 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
       ) : betting && me.wager ? (
         <section className="player-betting">
           <div className="row">
-            <strong>Place your bet</strong>
+            <strong>{me.wager.placed ? 'Betting closes in' : 'Place your bet'}</strong>
             {cur?.wagering?.remainingMs != null && (
               <Countdown key={cur.wagering.remainingMs} remainingMs={cur.wagering.remainingMs} />
             )}
           </div>
-          {/* Buzzers stay live during betting, so a steal can still be queued (G-9). */}
-          {me.canBuzz && !pressed && (
-            <button className="buzz-small" onPointerDown={buzz}>
-              Buzz in for a steal
-            </button>
+          {me.buzzPosition === 2 && (
+            <p className="muted">You buzzed second: you steal if they miss.</p>
           )}
-          {me.buzzPosition && <p className="muted">You’re #{me.buzzPosition} in line.</p>}
           <WagerForm
             key={cur?.questionId}
             answererName={answererName}

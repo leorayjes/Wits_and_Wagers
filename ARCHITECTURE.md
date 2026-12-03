@@ -37,9 +37,9 @@ flowchart LR
 
 1. The controller sends `selectQuestion`. The game moves to `QUESTION_SELECTED`. The controller previews the prompt **and** the answer; the display only highlights the chosen tile.
 2. The controller sends `showQuestion`. In one step, the server moves the game to `BUZZING` and then sends out the new views: the display shows the prompt and phones show a live buzzer. Each `buzz` is stamped with the server's monotonic clock as it arrives and added to the buzz order. A buzz that arrives in any other state is dropped silently.
-3. If wagering is on, the first buzz moves the game to `WAGERING` (AD-18). Each eligible bettor's phone shows a private form, and the server sends each bettor only their own bet back. Everyone else sees only how many bets are in. Betting closes when everyone is in, when the host closes it, or when the timer runs out. Later buzzes still queue up for steals.
+3. Only the first buzz counts with steals off, and the first two with steals on (#1 answers, #2 may steal). If wagering is on, the game moves to `WAGERING` once the buzz order is settled (AD-18): at the first buzz with steals off; with steals on, at the second buzz or 5 s after the first. Buzzing then closes. Each eligible bettor's phone shows a private form, and the server sends each bettor only their own bet back. Everyone else sees only how many bets are in. Betting closes when everyone is in, when the host closes it, or when the timer runs out.
 4. The game moves to `ANSWERING`. The controller sends `judge(right | wrong)`. The rules module computes score changes (and settles wagers), and every device gets its updated view along with a sound/effect cue.
-5. If the answer was wrong and players remain in the buzz order, the host can `passToNext` (steal) or `closeQuestion`. Otherwise the game returns to `BOARD`.
+5. If #1 was wrong, steals are on and someone buzzed second, #2 answers next: the one and only steal (G-9). Otherwise the question ends. A question someone buzzed on can't be closed unjudged (G-15).
 
 ### Game state machine
 
@@ -51,13 +51,13 @@ stateDiagram-v2
     BOARD --> QUESTION_SELECTED: selectQuestion
     QUESTION_SELECTED --> BOARD: host changes pick
     QUESTION_SELECTED --> BUZZING: showQuestion (buzzers live)
-    BUZZING --> WAGERING: first buzz (wagering on, someone can bet)
-    BUZZING --> ANSWERING: first buzz
-    BUZZING --> BOARD: closeQuestion (nobody buzzed)
+    BUZZING --> WAGERING: buzz order settled (wagering on): 1st buzz, or 2nd buzz / 5 s with steals
+    BUZZING --> ANSWERING: first buzz (wagering off)
+    BUZZING --> BOARD: closeQuestion (only if nobody buzzed)
     WAGERING --> ANSWERING: all bets in / host closes / timer
-    ANSWERING --> BOARD: judged right / closeQuestion
-    ANSWERING --> ANSWERING: wrong, steals on: next in buzz order
-    ANSWERING --> BOARD: wrong, steals off
+    ANSWERING --> BOARD: judged right
+    ANSWERING --> ANSWERING: #1 wrong, steals on, #2 exists: the one steal
+    ANSWERING --> BOARD: wrong, no steal left
     BOARD --> GAME_OVER: board cleared / host ends
     GAME_OVER --> [*]
 ```
@@ -351,26 +351,29 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-18 — Wagering is a server-timed phase, with bets settled on the first answer
 
-- **Status:** Proposed · **Serves:** W-1–W-13, G-14, R-6
+- **Status:** Proposed · **Serves:** W-1–W-13, G-9, G-14–G-16, R-6
 - **Context:** Bets must stay private until the answer is judged (W-6), must not stall the game, and must keep answering worth more than betting (W-3, W-10).
 - **Decision:**
-  - **When betting happens:** with wagering on, the first buzz moves the game to `WAGERING`, unless nobody can bet, in which case it goes straight to `ANSWERING`.
-    - Eligible bettors are fixed when the round opens: connected players other than the answerer who have points (W-2, W-5, W-13).
-    - There is one round per question, for the first answer only (W-1). Steals never reopen betting.
+  - **When betting happens:** betting waits until the buzz order is settled, so no money goes down while the steal slot is still open (W-1, G-16). Only the buzzes that can matter count: #1, plus #2 with steals on (G-9, G-14).
+    - With steals off, betting opens at the first buzz.
+    - With steals on, it opens at the second buzz, or 5 s after the first (`STEAL_BUZZ_WINDOW_MS`).
+    - Buzzing closes once betting opens. If nobody can bet, the game goes straight to `ANSWERING`.
+    - Eligible bettors are fixed when the round opens: every connected player except #1 who has points, #2 included (W-2, W-5, W-13).
+    - There is one round per question, on #1's answer only. The one steal never reopens betting.
   - **Bets:**
     - Bets live only in the game on the server.
     - The view projector sends each player their own bet and cap, and gives every screen just "placed / eligible" plus the time left (W-6).
-    - A player may change their bet until betting closes. A stake of 0 is a pass.
+    - A bet is final once placed: money on the table (W-13). A stake of 0 is a pass, and no bet by close counts as 0.
   - **Closing:** betting closes when every eligible player who is still connected is in, when the host presses **Close betting**, or when the timer runs out (W-7, W-12, W-13).
-    - The game stores the deadline. The socket layer keeps one `setTimeout` per lobby that calls `expireWagering()`.
+    - The game stores its deadlines (the second-buzz wait and the betting timer) and reports the next one through `nextDeadline()`. The socket layer keeps one `setTimeout` per lobby that calls `expireDeadline()`.
     - A disconnect re-checks "all in", so a dropped phone never holds up the round.
   - **Settlement:**
     - Bets settle once, when the first answer is judged (W-8), using `settleWager`. Scores never go below zero (W-4).
     - The result list then becomes public in `lastSettlement` (W-11).
-    - Closing the question before judging calls the bets off.
+    - Once anyone buzzes, the question must be judged; the host can't close it (G-15). Bets therefore always settle.
   - **Steals:**
     - A per-question ledger of each player's net gain caps a steal at `value − max(0, gain so far)` (`stealAward`, W-10).
-    - With steals off, the first wrong answer closes the question (G-14).
+    - With steals off, the first wrong answer closes the question (G-14). With steals on, #2's answer is the last one (G-9).
   - **Pure rules:** `wagerCap`, `isValidStake`, `settleWager` and `stealAward` are pure functions in `shared` (pillar P4). The client uses the same cap the server enforces.
 - **Pros:**
   - Privacy is enforced in one place, like answers (AD-5).
@@ -383,5 +386,6 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 - **Alternatives:**
   - *Client-side timers:* simpler, but a phone could keep betting open by never reporting.
   - *Settling bets when the question ends:* would let a steal change the bets' outcome, which W-1 rules out.
+  - *Opening betting at the first buzz with steals on:* players could bet and then buzz to become the stealer. Waiting for #2 settles the order first (G-16).
   - *Showing bets to the host controller:* rejected by W-6.
 

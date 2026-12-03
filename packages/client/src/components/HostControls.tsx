@@ -125,7 +125,7 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
                 Close betting now
               </button>
             </>
-          ) : cur.answeringPlayerId ? (
+          ) : view.phase === 'ANSWERING' && cur.answeringPlayerId ? (
             <>
               <div className="answering-now">{nameOf(cur.answeringPlayerId)} is answering</div>
               <div className="judge-buttons">
@@ -145,13 +145,30 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
                 </button>
               </div>
             </>
+          ) : cur.answeringPlayerId ? (
+            // Waiting for a possible stealer before betting opens (G-16).
+            <div className="answering-now">
+              {nameOf(cur.answeringPlayerId)} buzzed first. Waiting for a second buzz
+              {cur.buzzWindowRemainingMs != null && (
+                <>
+                  {' · '}
+                  <Countdown
+                    key={cur.buzzWindowRemainingMs}
+                    remainingMs={cur.buzzWindowRemainingMs}
+                  />
+                </>
+              )}
+            </div>
           ) : (
             <div className="answering-now muted">Buzzers are live…</div>
           )}
           <BuzzOrder current={cur} players={view.players} />
-          <button disabled={busy} onClick={() => act({ type: 'close' })}>
-            Close question (no points)
-          </button>
+          {/* Once anyone buzzes, the question must be judged (G-15). */}
+          {cur.buzzOrder.length === 0 && (
+            <button disabled={busy} onClick={() => act({ type: 'close' })}>
+              Close question (no points)
+            </button>
+          )}
         </>
       );
       break;

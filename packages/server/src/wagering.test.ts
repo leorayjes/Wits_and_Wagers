@@ -1,14 +1,17 @@
-// Wagering in the game state machine (SPEC W-1 to W-13, G-14; ARCHITECTURE AD-18).
+// Wagering in the game state machine (SPEC W-1 to W-13, G-9, G-14 to G-16; ARCHITECTURE AD-18).
 import type { GameSetup } from '@wits/shared';
 import { describe, expect, it } from 'vitest';
 import type { Session } from './manager';
 import { projectView } from './project';
 import { addPlayers, newGame, tick } from './testing';
 
-/** Ann answers first; Bob and Cat bet. tiny/sci-400 is worth 400, so the cap is 200. */
+/**
+ * Ann, Bob and Cat with 1000 points each. tiny/sci-400 is worth 400, so the cap is 200.
+ * Steals are off unless a test turns them on, so betting opens at the first buzz (W-1).
+ */
 function setup(over: Partial<GameSetup> = {}, scores = { ann: 1000, bob: 1000, cat: 1000 }) {
   let clock = 1_000;
-  const game = newGame(5, { wagering: true, ...over }, () => clock);
+  const game = newGame(5, { wagering: true, steals: false, ...over }, () => clock);
   const [ann, bob, cat] = addPlayers(game, 'Ann', 'Bob', 'Cat') as [string, string, string];
   game.hostAction({ type: 'start' });
   game.players.get(ann)!.score = scores.ann;
@@ -24,22 +27,33 @@ function setup(over: Partial<GameSetup> = {}, scores = { ann: 1000, bob: 1000, c
 
 const score = (game: ReturnType<typeof setup>['game'], id: string) => game.players.get(id)!.score;
 
-describe('opening a round (W-1, W-2, W-5, W-9, W-13)', () => {
-  it('opens after the first buzz, for everyone but the answerer', () => {
-    const { game, ann, bob, cat } = setup();
+describe('when betting opens (W-1, G-16)', () => {
+  it('opens at the first buzz with steals off, and no later buzz counts', () => {
+    const { game, ann, bob } = setup();
     game.buzz(ann, tick());
     expect(game.phase).toBe('WAGERING');
-    expect([...game.current!.round!.eligible].sort()).toEqual([bob, cat].sort());
+    expect(game.buzz(bob, tick()).ok).toBe(false);
   });
 
-  it('leaves out players with no points and players who are away', () => {
-    const { game, ann, bob, cat } = setup({}, { ann: 0, bob: 0, cat: 500 });
-    game.players.get(cat)!.connected = false;
+  it('with steals on, waits for the second buzz', () => {
+    const { game, ann, bob, cat } = setup({ steals: true });
     game.buzz(ann, tick());
-    // Nobody can bet, so the answer starts straight away.
-    expect(game.phase).toBe('ANSWERING');
-    expect(game.current!.round).toBeNull();
-    void bob;
+    expect(game.phase).toBe('BUZZING');
+    expect(game.nextDeadline()).toBe(1_000 + 5_000);
+    game.buzz(bob, tick());
+    expect(game.phase).toBe('WAGERING');
+    expect(game.buzz(cat, tick()).ok).toBe(false); // the order is set
+  });
+
+  it('with steals on, opens after 5 s if nobody buzzes second', () => {
+    const { game, ann, bob, advance } = setup({ steals: true });
+    game.buzz(ann, tick());
+    advance(4_999);
+    expect(game.expireDeadline()).toBe(false);
+    advance(1);
+    expect(game.expireDeadline()).toBe(true);
+    expect(game.phase).toBe('WAGERING');
+    expect(game.buzz(bob, tick()).ok).toBe(false); // too late to be the stealer
   });
 
   it('does not open when wagering is off', () => {
@@ -47,16 +61,27 @@ describe('opening a round (W-1, W-2, W-5, W-9, W-13)', () => {
     game.buzz(ann, tick());
     expect(game.phase).toBe('ANSWERING');
   });
+});
 
-  it('keeps queueing later buzzes for steals while betting is open', () => {
-    const { game, ann, bob } = setup();
+describe('who may bet (W-2, W-5, W-13)', () => {
+  it('everyone but #1, including #2', () => {
+    const { game, ann, bob, cat } = setup({ steals: true });
     game.buzz(ann, tick());
-    expect(game.buzz(bob, tick())).toEqual({ ok: true, data: { position: 2 } });
-    expect(game.phase).toBe('WAGERING');
+    game.buzz(bob, tick());
+    expect([...game.current!.round!.eligible].sort()).toEqual([bob, cat].sort());
+  });
+
+  it('not players with no points or players who are away', () => {
+    const { game, ann, cat } = setup({}, { ann: 0, bob: 0, cat: 500 });
+    game.players.get(cat)!.connected = false;
+    game.buzz(ann, tick());
+    // Nobody can bet, so the answer starts straight away.
+    expect(game.phase).toBe('ANSWERING');
+    expect(game.current!.round).toBeNull();
   });
 });
 
-describe('placing bets (W-3, W-4, W-5)', () => {
+describe('placing bets (W-3, W-4, W-13)', () => {
   it('caps stakes at half the value and at the bettor’s points', () => {
     const { game, ann, bob, cat } = setup({}, { ann: 0, bob: 1000, cat: 150 });
     game.buzz(ann, tick());
@@ -68,8 +93,7 @@ describe('placing bets (W-3, W-4, W-5)', () => {
 
   it('uses the bonus value for the cap', () => {
     // random() = 0 makes tiny/sci-200 the bonus: 200 × 2 = 400, so the cap is 200.
-    let clock = 0;
-    const game = newGame(5, { wagering: true, bonusCount: 1 }, () => clock);
+    const game = newGame(5, { wagering: true, steals: false, bonusCount: 1 });
     const [ann, bob] = addPlayers(game, 'Ann', 'Bob') as [string, string];
     game.hostAction({ type: 'start' });
     game.players.get(bob)!.score = 1000;
@@ -77,7 +101,6 @@ describe('placing bets (W-3, W-4, W-5)', () => {
     game.hostAction({ type: 'show' });
     game.buzz(ann, tick());
     expect(game.wagerCapFor(bob)).toBe(200);
-    clock += 1;
   });
 
   it('refuses the answerer, non-whole stakes, bad sides and late bets', () => {
@@ -92,12 +115,12 @@ describe('placing bets (W-3, W-4, W-5)', () => {
     expect(game.placeWager(bob, 'wrong', 20).ok).toBe(false);
   });
 
-  it('lets a player change their bet until betting closes (W-13)', () => {
+  it('makes a bet final once placed: money on the table (W-13)', () => {
     const { game, ann, bob } = setup();
     game.buzz(ann, tick());
     game.placeWager(bob, 'right', 50);
-    game.placeWager(bob, 'wrong', 100);
-    expect(game.current!.round!.wagers.get(bob)).toEqual({ side: 'wrong', stake: 100 });
+    expect(game.placeWager(bob, 'wrong', 100).ok).toBe(false);
+    expect(game.current!.round!.wagers.get(bob)).toEqual({ side: 'right', stake: 50 });
   });
 });
 
@@ -118,14 +141,17 @@ describe('closing the round (W-7, W-12, W-13)', () => {
     expect(game.phase).toBe('ANSWERING');
   });
 
-  it('closes when the timer runs out, not before', () => {
-    const { game, ann, advance } = setup({ wagerSeconds: 15 });
+  it('closes when the timer runs out, not before; no bet means a stake of 0', () => {
+    const { game, ann, bob, cat, advance } = setup({ wagerSeconds: 15 });
     game.buzz(ann, tick());
+    game.placeWager(bob, 'wrong', 100);
     advance(14_999);
-    expect(game.expireWagering()).toBe(false);
+    expect(game.expireDeadline()).toBe(false);
     advance(1);
-    expect(game.expireWagering()).toBe(true);
+    expect(game.expireDeadline()).toBe(true);
     expect(game.phase).toBe('ANSWERING');
+    game.hostAction({ type: 'judge', correct: false });
+    expect([score(game, bob), score(game, cat)]).toEqual([1100, 1000]);
   });
 
   it('does not wait for a player who drops out', () => {
@@ -157,7 +183,7 @@ describe('settling (W-8, W-11) — the SPEC §4 worked example', () => {
   });
 
   it('John wrong: John 0, me +200', () => {
-    const { game, ann, bob, cat } = setup({ steals: false });
+    const { game, ann, bob, cat } = setup();
     game.buzz(ann, tick());
     game.placeWager(bob, 'wrong', 200);
     game.placeWager(cat, 'right', 100);
@@ -167,20 +193,17 @@ describe('settling (W-8, W-11) — the SPEC §4 worked example', () => {
     expect(score(game, cat)).toBe(900);
   });
 
-  it('calls bets off when the host closes the question before judging', () => {
-    const { game, ann, bob, cat } = setup();
+  it('cannot be dodged by closing the question: it must be judged (G-15)', () => {
+    const { game, ann, bob } = setup();
     game.buzz(ann, tick());
     game.placeWager(bob, 'wrong', 200);
-    game.placeWager(cat, 'right', 200);
-    game.hostAction({ type: 'close' });
-    expect([score(game, bob), score(game, cat)]).toEqual([1000, 1000]);
-    expect(game.lastSettlement).toBeNull();
+    expect(game.hostAction({ type: 'close' }).ok).toBe(false);
   });
 });
 
-describe('steals with wagering (W-1, W-10, G-14)', () => {
-  it('has no second betting round on a steal', () => {
-    const { game, ann, bob, cat } = setup();
+describe('the one steal (G-9, W-1, W-10)', () => {
+  it('has no second betting round', () => {
+    const { game, ann, bob, cat } = setup({ steals: true });
     game.buzz(ann, tick());
     game.buzz(bob, tick());
     game.placeWager(bob, 'wrong', 200);
@@ -190,8 +213,8 @@ describe('steals with wagering (W-1, W-10, G-14)', () => {
     expect(game.current!.answeringPlayerId).toBe(bob);
   });
 
-  it('pays a winning bettor only the difference for a steal', () => {
-    const { game, ann, bob, cat } = setup();
+  it('pays #2 only the difference when they won a bet on #1', () => {
+    const { game, ann, bob, cat } = setup({ steals: true });
     game.buzz(ann, tick());
     game.buzz(bob, tick());
     game.placeWager(bob, 'wrong', 200);
@@ -201,8 +224,8 @@ describe('steals with wagering (W-1, W-10, G-14)', () => {
     expect(score(game, bob)).toBe(1400); // gained exactly the question's 400
   });
 
-  it('does not reduce a steal after a losing bet', () => {
-    const { game, ann, bob, cat } = setup();
+  it('does not reduce the steal after a losing bet', () => {
+    const { game, ann, bob, cat } = setup({ steals: true });
     game.buzz(ann, tick());
     game.buzz(cat, tick());
     game.placeWager(bob, 'wrong', 0);
@@ -212,10 +235,9 @@ describe('steals with wagering (W-1, W-10, G-14)', () => {
     expect(score(game, cat)).toBe(1200);
   });
 
-  it('closes the question on a wrong answer when steals are off', () => {
-    const { game, ann, bob } = setup({ steals: false, wagering: false });
+  it('closes the question on a wrong answer when steals are off (G-14)', () => {
+    const { game, ann } = setup({ wagering: false });
     game.buzz(ann, tick());
-    game.buzz(bob, tick());
     game.hostAction({ type: 'judge', correct: false });
     expect(game.phase).toBe('BOARD');
     expect(game.usedQuestionIds.has('tiny/sci-400')).toBe(true);
@@ -260,6 +282,14 @@ describe('bet privacy (W-6, W-11)', () => {
         remainingMs: 20_000,
       });
     }
+  });
+
+  it('shows everyone how long is left to buzz second (G-16)', () => {
+    const { game, ann, advance } = setup({ steals: true });
+    game.buzz(ann, tick());
+    advance(2_000);
+    const view = projectView(game, session({ role: 'host', hostView: 'display' }), 'u', []);
+    expect(view.current!.buzzWindowRemainingMs).toBe(3_000);
   });
 
   it('reveals every result once the first answer is judged', () => {

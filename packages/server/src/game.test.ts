@@ -56,8 +56,20 @@ describe('buzzing (G-4, G-5)', () => {
     expect(game.phase).toBe('ANSWERING');
     expect(game.current?.answeringPlayerId).toBe(bob);
     expect(game.buzz(cat, tick())).toEqual({ ok: true, data: { position: 2 } });
-    expect(game.buzz(ann, tick())).toEqual({ ok: true, data: { position: 3 } });
-    expect(game.current?.buzzes.map((b) => b.playerId)).toEqual([bob, cat, ann]);
+    // With steals on only #1 and #2 count (G-9).
+    expect(game.buzz(ann, tick()).ok).toBe(false);
+    expect(game.canBuzz(ann)).toBe(false);
+    expect(game.current?.buzzes.map((b) => b.playerId)).toEqual([bob, cat]);
+  });
+
+  it('counts only the first buzz when steals are off (G-14)', () => {
+    const game = newGame(5, { steals: false });
+    const [ann, bob] = addPlayers(game, 'Ann', 'Bob') as [string, string];
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    expect(game.buzz(bob, tick()).ok).toBe(false);
   });
 
   it('treats a repeat buzz as a no-op that reports the original position', () => {
@@ -95,25 +107,34 @@ describe('judging (G-7, G-8, G-9)', () => {
     expect(game.players.get(bob)!.score).toBe(200);
   });
 
-  it('reopens buzzing for players who have not tried when the order runs out', () => {
+  it('ends the question when #1 is wrong and nobody buzzed second (G-9)', () => {
     const { game, ann, bob } = openQuestion();
     game.hostAction({ type: 'show' });
     game.buzz(ann, tick());
     game.hostAction({ type: 'judge', correct: false });
-    expect(game.phase).toBe('BUZZING');
-    expect(game.canBuzz(ann)).toBe(false);
-    expect(game.buzz(ann, tick()).ok).toBe(false);
-    expect(game.buzz(bob, tick()).ok).toBe(true);
-    expect(game.current?.answeringPlayerId).toBe(bob);
+    expect(game.phase).toBe('BOARD');
+    expect(game.buzz(bob, tick()).ok).toBe(false);
   });
 
-  it('closes the question automatically when every player has been wrong', () => {
-    const { game, ann, bob, cat } = openQuestion();
+  it('allows one steal only: #2 wrong ends the question (G-9)', () => {
+    const { game, ann, bob } = openQuestion();
     game.hostAction({ type: 'show' });
-    for (const p of [ann, bob, cat]) game.buzz(p, tick());
-    for (let i = 0; i < 3; i++) game.hostAction({ type: 'judge', correct: false });
+    game.buzz(ann, tick());
+    game.buzz(bob, tick());
+    game.hostAction({ type: 'judge', correct: false });
+    expect(game.current?.answeringPlayerId).toBe(bob);
+    game.hostAction({ type: 'judge', correct: false });
     expect(game.phase).toBe('BOARD');
     expect(game.usedQuestionIds.has('tiny/sci-200')).toBe(true);
+  });
+
+  it('cannot close a question unjudged once someone has buzzed (G-15)', () => {
+    const { game, ann } = openQuestion();
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    const r = game.hostAction({ type: 'close' });
+    expect(r.ok).toBe(false);
+    expect(game.phase).toBe('ANSWERING');
   });
 
   it('lets the host close a question with no points awarded', () => {

@@ -18,13 +18,12 @@ import {
   findBoardQuestion,
   isValidMaxPlayers,
   isValidStake,
-  mayBuzz,
   MAX_MAX_PLAYERS,
   MIN_MAX_PLAYERS,
-  nextAnswerer,
   normalizeName,
   ok,
   settleWager,
+  STEAL_BUZZ_WINDOW_MS,
   setupProblem,
   stealAward,
   wagerCap,
@@ -59,6 +58,8 @@ export interface CurrentQuestion {
   wrong: Set<string>;
   answeringPlayerId: string | null;
   round: WagerRound | null;
+  /** Epoch ms when the wait for a second buzz ends (G-16); null when not waiting. */
+  buzzWindowDeadline: number | null;
   settled: boolean;
   /** Net points each player has gained on this question so far, for the W-10 cap. */
   gains: Map<string, number>;
@@ -138,38 +139,76 @@ export class Game {
     return ok({ player, reclaimed: false });
   }
 
+  /** How many buzzes count: #1 and the single stealer with steals on, #1 only without (G-9, G-14). */
+  private get maxBuzzes(): number {
+    return this.setup.steals ? 2 : 1;
+  }
+
   /**
-   * Records a buzz (SPEC G-4, G-5; AD-6). Buzzers are live from the moment the question is
-   * shown until it closes; buzzes outside that window are ignored with no penalty. Later
-   * buzzes still queue up for steals while the first player's bets and answer happen.
+   * Buzzers are live from the moment the question is shown (G-4) until the buzz order is
+   * settled: enough buzzes are in, betting has opened, or #1 has been judged (G-9, G-16).
+   */
+  private buzzersOpen(cur: CurrentQuestion): boolean {
+    return (
+      (this.phase === 'BUZZING' || this.phase === 'ANSWERING') &&
+      !cur.round &&
+      cur.wrong.size === 0 &&
+      cur.buzzes.length < this.maxBuzzes
+    );
+  }
+
+  /**
+   * Records a buzz (SPEC G-4, G-5, G-9, G-16; AD-6). Buzzes outside the window are ignored
+   * with no penalty.
    */
   buzz(playerId: string, at: bigint): Result<{ position: number }> {
     const cur = this.current;
     if (!cur || !LIVE.includes(this.phase)) return fail('WRONG_PHASE', 'Buzzers are not live.');
     if (!this.players.has(playerId)) return fail('NOT_FOUND', 'Unknown player.');
-    if (cur.wrong.has(playerId)) {
-      return fail('NOT_ALLOWED', 'You have already answered this question.');
-    }
     const already = cur.buzzes.findIndex((b) => b.playerId === playerId);
     if (already >= 0) return ok({ position: already + 1 });
+    if (!this.buzzersOpen(cur)) return fail('NOT_ALLOWED', 'Too late: the buzz order is set.');
     cur.buzzes.push({ playerId, at });
-    if (this.phase === 'BUZZING') {
+
+    if (cur.buzzes.length === 1) {
       cur.answeringPlayerId = playerId;
-      // One betting round, on the first answer only (W-1).
-      if (this.setup.wagering && !cur.round && cur.wrong.size === 0) this.openWagering(cur);
-      else this.phase = 'ANSWERING';
+      if (!this.setup.wagering) {
+        this.phase = 'ANSWERING'; // #2 can still buzz in until #1 is judged
+      } else if (this.setup.steals) {
+        // Wait for a second buzz before any money goes down (G-16).
+        cur.buzzWindowDeadline = this.now() + STEAL_BUZZ_WINDOW_MS;
+      } else {
+        this.openWagering(cur); // W-1: only #1 matters
+      }
+    } else if (this.phase === 'BUZZING' && this.setup.wagering) {
+      this.openWagering(cur); // the second buzz settles the order (G-16)
     }
     return ok({ position: cur.buzzes.length });
   }
 
   canBuzz(playerId: string): boolean {
     const cur = this.current;
-    if (!cur || !LIVE.includes(this.phase)) return false;
-    return mayBuzz(
-      playerId,
-      cur.buzzes.map((b) => b.playerId),
-      cur.wrong,
-    );
+    if (!cur || !this.buzzersOpen(cur)) return false;
+    return !cur.buzzes.some((b) => b.playerId === playerId);
+  }
+
+  /** The next moment the game needs waking up for (G-16, W-12), or null. */
+  nextDeadline(): number | null {
+    const cur = this.current;
+    if (!cur) return null;
+    if (this.phase === 'WAGERING') return cur.round?.deadline ?? null;
+    if (this.phase === 'BUZZING') return cur.buzzWindowDeadline;
+    return null;
+  }
+
+  /** Called by the socket layer's timer: acts on a deadline that has passed. */
+  expireDeadline(): boolean {
+    const cur = this.current;
+    const deadline = this.nextDeadline();
+    if (!cur || deadline === null || deadline > this.now()) return false;
+    if (this.phase === 'WAGERING') this.closeWagering();
+    else this.openWagering(cur); // no second buzz came (G-16)
+    return true;
   }
 
   // ---- Wagering (SPEC W-1 to W-13) ----
@@ -188,11 +227,12 @@ export class Game {
   }
 
   private openWagering(cur: CurrentQuestion): void {
+    cur.buzzWindowDeadline = null;
     const eligible = new Set(
       [...this.players.values()]
         .filter(
           (p) =>
-            p.id !== cur.answeringPlayerId && // W-2
+            p.id !== cur.answeringPlayerId && // W-2: #2 may bet
             p.connected && // W-13
             wagerCap(this.currentValue(), p.score) > 0, // W-5 (0 points passes)
         )
@@ -210,11 +250,12 @@ export class Game {
     this.phase = 'WAGERING';
   }
 
-  /** A player bets or changes their bet; a stake of 0 is a pass (W-3 to W-5, W-13). */
+  /** A player bets once; a stake of 0 is a pass. Bets are final (W-3 to W-5, W-13). */
   placeWager(playerId: string, side: WagerSide, stake: number): Result<null> {
     const round = this.current?.round;
     if (this.phase !== 'WAGERING' || !round) return fail('WRONG_PHASE', 'Betting is closed.');
     if (!round.eligible.has(playerId)) return fail('NOT_ALLOWED', 'You sit this one out.');
+    if (round.wagers.has(playerId)) return fail('NOT_ALLOWED', 'Your bet is already on the table.');
     if (side !== 'right' && side !== 'wrong') return fail('BAD_REQUEST', 'Bet Right or Wrong.');
     const cap = this.wagerCapFor(playerId);
     if (!isValidStake(stake, cap))
@@ -239,15 +280,7 @@ export class Game {
     return true;
   }
 
-  /** Called by the socket layer's timer (W-12). */
-  expireWagering(): boolean {
-    const round = this.current?.round;
-    if (this.phase !== 'WAGERING' || !round?.deadline || round.deadline > this.now()) return false;
-    this.closeWagering();
-    return true;
-  }
-
-  /** Anyone who hasn't bet passes (W-7, W-12). */
+  /** Anyone who hasn't bet bets nothing (W-7, W-12). */
   private closeWagering(): void {
     if (this.current?.round) this.current.round.deadline = null;
     this.phase = 'ANSWERING';
@@ -362,6 +395,7 @@ export class Game {
       wrong: new Set(),
       answeringPlayerId: null,
       round: null,
+      buzzWindowDeadline: null,
       settled: false,
       gains: new Map(),
     };
@@ -412,25 +446,23 @@ export class Game {
     if (correct) return this.finishQuestion();
     if (!this.setup.steals) return this.finishQuestion(); // G-14
 
+    // One steal attempt only, by #2 (G-9).
     cur.wrong.add(player.id);
-    const next = nextAnswerer(
-      cur.buzzes.map((b) => b.playerId),
-      cur.wrong,
-    );
-    if (next) {
-      cur.answeringPlayerId = next; // the next player in buzz order may steal
+    const stealer = cur.buzzes[1]?.playerId;
+    if (cur.wrong.size === 1 && stealer) {
+      cur.answeringPlayerId = stealer;
       return ok(null);
     }
-    if (cur.wrong.size >= this.players.size) return this.finishQuestion(); // nobody left
-    // Buzz order ran out: buzzers stay live for anyone who hasn't tried yet.
-    cur.answeringPlayerId = null;
-    this.phase = 'BUZZING';
-    return ok(null);
+    return this.finishQuestion();
   }
 
-  /** Closing before the first answer is judged calls off any bets. */
+  /** Only a question nobody buzzed on can be closed unjudged (G-15). */
   private close(): Result<null> {
-    if (!LIVE.includes(this.phase)) return fail('WRONG_PHASE', 'No question is open.');
+    const cur = this.current;
+    if (!cur || !LIVE.includes(this.phase)) return fail('WRONG_PHASE', 'No question is open.');
+    if (cur.buzzes.length > 0) {
+      return fail('NOT_ALLOWED', 'Someone buzzed in: judge the answer Right or Wrong.');
+    }
     return this.finishQuestion();
   }
 

@@ -51,6 +51,10 @@ export function projectView(
         buzzOrder: game.current.buzzes.map((b) => b.playerId),
         answeringPlayerId: game.current.answeringPlayerId,
         wrongPlayerIds: [...game.current.wrong],
+        buzzWindowRemainingMs:
+          game.phase === 'BUZZING' && game.current.buzzWindowDeadline !== null
+            ? Math.max(0, game.current.buzzWindowDeadline - game.now())
+            : null,
         // Counts only: who bet what stays on the server (W-6).
         wagering: round
           ? {

@@ -239,7 +239,7 @@ describe('socket flow', () => {
       bonusCount: 0,
       bonusMultiplier: 2,
       wagering: true,
-      steals: true,
+      steals: false, // betting opens at the first buzz
       wagerSeconds: 20,
     });
     await act({ type: 'start' });

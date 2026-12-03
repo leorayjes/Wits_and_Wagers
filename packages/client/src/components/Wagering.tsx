@@ -17,7 +17,10 @@ export function Countdown({ remainingMs }: { remainingMs: number }) {
   return <span className={`countdown${seconds <= 5 ? ' urgent' : ''}`}>{seconds}s</span>;
 }
 
-/** The phone's private bet form (W-2 to W-5, W-13). A stake of 0 is a pass. */
+/**
+ * The phone's private bet form (W-2 to W-5). A stake of 0 is a pass. Once sent, a bet is
+ * final: money on the table (W-13).
+ */
 export function WagerForm({
   answererName,
   cap,
@@ -29,11 +32,29 @@ export function WagerForm({
   placed: Wager | null;
   onBet: (side: WagerSide, stake: number) => Promise<string | null>;
 }) {
-  const [side, setSide] = useState<WagerSide | null>(placed?.side ?? null);
-  const [stake, setStake] = useState(placed?.stake || Math.ceil(cap / 2));
+  const [side, setSide] = useState<WagerSide | null>(null);
+  const [stake, setStake] = useState(Math.ceil(cap / 2));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const step = cap >= 200 ? 10 : 1;
+
+  if (placed) {
+    return (
+      <div className="wager-locked">
+        {placed.stake > 0 ? (
+          <>
+            <div className="muted">Your bet is on the table</div>
+            <div className="wager-locked-bet">
+              {placed.stake.toLocaleString()} on {placed.side === 'right' ? 'Right' : 'Wrong'}
+            </div>
+          </>
+        ) : (
+          <div className="wager-locked-bet">You passed</div>
+        )}
+        <div className="muted">Waiting for {answererName} to answer…</div>
+      </div>
+    );
+  }
 
   const send = async (s: WagerSide, amount: number) => {
     setBusy(true);
@@ -84,18 +105,12 @@ export function WagerForm({
         disabled={busy || !side || stake <= 0}
         onClick={() => side && send(side, stake)}
       >
-        {placed && placed.stake > 0 ? 'Change bet' : 'Place bet'}
+        Place bet (final)
       </button>
       <button className="link" disabled={busy} onClick={() => send('right', 0)}>
         Pass
       </button>
-      {placed && (
-        <p className="muted">
-          {placed.stake > 0
-            ? `Your bet: ${placed.stake.toLocaleString()} on ${placed.side === 'right' ? 'Right' : 'Wrong'}. You can change it until betting closes.`
-            : 'You passed. You can still bet until betting closes.'}
-        </p>
-      )}
+      <p className="hint">Bets can’t be changed once placed. No bet in time counts as 0.</p>
       {error && <p className="error">{error}</p>}
     </div>
   );

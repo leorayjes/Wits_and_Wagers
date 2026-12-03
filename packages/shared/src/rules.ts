@@ -6,6 +6,9 @@ export const MIN_MAX_PLAYERS = 1;
 export const MAX_MAX_PLAYERS = 20;
 export const MAX_NAME_LENGTH = 20;
 
+/** How long to wait for a second buzz before betting opens anyway (SPEC G-16). */
+export const STEAL_BUZZ_WINDOW_MS = 5000;
+
 export const MAX_BOARD_COLUMNS = 8; // SPEC C-5
 export const DEFAULT_BONUS_COUNT = 1; // SPEC C-6
 export const MAX_BONUS_COUNT = 10;

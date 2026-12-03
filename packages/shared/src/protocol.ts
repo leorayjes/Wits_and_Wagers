@@ -134,6 +134,8 @@ export interface CurrentQuestionView {
   buzzOrder: string[];
   answeringPlayerId: string | null;
   wrongPlayerIds: string[];
+  /** Time left to buzz second before betting opens anyway (G-16); null when not waiting. */
+  buzzWindowRemainingMs: number | null;
   /** The betting round on this question, if there is one. Counts only: bets are private (W-6). */
   wagering: WageringView | null;
 }

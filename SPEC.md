@@ -89,12 +89,14 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-6 | The first player in buzz order answers aloud. The host marks Right or Wrong. | Brief | 1 |
 | G-7 | Right: the player gains the question's value and the question closes. | Brief | 1 |
 | G-8 | Wrong: the player gains nothing (no deduction). | Brief | 1 |
-| G-9 | When steals are on (G-14), a wrong answer passes the question to the next player in buzz order, and the controller shows who that is. This repeats until someone is right, nobody is left, or the host closes the question. If the buzz order runs out, buzzers stay live for players who haven't tried yet. When every player has been wrong, the question closes by itself. | Brief (steal), Proposed (buzz order decides who steals; buzzers stay live; auto-close) | 1 |
+| G-9 | With steals on (G-14), only the first two buzzes count. #1 answers. If #1 is wrong, #2 gets the one and only steal attempt, and the controller shows who that is. If #2 is wrong too, or nobody buzzed second, the question ends with no points. | Brief (one steal, first two buzzes), Proposed (controller shows the stealer) | 1 |
 | G-10 | Right and Wrong each trigger a sound and an on-screen effect. | Brief | 1 |
 | G-11 | The display keeps a running scoreboard. | Brief | 1 |
 | G-12 | The host can correct any score by hand. | Proposed | 1 |
 | G-13 | The game ends when the board is cleared or the host ends it. The display then shows final standings. | Proposed | 1 |
-| G-14 | In setup the host turns steals on or off (default on). With steals off, the first wrong answer closes the question with no points. | Brief | 3 |
+| G-14 | In setup the host turns steals on or off (default on). With steals off, only the first buzz counts and a wrong answer ends the question with no points. | Brief | 3 |
+| G-15 | Once anyone has buzzed, a question can only end by being judged Right or Wrong; the host can't close it. With no buzz at all, the host can close it with no points. | Brief | 3 |
+| G-16 | With steals on and wagering on, the buzz order is settled before betting: betting opens at the second buzz, or 5 seconds after the first if nobody buzzes second. No buzzes count after that. | Brief (wait for #2), Proposed (5 s) | 3 |
 
 ---
 
@@ -104,19 +106,19 @@ After a player wins the buzz and before they answer, every other player can priv
 
 | ID | Requirement | Source | Phase |
 | --- | --- | --- | --- |
-| W-1 | Wagering opens once the buzz winner is known, before they answer. There is one betting round per question, on the first answer only; steals never get a new round. | Brief | 3 |
-| W-2 | Every player except the one answering may bet **Right** or **Wrong**. | Brief | 3 |
+| W-1 | Wagering opens once the buzz order is settled, before #1 answers: at the first buzz with steals off, or as G-16 describes with steals on. There is one betting round per question, on #1's answer only; a steal never gets a new round. | Brief | 3 |
+| W-2 | Every player except #1 may bet **Right** or **Wrong**, including #2, the possible stealer (whose winnings are capped by W-10). | Brief | 3 |
 | W-3 | A stake is a whole number from 0 up to half the question's current value: on a bonus question, half the bonus value (400 × 2 = 800 → cap 400). | Brief | 3 |
 | W-4 | A stake is also capped at the bettor's current points, so wagers never push a score below zero. | Proposed (follows from W-5) | 3 |
 | W-5 | A player with 0 points passes automatically (stake 0). | Brief | 3 |
 | W-6 | A bet is private while wagering is open. No other player's device, the display, or the host controller shows it. Screens show only how many bets are in. | Brief (other players), Proposed (host screens) | 3 |
-| W-7 | The answer starts once everyone has bet or passed. The host can close wagering early; anyone who hasn't bet passes. | Brief, Proposed (early close) | 3 |
+| W-7 | The answer starts once everyone has bet or passed. The host can close wagering early. Anyone who hasn't bet by then bets nothing (stake 0). | Brief, Proposed (early close) | 3 |
 | W-8 | Settlement: a correct call gains the stake and an incorrect call loses it. The answering player is scored as in G-7 and G-8. Bets settle when the first answer is judged. | Brief | 3 |
 | W-9 | The host turns wagering on or off for each game in setup (default off). When it's on, every question has a betting round. | Brief | 3 |
 | W-10 | Across one question, a player can't gain more than the question's value from bets and a steal combined. Someone who already won their bet and then steals correctly is paid only the difference. Example on a 500 question: +250 bet, then +250 for the steal. A losing bet doesn't reduce the steal: −250, then +500. | Brief | 3 |
 | W-11 | Bets are revealed only after the first answer is judged. The display then lists each bettor's call, stake and result, and each phone shows its own result. | Brief | 3 |
 | W-12 | Betting closes on its own after a timer, set in setup (default 20 s, 10 to 60 s). Anyone who hasn't bet by then passes. | Proposed | 3 |
-| W-13 | Players who are disconnected when betting opens pass automatically. A player may change their bet until betting closes. | Proposed | 3 |
+| W-13 | A bet is final once placed: money on the table, it can't be changed or withdrawn. Players who are disconnected when betting opens bet nothing. | Brief (final), Proposed (disconnected) | 3 |
 
 **Why the cap is half the value:** answering has to stay worth more than betting. Nobody should be able to win by answering a single question and then winning bets, and winning a bet should never be worth as much as answering a question.
 
@@ -189,6 +191,8 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-03 | How do steals and betting interact? | Steals on: only #1 and #2 count; one steal; betting waits for #2 (or 5 s). Steals off: only #1 counts; betting opens at the first buzz. #2 may bet, capped by W-10. | G-9, G-14, G-16, W-1, W-2 |
+| 2026-12-03 | Can bets change? Can a question be closed unjudged? | Bets are final once placed. Once anyone buzzes, the question must be judged; it can only be closed with no buzz. | W-13, G-15 |
 | 2026-12-03 | Does "as the game advances" mean a later build phase? | Yes. Wagering is a game setting; when on, every question has a betting round. | W-9 |
 | 2026-12-03 | New bets for each stealer? | No. One betting round, on the first answer. Steals become a setup option (default on). | W-1, G-14 |
 | 2026-12-03 | Is a steal worth the full value? | Yes, but a player's total gain on one question (bets plus steal) can't exceed its value. | G-9, W-10 |

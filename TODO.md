@@ -115,25 +115,29 @@ Branch: `phase-3/wagering`.
 - [x] Rules: steal payout capped so bets plus a steal never exceed the value (W-10)
 - [x] Unit tests reproducing the SPEC §4 worked example (W-8)
 - [x] Setup options: wagering on/off, steals on/off, betting timer 10–60 s (W-9, W-12, G-14)
-- [x] WAGERING phase between first buzz and answer: eligible bettors fixed at open; closes when all are in, when the host closes it, or on the timer (W-1, W-2, W-7, W-12, W-13, AD-18)
-- [x] Players may change bets until close; disconnects don't hold up the round (W-13)
-- [x] Server-side betting timer per lobby (W-12, AD-18)
-- [x] Settle on the first judgement only; results public afterwards; closing early calls bets off (W-1, W-8, W-11)
+- [x] WAGERING phase between the settled buzz order and #1's answer: eligible bettors (everyone but #1, #2 included) fixed at open; closes when all are in, when the host closes it, or on the timer (W-1, W-2, W-7, W-12, W-13, AD-18)
+- [x] Bets are final once placed (money on the table); no bet in time counts as 0; disconnects don't hold up the round (W-7, W-13)
+- [x] One server timer per lobby for the second-buzz wait and the betting timer (G-16, W-12, AD-18)
+- [x] Only #1 and #2 count with steals on, only #1 with steals off; betting waits for #2 or 5 s (G-9, G-14, G-16)
+- [x] One steal only: #2 wrong, or no #2, ends the question (G-9)
+- [x] Questions someone buzzed on must be judged; Close only with no buzz (G-15)
+- [x] Settle on the first judgement only; results public afterwards (W-1, W-8, W-11)
 - [x] Steals off: the first wrong answer closes the question (G-14)
 - [x] Privacy tests: no view except the bettor's contains a bet while betting is open, including the host's (W-6, AD-5)
 - [x] Socket test: a private betting round end to end (W-1–W-11)
 
 ### Client
 - [x] Lobby setup: steals, wagering and betting-time controls (G-14, W-9, W-12)
-- [x] Phone: private bet form (Right/Wrong, stake slider, 25% / 50% / Max, pass, change bet), countdown, "buzz in for a steal" button, own result after settlement (W-2–W-5, W-11, W-13)
-- [x] Display and controller: "bets in n / m" with countdown, never the bets; Close betting now (W-6, W-7, W-12)
+- [x] Phone: private bet form (Right/Wrong, stake slider, 25% / 50% / Max, pass) that locks once sent, countdown, "BUZZ to steal" during the second-buzz wait, own result after settlement (W-2–W-5, W-11, W-13, G-16)
+- [x] Display and controller: second-buzz countdown; "bets in n / m" with countdown, never the bets; Close betting now; no Close question once anyone has buzzed (W-6, W-7, W-12, G-15, G-16)
 - [x] Display: everyone's bet results after the first answer is judged (W-11)
-- [x] Browser smoke test of a betting round with three phones: bet, pass, a queued steal paid in full, results on the display and phones, timer closing on its own (10.5 s for 10 s), no bet shown before settlement, no console errors (W-1–W-13, G-14, N-1). Run by hand with Playwright + Edge on 2026-12-03.
+- [x] Browser smoke test of the revised rules with three phones. Second-buzz wait (no Close button; betting opened on #2, or at 5.4 s with no #2); bet locked once placed; no bet by the 10 s timer counted as 0; one steal capped at the value; #1 wrong with no stealer ended the question; no console errors (G-9, G-15, G-16, W-1–W-13, N-1). Run by hand with Playwright + Edge on 2026-12-03.
 
 ## Done log
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Phase 3 revised: one steal, betting waits for #2, bets final, judged questions can't be closed | G-9, G-15, G-16, W-1, W-2, W-7, W-13 |
 | 2026-12-03 | Phase 3 on `phase-3/wagering`: private betting rounds, steals option, steal payout cap | W-1–W-13, G-14 |
 | 2026-12-03 | Phase 2 merged to `main`; AD-16 and AD-17 Accepted | C-4–C-11 |
 | 2026-12-03 | Phase 2 on `phase-2/content-tools`: question library, import/export, category setup, sub-categories, bonus questions | C-4–C-11 |

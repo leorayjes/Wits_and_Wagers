@@ -906,3 +906,18 @@ button.board-cell:hover {
     visibility: hidden;
   }
 }
+
+.wager-locked {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+  padding: 2rem 1rem;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+}
+.wager-locked-bet {
+  font-family: var(--display-font);
+  font-size: 1.8rem;
+  color: var(--gold);
+}
