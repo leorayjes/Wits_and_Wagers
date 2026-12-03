@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1 and 2 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-17 are Accepted.
+**Status:** Phases 1 and 2 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-17 are Accepted; AD-18 is Proposed (Phase 3, on `phase-3/wagering`).
 
 ---
 
@@ -37,7 +37,7 @@ flowchart LR
 
 1. The controller sends `selectQuestion`. The game moves to `QUESTION_SELECTED`. The controller previews the prompt **and** the answer; the display only highlights the chosen tile.
 2. The controller sends `showQuestion`. In one step, the server moves the game to `BUZZING` and then sends out the new views: the display shows the prompt and phones show a live buzzer. Each `buzz` is stamped with the server's monotonic clock as it arrives and added to the buzz order. A buzz that arrives in any other state is dropped silently.
-3. *(Phase 3)* The game moves to `WAGERING`. Each bettor's phone shows a private form, and the server sends each bettor only their own bet back.
+3. If wagering is on, the first buzz moves the game to `WAGERING` (AD-18). Each eligible bettor's phone shows a private form, and the server sends each bettor only their own bet back. Everyone else sees only how many bets are in. Betting closes when everyone is in, when the host closes it, or when the timer runs out. Later buzzes still queue up for steals.
 4. The game moves to `ANSWERING`. The controller sends `judge(right | wrong)`. The rules module computes score changes (and settles wagers), and every device gets its updated view along with a sound/effect cue.
 5. If the answer was wrong and players remain in the buzz order, the host can `passToNext` (steal) or `closeQuestion`. Otherwise the game returns to `BOARD`.
 
@@ -51,12 +51,13 @@ stateDiagram-v2
     BOARD --> QUESTION_SELECTED: selectQuestion
     QUESTION_SELECTED --> BOARD: host changes pick
     QUESTION_SELECTED --> BUZZING: showQuestion (buzzers live)
-    BUZZING --> WAGERING: first buzz (Phase 3, wagering on)
+    BUZZING --> WAGERING: first buzz (wagering on, someone can bet)
     BUZZING --> ANSWERING: first buzz
     BUZZING --> BOARD: closeQuestion (nobody buzzed)
-    WAGERING --> ANSWERING: all bets in / host closes
+    WAGERING --> ANSWERING: all bets in / host closes / timer
     ANSWERING --> BOARD: judged right / closeQuestion
-    ANSWERING --> ANSWERING: wrong + passToNext (steal)
+    ANSWERING --> ANSWERING: wrong, steals on: next in buzz order
+    ANSWERING --> BOARD: wrong, steals off
     BOARD --> GAME_OVER: board cleared / host ends
     GAME_OVER --> [*]
 ```
@@ -87,6 +88,7 @@ packages/
     src/rules.ts      # scoring, steal order, limits (pillar P4)
     src/questions.ts  # Zod schema for question sets, v1→v2 migration, column keys (AD-9)
     src/board.ts      # board building, bonus picks, setup validation (AD-17)
+    src/wagers.ts     # stake cap, settlement, steal cap (AD-18)
   server/   # Node.js: socket gateway, game manager, view projector, static hosting
     src/game.ts       # one lobby's state machine (no I/O)
     src/manager.ts    # games, codes, sessions, idle sweep
@@ -346,4 +348,40 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 - **Alternatives:**
   - *Pick a bonus when each question is selected:* lets bonus odds drift during the game and is harder to test.
   - *Store bonus flags in the set file:* bonuses become predictable from one game to the next.
+
+### AD-18 — Wagering is a server-timed phase, with bets settled on the first answer
+
+- **Status:** Proposed · **Serves:** W-1–W-13, G-14, R-6
+- **Context:** Bets must stay private until the answer is judged (W-6), must not stall the game, and must keep answering worth more than betting (W-3, W-10).
+- **Decision:**
+  - **When betting happens:** with wagering on, the first buzz moves the game to `WAGERING`, unless nobody can bet, in which case it goes straight to `ANSWERING`.
+    - Eligible bettors are fixed when the round opens: connected players other than the answerer who have points (W-2, W-5, W-13).
+    - There is one round per question, for the first answer only (W-1). Steals never reopen betting.
+  - **Bets:**
+    - Bets live only in the game on the server.
+    - The view projector sends each player their own bet and cap, and gives every screen just "placed / eligible" plus the time left (W-6).
+    - A player may change their bet until betting closes. A stake of 0 is a pass.
+  - **Closing:** betting closes when every eligible player who is still connected is in, when the host presses **Close betting**, or when the timer runs out (W-7, W-12, W-13).
+    - The game stores the deadline. The socket layer keeps one `setTimeout` per lobby that calls `expireWagering()`.
+    - A disconnect re-checks "all in", so a dropped phone never holds up the round.
+  - **Settlement:**
+    - Bets settle once, when the first answer is judged (W-8), using `settleWager`. Scores never go below zero (W-4).
+    - The result list then becomes public in `lastSettlement` (W-11).
+    - Closing the question before judging calls the bets off.
+  - **Steals:**
+    - A per-question ledger of each player's net gain caps a steal at `value − max(0, gain so far)` (`stealAward`, W-10).
+    - With steals off, the first wrong answer closes the question (G-14).
+  - **Pure rules:** `wagerCap`, `isValidStake`, `settleWager` and `stealAward` are pure functions in `shared` (pillar P4). The client uses the same cap the server enforces.
+- **Pros:**
+  - Privacy is enforced in one place, like answers (AD-5).
+  - The timer lives on the server, so a slow phone can't extend it, and clients only display a countdown.
+  - Every rule from the spec's worked example is a unit-tested pure function.
+- **Cons:**
+  - The countdown starts from the time left when each view was sent, so it can drift by about one network trip.
+  - A server restart mid-round loses the round, along with everything else (AD-7).
+  - The W-10 cap relies on settling the bets before the steal is judged; the ledger keeps that order explicit.
+- **Alternatives:**
+  - *Client-side timers:* simpler, but a phone could keep betting open by never reporting.
+  - *Settling bets when the question ends:* would let a steal change the bets' outcome, which W-1 rules out.
+  - *Showing bets to the host controller:* rejected by W-6.
 

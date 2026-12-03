@@ -1,5 +1,5 @@
-// Lobby setup: categories from any set, bonus rules, and the question library
-// (SPEC C-4, C-5, C-6, C-8, C-9, C-11).
+// Lobby setup: categories from any set, game rules, bonus rules, and the question library
+// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, W-9, W-12).
 import type { CatalogSet, GameSetup as Setup, HostAction } from '@wits/shared';
 import {
   MAX_BOARD_COLUMNS,
@@ -7,6 +7,7 @@ import {
   MAX_BONUS_MULTIPLIER,
   MIN_BONUS_MULTIPLIER,
 } from '@wits/shared/rules';
+import { MAX_WAGER_SECONDS, MIN_WAGER_SECONDS } from '@wits/shared/wagers';
 import { type ChangeEvent, useState } from 'react';
 import { socket } from '../socket';
 
@@ -175,6 +176,46 @@ export function GameSetup({
           </div>
         </details>
       ))}
+
+      <h3>Rules</h3>
+      <label className="setup-toggle">
+        <input
+          type="checkbox"
+          checked={setup.steals}
+          disabled={disabled}
+          onChange={(e) => save({ steals: e.target.checked })}
+        />
+        <span>
+          Steals <span className="muted">— a wrong answer passes to the next buzzer</span>
+        </span>
+      </label>
+      <label className="setup-toggle">
+        <input
+          type="checkbox"
+          checked={setup.wagering}
+          disabled={disabled}
+          onChange={(e) => save({ wagering: e.target.checked })}
+        />
+        <span>
+          Wagering <span className="muted">— players bet on each first answer</span>
+        </span>
+      </label>
+      <label className="row">
+        <span>Betting time</span>
+        <select
+          value={setup.wagerSeconds}
+          disabled={disabled || !setup.wagering}
+          onChange={(e) => save({ wagerSeconds: Number(e.target.value) })}
+        >
+          {[10, 15, 20, 30, 45, 60]
+            .filter((n) => n >= MIN_WAGER_SECONDS && n <= MAX_WAGER_SECONDS)
+            .map((n) => (
+              <option key={n} value={n}>
+                {n} seconds
+              </option>
+            ))}
+        </select>
+      </label>
 
       <h3>Bonus questions</h3>
       <div className="row">

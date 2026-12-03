@@ -1,8 +1,10 @@
-// The phone: mostly one big buzzer (SPEC N-1, N-6, G-4).
-import type { GameView } from '@wits/shared';
+// The phone: mostly one big buzzer (SPEC N-1, N-6, G-4), plus the private bet form while
+// betting is open (SPEC W-2 to W-6, W-11, W-13).
+import type { GameView, WagerSide } from '@wits/shared';
 import { useState } from 'react';
 import { socket } from '../socket';
 import { Standings } from '../components/Standings';
+import { Countdown, MyResult, WagerForm } from '../components/Wagering';
 
 export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => void }) {
   const me = view.me;
@@ -12,10 +14,12 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
 
   if (!me) return null;
 
-  const live = view.phase === 'BUZZING' || view.phase === 'ANSWERING';
+  const live = view.phase === 'BUZZING' || view.phase === 'WAGERING' || view.phase === 'ANSWERING';
   const pressed = cur !== null && pressedFor === cur.questionId;
   const answering = cur?.answeringPlayerId === me.playerId;
   const wrong = cur?.wrongPlayerIds.includes(me.playerId) ?? false;
+  const betting = view.phase === 'WAGERING' && me.wager?.eligible;
+  const answererName = view.players.find((p) => p.id === cur?.answeringPlayerId)?.name ?? '';
 
   const buzz = async () => {
     if (!cur || !me.canBuzz || pressed) return;
@@ -25,9 +29,16 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
     if (!result.ok) setPressedFor(null);
   };
 
+  const bet = async (side: WagerSide, stake: number) => {
+    const result = await socket.emitWithAck('player:wager', { side, stake });
+    return result.ok ? null : result.message;
+  };
+
   let label = 'Get ready…';
   let state = 'idle';
   if (view.phase === 'LOBBY') label = 'You’re in! Waiting for the host to start.';
+  else if (view.phase === 'WAGERING' && answering)
+    [label, state] = ['Everyone is betting on you… get ready to answer.', 'answering'];
   else if (live && answering) [label, state] = ['You’re up! Answer out loud.', 'answering'];
   else if (live && wrong) [label, state] = ['Not this time.', 'out'];
   else if (live && me.buzzPosition) [label, state] = [`#${me.buzzPosition} in line`, 'queued'];
@@ -41,17 +52,51 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
         <span className="player-score">{me.score.toLocaleString()}</span>
       </header>
 
+      <MyResult settlement={view.lastSettlement} playerId={me.playerId} />
+
       {view.phase === 'GAME_OVER' ? (
         <Standings players={view.players} highlightId={me.playerId} />
+      ) : betting && me.wager ? (
+        <section className="player-betting">
+          <div className="row">
+            <strong>Place your bet</strong>
+            {cur?.wagering?.remainingMs != null && (
+              <Countdown key={cur.wagering.remainingMs} remainingMs={cur.wagering.remainingMs} />
+            )}
+          </div>
+          {/* Buzzers stay live during betting, so a steal can still be queued (G-9). */}
+          {me.canBuzz && !pressed && (
+            <button className="buzz-small" onPointerDown={buzz}>
+              Buzz in for a steal
+            </button>
+          )}
+          {me.buzzPosition && <p className="muted">You’re #{me.buzzPosition} in line.</p>}
+          <WagerForm
+            key={cur?.questionId}
+            answererName={answererName}
+            cap={me.wager.cap}
+            placed={me.wager.placed}
+            onBet={bet}
+          />
+        </section>
       ) : (
-        <button
-          className={`buzzer buzzer-${state}`}
-          disabled={state !== 'live'}
-          onPointerDown={buzz}
-          aria-live="polite"
-        >
-          {label}
-        </button>
+        <>
+          {view.phase === 'WAGERING' && !answering && (
+            <p className="muted center">
+              {me.score > 0
+                ? 'You sit this bet out.'
+                : 'No points to bet with — you sit this one out.'}
+            </p>
+          )}
+          <button
+            className={`buzzer buzzer-${state}`}
+            disabled={state !== 'live'}
+            onPointerDown={buzz}
+            aria-live="polite"
+          >
+            {label}
+          </button>
+        </>
       )}
 
       <footer className="player-foot">

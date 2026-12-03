@@ -1,4 +1,4 @@
-// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12, G-13, R-8, C-5, C-6).
+// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12 to G-14, R-8, C-5, C-6, W-6, W-7).
 // Used full-screen on the controller and as a side panel in single-device mode.
 import type { CurrentQuestionView, GameView, HostAction } from '@wits/shared';
 import { MAX_MAX_PLAYERS, MIN_MAX_PLAYERS } from '@wits/shared/rules';
@@ -8,6 +8,7 @@ import { Board } from './Board';
 import { GameSetup } from './GameSetup';
 import { AnswerReveal, BuzzOrder } from './QuestionParts';
 import { Standings } from './Standings';
+import { Countdown } from './Wagering';
 
 export function HostControls({ view, showBoard }: { view: GameView; showBoard: boolean }) {
   const [error, setError] = useState<string | null>(null);
@@ -94,12 +95,37 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
       break;
 
     case 'BUZZING':
+    case 'WAGERING':
     case 'ANSWERING':
       body = cur && (
         <>
           <QuestionHeader cur={cur} showPrompt />
           {cur.answer && <AnswerReveal answer={cur.answer} hidden={hideAnswer} />}
-          {cur.answeringPlayerId ? (
+          {view.phase === 'WAGERING' && cur.wagering ? (
+            // Counts only: the host never sees a bet before settlement (W-6).
+            <>
+              <div className="answering-now">
+                {nameOf(cur.answeringPlayerId)} buzzed first. Bets are in: {cur.wagering.placed} /{' '}
+                {cur.wagering.eligible}
+                {cur.wagering.remainingMs != null && (
+                  <>
+                    {' · '}
+                    <Countdown
+                      key={cur.wagering.remainingMs}
+                      remainingMs={cur.wagering.remainingMs}
+                    />
+                  </>
+                )}
+              </div>
+              <button
+                className="primary big"
+                disabled={busy}
+                onClick={() => act({ type: 'closeWagers' })}
+              >
+                Close betting now
+              </button>
+            </>
+          ) : cur.answeringPlayerId ? (
             <>
               <div className="answering-now">{nameOf(cur.answeringPlayerId)} is answering</div>
               <div className="judge-buttons">

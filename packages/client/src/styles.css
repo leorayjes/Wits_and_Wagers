@@ -184,8 +184,8 @@ label {
 /* ---------- Player (SPEC N-1) ---------- */
 .player {
   min-height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  display: flex;
+  flex-direction: column;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   gap: 1rem;
 }
@@ -209,7 +209,7 @@ label {
 }
 .buzzer {
   align-self: center;
-  justify-self: center;
+  margin: auto 0;
   width: min(80vw, 60vh);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -257,6 +257,7 @@ label {
   grid-template-columns: 1fr minmax(18rem, 24rem);
 }
 .display-main {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 0;
@@ -761,5 +762,147 @@ button.board-cell:hover {
   to {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* ---------- Wagering (SPEC W-1 to W-13) ---------- */
+.setup-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 1rem;
+}
+.setup-toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.15rem;
+}
+.center {
+  text-align: center;
+}
+.player-foot {
+  margin-top: auto;
+}
+.player-betting {
+  display: grid;
+  gap: 0.75rem;
+}
+.buzz-small {
+  background: var(--live);
+  border: none;
+  font-weight: 700;
+  padding: 0.8rem;
+}
+.wager-form {
+  display: grid;
+  gap: 0.75rem;
+}
+.wager-question {
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+}
+.wager-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.wager-sides .side {
+  font-size: 1.4rem;
+  font-weight: 800;
+  padding: 1rem;
+  opacity: 0.55;
+}
+.wager-sides .side.chosen {
+  opacity: 1;
+  outline: 3px solid var(--gold);
+}
+.wager-sides .right {
+  background: var(--good);
+  border: none;
+}
+.wager-sides .wrong {
+  background: var(--bad);
+  border: none;
+}
+.wager-stake {
+  color: var(--text);
+}
+.wager-stake input[type='range'] {
+  padding: 0;
+  accent-color: var(--gold);
+}
+.wager-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--gold);
+}
+.countdown.urgent {
+  color: #ff8a90;
+}
+.question-status.wagering {
+  color: var(--gold);
+}
+.settlement {
+  /* Inside the display area, so it never covers single-device controls. */
+  position: absolute;
+  left: 50%;
+  top: 4rem;
+  transform: translateX(-50%);
+  z-index: 12;
+  min-width: 22rem;
+  background: #02051c;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  animation: settlement 9s ease-in forwards;
+}
+.settlement-title {
+  font-family: var(--display-font);
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.settlement ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 1.15rem;
+}
+.settlement li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.won strong,
+.my-result.won {
+  color: var(--good);
+}
+.lost strong,
+.my-result.lost {
+  color: #ff8a90;
+}
+.my-result {
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.2rem;
+  animation: settlement 6s ease-in forwards;
+}
+@keyframes settlement {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }

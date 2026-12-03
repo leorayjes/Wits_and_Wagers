@@ -12,6 +12,7 @@ import { JudgementFx } from '../components/JudgementFx';
 import { BuzzOrder } from '../components/QuestionParts';
 import { Scoreboard } from '../components/Scores';
 import { Standings } from '../components/Standings';
+import { Countdown, SettlementBoard } from '../components/Wagering';
 import { hostAction, socket } from '../socket';
 import { audioReady, unlockAudio } from '../sounds';
 
@@ -92,6 +93,7 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
       break;
 
     case 'BUZZING':
+    case 'WAGERING':
     case 'ANSWERING':
       main = cur && (
         <section className="question-screen">
@@ -102,9 +104,25 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
             )}
           </div>
           <div className="question-prompt">{cur.prompt}</div>
-          <div className={`question-status${answeringName ? ' answering' : ' live'}`}>
-            {answeringName ? `${answeringName} is answering` : 'Buzzers are live!'}
-          </div>
+          {view.phase === 'WAGERING' && cur.wagering ? (
+            <div className="question-status wagering">
+              {answeringName} buzzed first. Place your bets! {cur.wagering.placed} /{' '}
+              {cur.wagering.eligible} in
+              {cur.wagering.remainingMs != null && (
+                <>
+                  {' · '}
+                  <Countdown
+                    key={cur.wagering.remainingMs}
+                    remainingMs={cur.wagering.remainingMs}
+                  />
+                </>
+              )}
+            </div>
+          ) : (
+            <div className={`question-status${answeringName ? ' answering' : ' live'}`}>
+              {answeringName ? `${answeringName} is answering` : 'Buzzers are live!'}
+            </div>
+          )}
           <BuzzOrder current={cur} players={view.players} />
         </section>
       );
@@ -146,6 +164,7 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
           </span>
         </header>
         <main>{main}</main>
+        <SettlementBoard settlement={view.lastSettlement} players={view.players} />
         <footer className="display-foot">
           <Scoreboard players={view.players} answeringId={cur?.answeringPlayerId} />
           {/* Latecomers can still scan in while seats are free (R-10). */}

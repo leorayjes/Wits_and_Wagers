@@ -76,6 +76,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
 
   /** Sends every device in the lobby its own filtered view (AD-5). */
   const broadcast = (game: Game) => {
+    syncWagerTimer(game);
     for (const session of manager.sessionsFor(game.lobbyCode)) {
       for (const socketId of session.sockets) {
         const socket = io.sockets.sockets.get(socketId);
@@ -85,6 +86,31 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         }
       }
     }
+  };
+
+  /**
+   * One timer per lobby closes betting when time runs out (SPEC W-12; AD-18). The game holds
+   * the deadline; this only wakes it up.
+   */
+  const wagerTimers = new Map<string, { deadline: number; timer: NodeJS.Timeout }>();
+  const syncWagerTimer = (game: Game) => {
+    const deadline = game.phase === 'WAGERING' ? (game.current?.round?.deadline ?? null) : null;
+    const existing = wagerTimers.get(game.lobbyCode);
+    if (existing && existing.deadline === deadline) return;
+    if (existing) {
+      clearTimeout(existing.timer);
+      wagerTimers.delete(game.lobbyCode);
+    }
+    if (deadline === null) return;
+    const timer = setTimeout(
+      () => {
+        wagerTimers.delete(game.lobbyCode);
+        if (game.expireWagering()) broadcast(game);
+      },
+      Math.max(0, deadline - game.now()) + 10,
+    );
+    timer.unref();
+    wagerTimers.set(game.lobbyCode, { deadline, timer });
   };
 
   /** After the library changes, every lobby's hosts need the new catalog (SPEC C-4). */
@@ -126,6 +152,8 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
     const game = manager.getGame(session.lobbyCode);
     if (game) {
       refreshConnected(game, session);
+      // A phone that drops mid-bet must not hold up the round (W-13).
+      game.closeWageringIfAllIn();
       broadcast(game);
     }
   };
@@ -180,6 +208,18 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       const info = bind(socket, resumed.data.game, resumed.data.session);
       ack(ok(info));
       broadcast(resumed.data.game);
+    });
+
+    socket.on('player:wager', (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = current(socket);
+      if (!ctx || !ctx.session.playerId) return ack(fail('NOT_ALLOWED', 'Join as a player first.'));
+      const result = ctx.game.placeWager(ctx.session.playerId, req?.side, req?.stake);
+      ack(result);
+      if (result.ok) {
+        manager.touch(ctx.game.lobbyCode);
+        broadcast(ctx.game);
+      }
     });
 
     socket.on('player:buzz', (ack) => {

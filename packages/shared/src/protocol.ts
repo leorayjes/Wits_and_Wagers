@@ -2,8 +2,10 @@
 // Clients send intents; the server answers with acks and pushes per-role views.
 import { z } from 'zod';
 import type { GameSetup } from './board';
+import type { Wager, WagerSide } from './wagers';
 
-export type Phase = 'LOBBY' | 'BOARD' | 'QUESTION_SELECTED' | 'BUZZING' | 'ANSWERING' | 'GAME_OVER';
+export type Phase =
+  'LOBBY' | 'BOARD' | 'QUESTION_SELECTED' | 'BUZZING' | 'WAGERING' | 'ANSWERING' | 'GAME_OVER';
 
 /**
  * What a host device shows (SPEC R-3, R-5).
@@ -62,7 +64,12 @@ export const hostActionSchema = z.discriminatedUnion('type', [
     columns: z.array(z.string().min(1).max(200)).max(50),
     bonusCount: z.number().int(),
     bonusMultiplier: z.number().int(),
+    wagering: z.boolean(),
+    steals: z.boolean(),
+    wagerSeconds: z.number().int(),
   }),
+  // SPEC W-7: close betting early.
+  z.object({ type: z.literal('closeWagers') }),
 ]);
 export type HostAction = z.infer<typeof hostActionSchema>;
 
@@ -72,6 +79,8 @@ export interface ClientToServerEvents {
   'host:join': (req: { hostCode: string }, ack: Ack<SessionInfo>) => void;
   'session:resume': (req: { token: string }, ack: Ack<SessionInfo>) => void;
   'player:buzz': (ack: Ack<{ position: number }>) => void;
+  // SPEC W-2 to W-5, W-13. A stake of 0 is a pass.
+  'player:wager': (req: { side: WagerSide; stake: number }, ack: Ack<null>) => void;
   'host:action': (action: HostAction, ack: Ack<null>) => void;
   'host:setView': (req: { view: HostView }, ack: Ack<null>) => void;
   // SPEC C-4, C-11: the question library. Host sessions only.
@@ -125,6 +134,34 @@ export interface CurrentQuestionView {
   buzzOrder: string[];
   answeringPlayerId: string | null;
   wrongPlayerIds: string[];
+  /** The betting round on this question, if there is one. Counts only: bets are private (W-6). */
+  wagering: WageringView | null;
+}
+
+export interface WageringView {
+  open: boolean;
+  /** Bets (or passes) in so far, out of `eligible`. */
+  placed: number;
+  eligible: number;
+  /** Time left when this view was sent; the client counts down from there (W-12). */
+  remainingMs: number | null;
+}
+
+export interface MyWagerView {
+  /** False for the player answering, players with 0 points, or players who were away (W-5, W-13). */
+  eligible: boolean;
+  cap: number;
+  /** This player's own bet only (W-6). */
+  placed: Wager | null;
+}
+
+/** Revealed after the first answer is judged (W-11). */
+export interface Settlement {
+  seq: number;
+  questionId: string;
+  answererId: string;
+  correct: boolean;
+  results: { playerId: string; side: WagerSide; stake: number; delta: number }[];
 }
 
 export interface Judgement {
@@ -141,6 +178,7 @@ export interface MyPlayerView {
   canBuzz: boolean;
   /** 1-based position in the buzz order, or null if not buzzed on this question. */
   buzzPosition: number | null;
+  wager: MyWagerView | null;
 }
 
 export interface HostInfo {
@@ -182,6 +220,7 @@ export interface GameView {
   board: BoardColumn[];
   current: CurrentQuestionView | null;
   lastJudgement: Judgement | null;
+  lastSettlement: Settlement | null;
   me: MyPlayerView | null;
   host: HostInfo | null;
 }

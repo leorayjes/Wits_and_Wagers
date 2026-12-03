@@ -37,18 +37,26 @@ export const tinySetup: GameSetup = {
   columns: ['tiny/sci', 'tiny/geo'],
   bonusCount: 0,
   bonusMultiplier: 2,
+  wagering: false,
+  steals: true,
+  wagerSeconds: 20,
 };
 
-export function newGame(maxPlayers = 5, setup: GameSetup = tinySetup): Game {
+export function newGame(
+  maxPlayers = 5,
+  setup: Partial<GameSetup> = {},
+  now: () => number = () => 0,
+): Game {
   let n = 0;
   return new Game({
     lobbyCode: '1234',
     hostCode: 'ABCDEFGH',
     columns: tinyLibrary(),
-    setup,
+    setup: { ...tinySetup, ...setup },
     maxPlayers,
     newId: () => `p${++n}`,
     random: () => 0,
+    now,
   });
 }
 

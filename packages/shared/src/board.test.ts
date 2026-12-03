@@ -57,7 +57,14 @@ describe('buildBoard (C-6, C-10)', () => {
 });
 
 describe('setupProblem (C-5, C-6, C-9)', () => {
-  const base = { columns: ['s/a'], bonusCount: 1, bonusMultiplier: 2 };
+  const base = {
+    columns: ['s/a'],
+    bonusCount: 1,
+    bonusMultiplier: 2,
+    wagering: false,
+    steals: true,
+    wagerSeconds: 20,
+  };
   it('accepts a sensible setup', () => {
     expect(setupProblem(base)).toBeNull();
   });
@@ -72,6 +79,11 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
   it('refuses a category together with one of its own sub-categories', () => {
     expect(setupProblem({ ...base, columns: ['s/a', 's/a/x'] })).not.toBeNull();
     expect(setupProblem({ ...base, columns: ['s/a/x', 's/a/y'] })).toBeNull();
+  });
+  it('bounds the betting timer (W-12)', () => {
+    expect(setupProblem({ ...base, wagerSeconds: 9 })).not.toBeNull();
+    expect(setupProblem({ ...base, wagerSeconds: 61 })).not.toBeNull();
+    expect(setupProblem({ ...base, wagerSeconds: 30 })).toBeNull();
   });
   it('bounds the bonus count and multiplier', () => {
     expect(setupProblem({ ...base, bonusCount: -1 })).not.toBeNull();

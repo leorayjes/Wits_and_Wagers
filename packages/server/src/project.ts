@@ -1,7 +1,8 @@
 // View projector (ARCHITECTURE AD-5, pillar P2): builds what one device may see.
 // Every field added here needs a privacy decision. Answers reach only host views with
 // controls (SPEC R-6); prompts reach nobody until the question is shown, except those views.
-// Bonus flags reach nobody until the question is picked (SPEC C-7).
+// Bonus flags reach nobody until the question is picked (SPEC C-7). Bets reach only the
+// player who placed them until the first answer is judged (SPEC W-6, W-11).
 import {
   type BoardColumn,
   type CatalogSet,
@@ -34,6 +35,7 @@ export function projectView(
   }));
 
   let current: GameView['current'] = null;
+  const round = game.current?.round ?? null;
   if (game.current && game.board) {
     const found = findBoardQuestion(game.board, game.current.questionId);
     if (found) {
@@ -49,6 +51,18 @@ export function projectView(
         buzzOrder: game.current.buzzes.map((b) => b.playerId),
         answeringPlayerId: game.current.answeringPlayerId,
         wrongPlayerIds: [...game.current.wrong],
+        // Counts only: who bet what stays on the server (W-6).
+        wagering: round
+          ? {
+              open: game.phase === 'WAGERING',
+              placed: [...round.eligible].filter((id) => round.wagers.has(id)).length,
+              eligible: round.eligible.size,
+              remainingMs:
+                game.phase === 'WAGERING' && round.deadline !== null
+                  ? Math.max(0, round.deadline - game.now())
+                  : null,
+            }
+          : null,
       };
     }
   }
@@ -61,6 +75,15 @@ export function projectView(
         score: player.score,
         canBuzz: game.canBuzz(player.id),
         buzzPosition: current ? current.buzzOrder.indexOf(player.id) + 1 || null : null,
+        // This player's own bet only (W-6).
+        wager:
+          round && game.phase === 'WAGERING'
+            ? {
+                eligible: round.eligible.has(player.id),
+                cap: round.eligible.has(player.id) ? game.wagerCapFor(player.id) : 0,
+                placed: round.wagers.get(player.id) ?? null,
+              }
+            : null,
       }
     : null;
 
@@ -78,6 +101,7 @@ export function projectView(
     board,
     current,
     lastJudgement: game.lastJudgement,
+    lastSettlement: game.lastSettlement,
     me,
     host:
       session.role === 'host' && session.hostView

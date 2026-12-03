@@ -85,6 +85,9 @@ describe('socket flow', () => {
       columns: ['tiny/sci', 'tiny/geo'],
       bonusCount: 0,
       bonusMultiplier: 2,
+      wagering: false,
+      steals: true,
+      wagerSeconds: 20,
     });
     expect((await host.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(true);
     await host.socket.emitWithAck('host:action', { type: 'select', questionId: 'tiny/sci-400' });
@@ -198,6 +201,9 @@ describe('socket flow', () => {
       columns: ['tiny/sci', 'extra/c'],
       bonusCount: 1,
       bonusMultiplier: 2,
+      wagering: false,
+      steals: true,
+      wagerSeconds: 20,
     });
     expect((await host.socket.emitWithAck('host:deleteSet', { setId: 'extra' })).ok).toBe(true);
     await until(() =>
@@ -209,4 +215,66 @@ describe('socket flow', () => {
       expect(JSON.stringify(v)).not.toContain('Hidden');
     }
   });
+
+  it('runs a private betting round and reveals it after judging (W-1–W-11)', async () => {
+    const host = await client();
+    const { lobbyCode } = unwrap(await host.socket.emitWithAck('game:create', {}));
+    const players = await Promise.all(['Ann', 'Bob', 'Cat'].map(() => client()));
+    const ids: string[] = [];
+    for (const [i, name] of ['Ann', 'Bob', 'Cat'].entries()) {
+      const info = unwrap(await players[i]!.socket.emitWithAck('game:join', { lobbyCode, name }));
+      ids.push(info.playerId!);
+    }
+    const [ann, bob, cat] = players as [
+      (typeof players)[0],
+      (typeof players)[0],
+      (typeof players)[0],
+    ];
+    const act = (action: Parameters<typeof host.socket.emitWithAck<'host:action'>>[1]) =>
+      host.socket.emitWithAck('host:action', action);
+
+    await act({
+      type: 'configure',
+      columns: ['tiny/sci', 'tiny/geo'],
+      bonusCount: 0,
+      bonusMultiplier: 2,
+      wagering: true,
+      steals: true,
+      wagerSeconds: 20,
+    });
+    await act({ type: 'start' });
+    for (const id of ids) await act({ type: 'adjustScore', playerId: id, delta: 1000 });
+    await act({ type: 'select', questionId: 'tiny/sci-400' });
+    await act({ type: 'show' });
+    unwrap2(await ann.socket.emitWithAck('player:buzz'));
+
+    await until(() => (last(bob.views)?.me?.wager?.eligible ? true : undefined));
+    expect(last(bob.views)?.me?.wager?.cap).toBe(200);
+    expect((await ann.socket.emitWithAck('player:wager', { side: 'right', stake: 10 })).ok).toBe(
+      false,
+    );
+    expect((await bob.socket.emitWithAck('player:wager', { side: 'wrong', stake: 173 })).ok).toBe(
+      true,
+    );
+
+    // Only Bob's own device knows his bet (W-6).
+    await until(() => (last(host.views)?.current?.wagering?.placed === 1 ? true : undefined));
+    for (const c of [host, ann, cat]) expect(JSON.stringify(c.views)).not.toContain('173');
+
+    expect((await cat.socket.emitWithAck('player:wager', { side: 'right', stake: 0 })).ok).toBe(
+      true,
+    );
+    await until(() => (last(host.views)?.phase === 'ANSWERING' ? true : undefined));
+    await act({ type: 'judge', correct: true });
+
+    const settled = await until(() => last(cat.views)?.lastSettlement ?? undefined);
+    expect(settled.results).toEqual([{ playerId: ids[1], side: 'wrong', stake: 173, delta: -173 }]);
+    const scores = Object.fromEntries(last(cat.views)!.players.map((p) => [p.name, p.score]));
+    expect(scores).toEqual({ Ann: 1400, Bob: 827, Cat: 1000 });
+  });
 });
+
+function unwrap2<T>(r: { ok: true; data: T } | { ok: false; message: string }): T {
+  if (!r.ok) throw new Error(r.message);
+  return r.data;
+}

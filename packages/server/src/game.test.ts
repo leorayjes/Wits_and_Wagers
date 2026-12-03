@@ -184,12 +184,20 @@ describe('host tools (G-12, R-8)', () => {
 
 describe('lobby setup (C-5, C-6, C-9, C-11)', () => {
   const configure = (columns: string[], bonusCount = 0, bonusMultiplier = 2) =>
-    ({ type: 'configure', columns, bonusCount, bonusMultiplier }) as const;
+    ({
+      type: 'configure',
+      columns,
+      bonusCount,
+      bonusMultiplier,
+      wagering: false,
+      steals: true,
+      wagerSeconds: 20,
+    }) as const;
 
   it('accepts known columns and bonus settings in the lobby', () => {
     const game = newGame();
     expect(game.hostAction(configure(['tiny/geo'], 1, 3)).ok).toBe(true);
-    expect(game.setup).toEqual({ columns: ['tiny/geo'], bonusCount: 1, bonusMultiplier: 3 });
+    expect(game.setup).toMatchObject({ columns: ['tiny/geo'], bonusCount: 1, bonusMultiplier: 3 });
   });
 
   it('refuses unknown columns, bad bonus settings, and changes after the start', () => {
@@ -244,7 +252,15 @@ describe('empty setup (C-5)', () => {
     const game = newGame();
     addPlayers(game, 'Ann');
     expect(
-      game.hostAction({ type: 'configure', columns: [], bonusCount: 0, bonusMultiplier: 2 }).ok,
+      game.hostAction({
+        type: 'configure',
+        columns: [],
+        bonusCount: 0,
+        bonusMultiplier: 2,
+        wagering: false,
+        steals: true,
+        wagerSeconds: 20,
+      }).ok,
     ).toBe(true);
     const r = game.hostAction({ type: 'start' });
     expect(!r.ok && r.message).toBe('Pick at least one category.');

@@ -9,6 +9,7 @@ import {
   MAX_BONUS_MULTIPLIER,
   MIN_BONUS_MULTIPLIER,
 } from './rules';
+import { DEFAULT_WAGER_SECONDS, MAX_WAGER_SECONDS, MIN_WAGER_SECONDS } from './wagers';
 
 /** What the host chose in the lobby. */
 export interface GameSetup {
@@ -16,11 +17,21 @@ export interface GameSetup {
   columns: string[];
   bonusCount: number;
   bonusMultiplier: number;
+  /** SPEC W-9: a betting round on every question. */
+  wagering: boolean;
+  /** SPEC G-14: wrong answers pass to the next buzzer. */
+  steals: boolean;
+  /** SPEC W-12: betting time limit. */
+  wagerSeconds: number;
 }
 
-export const DEFAULT_SETUP_BONUS = {
+/** Everything in a new lobby's setup except the columns. */
+export const DEFAULT_SETUP_OPTIONS = {
   bonusCount: DEFAULT_BONUS_COUNT,
   bonusMultiplier: DEFAULT_BONUS_MULTIPLIER,
+  wagering: false,
+  steals: true,
+  wagerSeconds: DEFAULT_WAGER_SECONDS,
 } as const;
 
 /** One column's candidate questions, already namespaced so ids are unique across sets. */
@@ -73,6 +84,13 @@ export function setupProblem(setup: GameSetup, forStart = false): string | null 
     setup.bonusMultiplier > MAX_BONUS_MULTIPLIER
   ) {
     return `Bonus multiplier must be ${MIN_BONUS_MULTIPLIER}× to ${MAX_BONUS_MULTIPLIER}×.`;
+  }
+  if (
+    !Number.isInteger(setup.wagerSeconds) ||
+    setup.wagerSeconds < MIN_WAGER_SECONDS ||
+    setup.wagerSeconds > MAX_WAGER_SECONDS
+  ) {
+    return `The betting timer must be ${MIN_WAGER_SECONDS} to ${MAX_WAGER_SECONDS} seconds.`;
   }
   return null;
 }

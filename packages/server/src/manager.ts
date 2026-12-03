@@ -4,7 +4,7 @@ import {
   type HostView,
   type Result,
   DEFAULT_MAX_PLAYERS,
-  DEFAULT_SETUP_BONUS,
+  DEFAULT_SETUP_OPTIONS,
   MAX_BOARD_COLUMNS,
   fail,
   isLobbyCode,
@@ -62,7 +62,7 @@ export class GameManager {
       lobbyCode,
       hostCode: this.newHostCode(),
       columns: this.library,
-      setup: { columns: this.library.defaultColumns(MAX_BOARD_COLUMNS), ...DEFAULT_SETUP_BONUS },
+      setup: { columns: this.library.defaultColumns(MAX_BOARD_COLUMNS), ...DEFAULT_SETUP_OPTIONS },
       maxPlayers,
       newId: () => randomBytes(6).toString('base64url'),
     });
