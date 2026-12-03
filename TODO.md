@@ -182,7 +182,7 @@ Branch: `feature/question-editor` (AD-22).
 - [x] Editor screen for the device holding the controls: sets, categories, sub-categories, questions, answers, values; a warning on shared single-device screens (C-13, C-12)
 - [x] Create new sets, edit imported sets, copy a built-in set into a new editable one (C-13)
 - [x] Save through the server with the same validation as imports; outline the fields the errors point to (C-13, C-4, C-11)
-- [x] Tests: library and socket tests for save rules and permissions; browser tests for writing and playing a set, a field error, and copying a built-in (51/51 browser runs on repeat) (C-13)
+- [x] Tests: library and socket tests for save rules and permissions; browser tests for writing and playing a set, a field error, copying a built-in, and adding questions to an existing set (C-13)
 
 ## Backlog — ideas not yet in the spec
 

@@ -58,3 +58,42 @@ test('copies a built-in set into an editable one, leaving the original alone (C-
   await expect(starter.getByRole('button', { name: 'Edit' })).toHaveCount(0);
   await expect(starter.getByRole('button', { name: 'Delete' })).toHaveCount(0);
 });
+
+test('adds questions to an existing set, and they are there next time (C-13)', async ({ game }) => {
+  // An existing imported set with one question.
+  const name = `Grows ${tag()}`;
+  await game.panel.getByRole('button', { name: 'New set' }).click();
+  let editor = game.panel.locator('.editor');
+  await editor.getByLabel('Set name', { exact: true }).fill(name);
+  await editor.getByLabel('Category name', { exact: true }).fill('Oceans');
+  await editor.getByLabel('Question', { exact: true }).fill('Which ocean is the largest?');
+  await editor.getByLabel('Answer', { exact: true }).fill('The Pacific');
+  await editor.getByRole('button', { name: 'Save set' }).click();
+  await expect(game.panel.getByText(`Saved "${name}".`)).toBeVisible();
+  const entry = game.panel.locator('details', { hasText: name });
+  await expect(entry.locator('summary')).toContainText('1 question');
+
+  // Edit it and add a second question to the same category.
+  if ((await entry.getAttribute('open')) === null) await entry.locator('summary').click();
+  await entry.getByRole('button', { name: 'Edit' }).click();
+  editor = game.panel.locator('.editor');
+  await expect(editor.getByRole('heading', { name: 'Edit set' })).toBeVisible();
+  await expect(editor.getByLabel('Question', { exact: true })).toHaveValue(
+    'Which ocean is the largest?',
+  );
+  await editor.getByRole('button', { name: '+ Question' }).click();
+  await editor.getByLabel('Question', { exact: true }).nth(1).fill('Which ocean is the smallest?');
+  await editor.getByLabel('Answer', { exact: true }).nth(1).fill('The Arctic');
+  await expect(editor.getByLabel('Points', { exact: true }).nth(1)).toHaveValue('200');
+  await editor.getByRole('button', { name: 'Save set' }).click();
+  await expect(game.panel.getByText(`Saved "${name}".`)).toBeVisible();
+
+  // Same set (not a copy), now with two questions, and both are there when reopened.
+  await expect(game.panel.locator('details', { hasText: name })).toHaveCount(1);
+  await expect(entry.locator('summary')).toContainText('2 questions');
+  // The list redraws after the editor closes, so expand the set again if needed.
+  if ((await entry.getAttribute('open')) === null) await entry.locator('summary').click();
+  await expect(entry.locator('label', { hasText: 'Oceans' })).toContainText('(2)');
+  await entry.getByRole('button', { name: 'Edit' }).click();
+  await expect(game.panel.locator('.editor').getByLabel('Answer', { exact: true })).toHaveCount(2);
+});
