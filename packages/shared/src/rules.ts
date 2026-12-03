@@ -6,6 +6,15 @@ export const MIN_MAX_PLAYERS = 1;
 export const MAX_MAX_PLAYERS = 20;
 export const MAX_NAME_LENGTH = 20;
 
+export const MAX_BOARD_COLUMNS = 8; // SPEC C-5
+export const DEFAULT_BONUS_COUNT = 1; // SPEC C-6
+export const MAX_BONUS_COUNT = 10;
+export const DEFAULT_BONUS_MULTIPLIER = 2; // SPEC C-6
+export const MIN_BONUS_MULTIPLIER = 2;
+export const MAX_BONUS_MULTIPLIER = 5;
+/** Largest question-set file the server accepts (SPEC C-11). */
+export const MAX_IMPORT_BYTES = 1_000_000;
+
 /** Points a player earns for a judged answer (SPEC G-7, G-8: wrong answers cost nothing). */
 export function scoreForJudgement(value: number, correct: boolean): number {
   return correct ? value : 0;

@@ -1,30 +1,49 @@
 // View projector (ARCHITECTURE AD-5, pillar P2): builds what one device may see.
 // Every field added here needs a privacy decision. Answers reach only host views with
 // controls (SPEC R-6); prompts reach nobody until the question is shown, except those views.
-import { type BoardColumn, type GameView, findQuestion } from '@wits/shared';
+// Bonus flags reach nobody until the question is picked (SPEC C-7).
+import {
+  type BoardColumn,
+  type CatalogSet,
+  type GameView,
+  effectiveValue,
+  findBoardQuestion,
+} from '@wits/shared';
 import type { Game } from './game';
 import type { Session } from './manager';
 
-export function projectView(game: Game, session: Session, joinUrl: string): GameView {
+export function projectView(
+  game: Game,
+  session: Session,
+  joinUrl: string,
+  catalog: CatalogSet[],
+): GameView {
   const hasControls = session.role === 'host' && session.hostView !== 'display';
   const shown = game.phase === 'BUZZING' || game.phase === 'ANSWERING';
 
-  const board: BoardColumn[] = game.questionSet.categories.map((c) => ({
-    categoryId: c.id,
-    categoryName: c.name,
-    cells: [...c.questions]
-      .sort((a, b) => a.value - b.value)
-      .map((q) => ({ questionId: q.id, value: q.value, used: game.usedQuestionIds.has(q.id) })),
+  // Face values only: the board never says which cells are bonuses (C-7).
+  const board: BoardColumn[] = (game.board?.columns ?? []).map((c) => ({
+    key: c.key,
+    name: c.name,
+    parentName: c.parentName,
+    cells: c.questions.map((q) => ({
+      questionId: q.id,
+      value: q.value,
+      used: game.usedQuestionIds.has(q.id),
+    })),
   }));
 
   let current: GameView['current'] = null;
-  if (game.current) {
-    const found = findQuestion(game.questionSet, game.current.questionId);
+  if (game.current && game.board) {
+    const found = findBoardQuestion(game.board, game.current.questionId);
     if (found) {
       current = {
         questionId: found.question.id,
-        categoryName: found.category.name,
-        value: found.question.value,
+        categoryName: found.column.name,
+        parentName: found.column.parentName,
+        value: effectiveValue(game.board, found.question),
+        baseValue: found.question.value,
+        bonusMultiplier: found.bonus ? game.board.bonusMultiplier : null,
         prompt: shown || hasControls ? found.question.prompt : null,
         answer: hasControls ? found.question.answer : null,
         buzzOrder: game.current.buzzes.map((b) => b.playerId),
@@ -62,7 +81,13 @@ export function projectView(game: Game, session: Session, joinUrl: string): Game
     me,
     host:
       session.role === 'host' && session.hostView
-        ? { view: session.hostView, hostCode: game.hostCode, joinUrl }
+        ? {
+            view: session.hostView,
+            hostCode: game.hostCode,
+            joinUrl,
+            setup: { ...game.setup, columns: [...game.setup.columns] },
+            catalog,
+          }
         : null,
   };
 }

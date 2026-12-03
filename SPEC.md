@@ -135,11 +135,14 @@ A player with 0 points at that moment passes automatically and their score does 
 | C-1 | Each question belongs to a category. | Brief | 1 |
 | C-2 | Each question has a prompt, an answer and a point value. | Proposed | 1 |
 | C-3 | The app ships with a built-in starter question set, so a game can run with no setup. | Proposed | 1 |
-| C-4 | The host can import and export question sets as files. | Brief | 2 |
-| C-5 | Before a game, the host chooses which categories to include and which to exclude. | Brief | 2 |
-| C-6 | Some questions, picked at random, are worth more than their face value. | Brief | 2 |
-| C-7 | Which questions are bonus questions stays hidden until the question is picked. | Proposed | 2 |
-| C-8 | A category can hold sub-categories, each a focused set of questions much like a question set of its own (for example, Anime → Villains). Deferred: how they appear on the board is decided when this is built. | Brief | 2 |
+| C-4 | The host can import and export question sets as JSON files. Imported sets are saved on the server and offered in every later game. | Brief | 2 |
+| C-5 | Before a game, the host chooses which categories to include and which to exclude, from any mix of sets, up to 8 board columns. | Brief | 2 |
+| C-6 | Some questions, picked at random, are worth more than their face value. In setup the host sets how many (default 1) and the multiplier (default 2×). | Brief | 2 |
+| C-7 | Which questions are bonus questions stays hidden from everyone, the host included, until the question is picked. | Proposed | 2 |
+| C-8 | A category can hold sub-categories, each a focused set of questions much like a question set of its own (for example, Anime → Villains). A sub-category the host picks becomes its own board column, titled with its name and with the parent category shown small above it. | Brief | 2 |
+| C-9 | Picking a whole category gives one column drawing on all its questions, sub-categories included. A category and one of its own sub-categories can't both be columns. | Proposed | 2 |
+| C-10 | Each column has one question per point value. Where a column has several questions at a value, one is picked at random when the game starts. | Proposed | 2 |
+| C-11 | Only host devices can export a set, because sets contain answers (R-6). Imports are limited to 1 MB per file, and the host can delete imported sets; built-in sets can't be deleted. | Proposed | 2 |
 
 ---
 
@@ -165,7 +168,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | Phase | Delivers | Requirements |
 | --- | --- | --- |
 | 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
-| 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-8 |
+| 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-11 |
 | 3 — Wagering | Private side bets on the answering player | W-* |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
@@ -179,15 +182,16 @@ Decide each of these before building the requirements it affects, and record the
 - [ ] Is a steal worth the question's full value? (G-9; assumed yes)
 - [ ] After a bet settles, does anyone see the individual bets, or only the score changes? (W-6)
 - [ ] Does a bonus question's higher value also raise the wager cap? (W-3, C-6)
-- [ ] How do sub-categories appear on the board: as their own columns, or grouped under their parent category? Deferred to Phase 2. (C-8, G-2)
 - [ ] How long do players get to place a bet before it counts as a pass? (W-7)
-- [ ] How much more are bonus questions worth, and how many are on each board? (C-6)
-- [ ] What file format should question sets use? JSON is assumed. (C-4)
 
 ### Resolved
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-03 | How much more are bonus questions worth, and how many per board? | Set by the host before each game; default 2× on 1 question. | C-6 |
+| 2026-12-03 | Are imported sets kept? What format? | JSON files, saved on the server for future games. | C-4 |
+| 2026-12-03 | How do sub-categories appear on the board? | Each picked sub-category is its own column, with the parent shown small above. | C-8 |
+| 2026-12-03 | Can one game mix sets? | Yes: any categories from any sets, up to 8 columns. | C-5 |
 | 2026-12-03 | When do buzzers go live, and what happens to an early buzz? | Live the moment the host shows the question. A buzz before then is ignored, with no lockout. | G-4 |
 | 2026-12-03 | How many players per lobby? | Set by the host, default 5. The host is a facilitator, not a player. | R-7, R-8 |
 | 2026-12-03 | Sub-categories? | Deferred to Phase 2. They work like a question set inside a category (Anime → Villains). | C-1, C-8 |

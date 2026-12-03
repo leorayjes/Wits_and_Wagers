@@ -34,8 +34,11 @@ export function Board({ columns, selectedId, onSelect, compact = false }: BoardP
     return (
       <div className="board-rows">
         {columns.map((c) => (
-          <div key={c.categoryId} className="board-row">
-            <div className="board-row-name">{c.categoryName}</div>
+          <div key={c.key} className="board-row">
+            <div className="board-row-name">
+              {c.parentName ? `${c.parentName}: ` : ''}
+              {c.name}
+            </div>
             <div
               className="board-row-cells"
               style={{ gridTemplateColumns: `repeat(${c.cells.length}, minmax(0, 1fr))` }}
@@ -62,8 +65,12 @@ export function Board({ columns, selectedId, onSelect, compact = false }: BoardP
       style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
     >
       {columns.map((c) => (
-        <div key={c.categoryId} className="board-head">
-          <span>{c.categoryName}</span>
+        <div key={c.key} className="board-head">
+          <span>
+            {/* A sub-category column shows its parent small above it (C-8). */}
+            {c.parentName && <small className="board-parent">{c.parentName}</small>}
+            {c.name}
+          </span>
         </div>
       ))}
       {Array.from({ length: rows }, (_, r) =>
@@ -72,7 +79,7 @@ export function Board({ columns, selectedId, onSelect, compact = false }: BoardP
           return cell ? (
             <Cell key={cell.questionId} cell={cell} selectedId={selectedId} onSelect={onSelect} />
           ) : (
-            <div key={`${c.categoryId}-${r}`} className="board-cell used" />
+            <div key={`${c.key}-${r}`} className="board-cell used" />
           );
         }),
       )}

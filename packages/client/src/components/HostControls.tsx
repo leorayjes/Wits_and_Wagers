@@ -1,10 +1,11 @@
-// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12, G-13, R-8).
+// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12, G-13, R-8, C-5, C-6).
 // Used full-screen on the controller and as a side panel in single-device mode.
-import type { GameView, HostAction } from '@wits/shared';
+import type { CurrentQuestionView, GameView, HostAction } from '@wits/shared';
 import { MAX_MAX_PLAYERS, MIN_MAX_PLAYERS } from '@wits/shared/rules';
 import { useState } from 'react';
 import { hostAction } from '../socket';
 import { Board } from './Board';
+import { GameSetup } from './GameSetup';
 import { AnswerReveal, BuzzOrder } from './QuestionParts';
 import { Standings } from './Standings';
 
@@ -49,9 +50,12 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
               </button>
             </span>
           </div>
+          {view.host && (
+            <GameSetup setup={view.host.setup} catalog={view.host.catalog} busy={busy} act={act} />
+          )}
           <button
             className="primary big"
-            disabled={busy || view.players.length === 0}
+            disabled={busy || view.players.length === 0 || !view.host?.setup.columns.length}
             onClick={() => act({ type: 'start' })}
           >
             Start game
@@ -76,11 +80,7 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
       body = cur && (
         <>
           {/* On a shared screen the prompt stays hidden until it is shown (G-3). */}
-          <QuestionHeader
-            category={cur.categoryName}
-            value={cur.value}
-            prompt={hideAnswer ? null : cur.prompt}
-          />
+          <QuestionHeader cur={cur} showPrompt={!hideAnswer} />
           {cur.answer && <AnswerReveal answer={cur.answer} hidden={hideAnswer} />}
           <button className="primary big" disabled={busy} onClick={() => act({ type: 'show' })}>
             Show question
@@ -97,7 +97,7 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
     case 'ANSWERING':
       body = cur && (
         <>
-          <QuestionHeader category={cur.categoryName} value={cur.value} prompt={cur.prompt} />
+          <QuestionHeader cur={cur} showPrompt />
           {cur.answer && <AnswerReveal answer={cur.answer} hidden={hideAnswer} />}
           {cur.answeringPlayerId ? (
             <>
@@ -183,21 +183,19 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
   );
 }
 
-function QuestionHeader({
-  category,
-  value,
-  prompt,
-}: {
-  category: string;
-  value: number;
-  prompt: string | null;
-}) {
+function QuestionHeader({ cur, showPrompt }: { cur: CurrentQuestionView; showPrompt: boolean }) {
   return (
     <div className="question-header">
       <div className="muted">
-        {category} · {value.toLocaleString()}
+        {cur.parentName ? `${cur.parentName}: ` : ''}
+        {cur.categoryName} · {cur.value.toLocaleString()}
       </div>
-      {prompt && <div className="question-text">{prompt}</div>}
+      {cur.bonusMultiplier && (
+        <div className="bonus-tag">
+          Bonus ×{cur.bonusMultiplier} (face value {cur.baseValue.toLocaleString()})
+        </div>
+      )}
+      {showPrompt && cur.prompt && <div className="question-text">{cur.prompt}</div>}
     </div>
   );
 }

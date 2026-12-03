@@ -45,3 +45,6 @@ desktop.ini
 
 # Local scratch exports of question sets
 /exports/
+
+# Imported question sets (SPEC C-4)
+/data/

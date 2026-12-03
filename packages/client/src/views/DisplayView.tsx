@@ -1,8 +1,11 @@
-// The shared screen: board, question, buzz order, scores (SPEC G-1 to G-5, G-10, G-11, R-9, R-10).
+// The shared screen: board, question, buzz order, scores (SPEC G-1 to G-5, G-10, G-11, R-9, R-10,
+// C-5 to C-8).
 // In single-device mode (R-5) it also carries the host controls in a side panel.
 import type { GameView } from '@wits/shared';
 import { useState } from 'react';
 import { Board } from '../components/Board';
+import { BonusFx } from '../components/BonusFx';
+import { columnLabels } from '../components/GameSetup';
 import { HostControls } from '../components/HostControls';
 import { JoinQr } from '../components/JoinQr';
 import { JudgementFx } from '../components/JudgementFx';
@@ -20,6 +23,8 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
   const [showHostCode, setShowHostCode] = useState(false);
   const seatsFree = view.players.length < view.maxPlayers;
   const answeringName = view.players.find((p) => p.id === cur?.answeringPlayerId)?.name;
+  const title = cur ? `${cur.parentName ? `${cur.parentName}: ` : ''}${cur.categoryName}` : '';
+  const labels = columnLabels(host.catalog);
 
   const toggleControls = () => {
     void socket.emitWithAck('host:setView', { view: withControls ? 'display' : 'both' });
@@ -46,6 +51,12 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
                 ))}
               </ul>
             )}
+            {host.setup.columns.length > 0 && (
+              <p className="lobby-categories">
+                <span className="muted">Categories: </span>
+                {host.setup.columns.map((k) => labels.get(k) ?? k).join(' · ')}
+              </p>
+            )}
           </div>
         </section>
       );
@@ -64,11 +75,18 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
                 : undefined
             }
           />
-          {cur && (
-            <div className="up-next">
-              Up next: {cur.categoryName} for {cur.value.toLocaleString()}
-            </div>
-          )}
+          {cur &&
+            (cur.bonusMultiplier ? (
+              // Revealed only now, when the question is picked (C-7).
+              <div className="up-next bonus-reveal">
+                BONUS! {title} for {cur.baseValue.toLocaleString()} ×{cur.bonusMultiplier} ={' '}
+                {cur.value.toLocaleString()}
+              </div>
+            ) : (
+              <div className="up-next">
+                Up next: {title} for {cur.value.toLocaleString()}
+              </div>
+            ))}
         </section>
       );
       break;
@@ -78,7 +96,10 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
       main = cur && (
         <section className="question-screen">
           <div className="question-meta">
-            {cur.categoryName} · {cur.value.toLocaleString()}
+            {title} · {cur.value.toLocaleString()}
+            {cur.bonusMultiplier && (
+              <span className="bonus-tag"> Bonus ×{cur.bonusMultiplier}</span>
+            )}
           </div>
           <div className="question-prompt">{cur.prompt}</div>
           <div className={`question-status${answeringName ? ' answering' : ' live'}`}>
@@ -147,6 +168,7 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
         </aside>
       )}
       <JudgementFx judgement={view.lastJudgement} sound={soundOn} />
+      <BonusFx current={cur} sound={soundOn} />
     </div>
   );
 }

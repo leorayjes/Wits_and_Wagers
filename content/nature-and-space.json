@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "id": "nature-and-space",
+  "name": "Nature & Space",
+  "description": "Built-in set showing sub-categories: Animals splits into Mammals, Birds and Sea Life (SPEC C-8).",
+  "categories": [
+    {
+      "id": "animals",
+      "name": "Animals",
+      "subcategories": [
+        {
+          "id": "mammals",
+          "name": "Mammals",
+          "questions": [
+            {
+              "id": "mammals-200",
+              "prompt": "What is the largest mammal on Earth?",
+              "answer": "The blue whale",
+              "value": 200
+            },
+            {
+              "id": "mammals-400",
+              "prompt": "What is a baby kangaroo called?",
+              "answer": "A joey",
+              "value": 400
+            },
+            {
+              "id": "mammals-600",
+              "prompt": "Which mammal is the only one capable of true sustained flight?",
+              "answer": "The bat",
+              "value": 600
+            },
+            {
+              "id": "mammals-800",
+              "prompt": "What is the fastest land animal?",
+              "answer": "The cheetah",
+              "value": 800
+            },
+            {
+              "id": "mammals-1000",
+              "prompt": "Which egg-laying mammal has a duck-like bill?",
+              "answer": "The platypus",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "birds",
+          "name": "Birds",
+          "questions": [
+            {
+              "id": "birds-200",
+              "prompt": "Which bird is the national symbol of the United States?",
+              "answer": "The bald eagle",
+              "value": 200
+            },
+            {
+              "id": "birds-400",
+              "prompt": "What is the largest living bird?",
+              "answer": "The ostrich",
+              "value": 400
+            },
+            {
+              "id": "birds-600",
+              "prompt": "Which bird can fly backwards?",
+              "answer": "The hummingbird",
+              "value": 600
+            },
+            {
+              "id": "birds-800",
+              "prompt": "What is a group of crows called?",
+              "answer": "A murder",
+              "value": 800
+            },
+            {
+              "id": "birds-1000",
+              "prompt": "Which flightless bird from New Zealand shares its name with a fruit?",
+              "answer": "The kiwi",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "sea-life",
+          "name": "Sea Life",
+          "questions": [
+            {
+              "id": "sea-200",
+              "prompt": "What is a baby whale called?",
+              "answer": "A calf",
+              "value": 200
+            },
+            {
+              "id": "sea-400",
+              "prompt": "What is the largest species of shark?",
+              "answer": "The whale shark",
+              "value": 400
+            },
+            {
+              "id": "sea-600",
+              "prompt": "How many hearts does an octopus have?",
+              "answer": "Three",
+              "value": 600
+            },
+            {
+              "id": "sea-800",
+              "prompt": "What is the world's largest coral reef system?",
+              "answer": "The Great Barrier Reef",
+              "value": 800
+            },
+            {
+              "id": "sea-1000",
+              "prompt": "Which fish inflates itself when threatened?",
+              "answer": "The pufferfish",
+              "value": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "name": "Space",
+      "questions": [
+        {
+          "id": "space-200",
+          "prompt": "What is the closest star to Earth?",
+          "answer": "The Sun",
+          "value": 200
+        },
+        {
+          "id": "space-400",
+          "prompt": "Which planet is best known for its rings?",
+          "answer": "Saturn",
+          "value": 400
+        },
+        {
+          "id": "space-600",
+          "prompt": "What is the name of our galaxy?",
+          "answer": "The Milky Way",
+          "value": 600
+        },
+        {
+          "id": "space-800",
+          "prompt": "Who was the first person to walk on the Moon?",
+          "answer": "Neil Armstrong",
+          "value": 800
+        },
+        {
+          "id": "space-1000",
+          "prompt": "Which planet is the hottest in our solar system?",
+          "answer": "Venus",
+          "value": 1000
+        }
+      ]
+    }
+  ]
+}

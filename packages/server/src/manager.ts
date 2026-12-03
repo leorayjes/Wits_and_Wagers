@@ -2,9 +2,10 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import {
   type HostView,
-  type QuestionSet,
   type Result,
   DEFAULT_MAX_PLAYERS,
+  DEFAULT_SETUP_BONUS,
+  MAX_BOARD_COLUMNS,
   fail,
   isLobbyCode,
   isValidMaxPlayers,
@@ -13,6 +14,7 @@ import {
   ok,
 } from '@wits/shared';
 import { Game } from './game';
+import type { QuestionLibrary } from './library';
 
 /** Unambiguous characters for host codes: no 0/O, 1/I/L. */
 const HOST_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -29,7 +31,7 @@ export interface Session {
 }
 
 export interface ManagerOptions {
-  questionSet: QuestionSet;
+  library: QuestionLibrary;
   /** Games idle longer than this are removed. */
   idleMs?: number;
   now?: () => number;
@@ -39,12 +41,12 @@ export class GameManager {
   private readonly games = new Map<string, Game>();
   private readonly sessions = new Map<string, Session>();
   private readonly lastActivity = new Map<string, number>();
-  private readonly questionSet: QuestionSet;
+  readonly library: QuestionLibrary;
   private readonly idleMs: number;
   private readonly now: () => number;
 
   constructor(opts: ManagerOptions) {
-    this.questionSet = opts.questionSet;
+    this.library = opts.library;
     this.idleMs = opts.idleMs ?? 2 * 60 * 60 * 1000;
     this.now = opts.now ?? Date.now;
   }
@@ -59,7 +61,8 @@ export class GameManager {
     const game = new Game({
       lobbyCode,
       hostCode: this.newHostCode(),
-      questionSet: this.questionSet,
+      columns: this.library,
+      setup: { columns: this.library.defaultColumns(MAX_BOARD_COLUMNS), ...DEFAULT_SETUP_BONUS },
       maxPlayers,
       newId: () => randomBytes(6).toString('base64url'),
     });
@@ -154,6 +157,10 @@ export class GameManager {
       }
     }
     return removed;
+  }
+
+  allGames(): Game[] {
+    return [...this.games.values()];
   }
 
   get gameCount(): number {

@@ -1,16 +1,18 @@
 // Test helpers (not used at runtime).
-import type { QuestionSet } from '@wits/shared';
+import type { GameSetup, QuestionSet } from '@wits/shared';
 import { Game } from './game';
+import { QuestionLibrary } from './library';
 
 /** Two categories × two questions. */
 export const tinySet: QuestionSet = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   id: 'tiny',
   name: 'Tiny',
   categories: [
     {
       id: 'sci',
       name: 'Science',
+      subcategories: [],
       questions: [
         { id: 'sci-200', prompt: 'Red planet?', answer: 'Mars', value: 200 },
         { id: 'sci-400', prompt: 'Symbol for gold?', answer: 'Au', value: 400 },
@@ -19,6 +21,7 @@ export const tinySet: QuestionSet = {
     {
       id: 'geo',
       name: 'Geography',
+      subcategories: [],
       questions: [
         { id: 'geo-200', prompt: 'Largest ocean?', answer: 'Pacific', value: 200 },
         { id: 'geo-400', prompt: 'Capital of Australia?', answer: 'Canberra', value: 400 },
@@ -27,14 +30,25 @@ export const tinySet: QuestionSet = {
   ],
 };
 
-export function newGame(maxPlayers = 5): Game {
+export const tinyLibrary = () => QuestionLibrary.fromSets([tinySet]);
+
+/** Both tiny categories, no bonus questions, so scores stay predictable. */
+export const tinySetup: GameSetup = {
+  columns: ['tiny/sci', 'tiny/geo'],
+  bonusCount: 0,
+  bonusMultiplier: 2,
+};
+
+export function newGame(maxPlayers = 5, setup: GameSetup = tinySetup): Game {
   let n = 0;
   return new Game({
     lobbyCode: '1234',
     hostCode: 'ABCDEFGH',
-    questionSet: tinySet,
+    columns: tinyLibrary(),
+    setup,
     maxPlayers,
     newId: () => `p${++n}`,
+    random: () => 0,
   });
 }
 

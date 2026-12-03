@@ -1,0 +1,131 @@
+// Builds a game's board when it starts (SPEC C-5, C-6, C-7, C-10; ARCHITECTURE AD-17).
+// Pure: randomness is passed in, so tests can fix it.
+import type { Question } from './questions';
+import {
+  DEFAULT_BONUS_COUNT,
+  DEFAULT_BONUS_MULTIPLIER,
+  MAX_BOARD_COLUMNS,
+  MAX_BONUS_COUNT,
+  MAX_BONUS_MULTIPLIER,
+  MIN_BONUS_MULTIPLIER,
+} from './rules';
+
+/** What the host chose in the lobby. */
+export interface GameSetup {
+  /** Column keys (see columnKey), in board order. */
+  columns: string[];
+  bonusCount: number;
+  bonusMultiplier: number;
+}
+
+export const DEFAULT_SETUP_BONUS = {
+  bonusCount: DEFAULT_BONUS_COUNT,
+  bonusMultiplier: DEFAULT_BONUS_MULTIPLIER,
+} as const;
+
+/** One column's candidate questions, already namespaced so ids are unique across sets. */
+export interface ColumnSource {
+  key: string;
+  name: string;
+  parentName: string | null;
+  questions: Question[];
+}
+
+export interface BoardColumnDef {
+  key: string;
+  name: string;
+  parentName: string | null;
+  /** One per point value, lowest first (SPEC C-10). */
+  questions: Question[];
+}
+
+export interface GameBoard {
+  columns: BoardColumnDef[];
+  /** Server-only: never sent to clients until the question is picked (SPEC C-7). */
+  bonusIds: Set<string>;
+  bonusMultiplier: number;
+}
+
+/**
+ * Checks the shape of a setup; whether its keys exist is the library's job. An empty
+ * board is fine while the host is still choosing; `forStart` requires at least one column.
+ */
+export function setupProblem(setup: GameSetup, forStart = false): string | null {
+  if (forStart && setup.columns.length === 0) return 'Pick at least one category.';
+  if (setup.columns.length > MAX_BOARD_COLUMNS) {
+    return `Pick at most ${MAX_BOARD_COLUMNS} categories.`;
+  }
+  if (new Set(setup.columns).size !== setup.columns.length) return 'A category is picked twice.';
+  const whole = new Set(setup.columns.filter((k) => k.split('/').length === 2));
+  for (const key of setup.columns) {
+    const parts = key.split('/');
+    if (parts.length === 3 && whole.has(`${parts[0]}/${parts[1]}`)) {
+      return 'Pick a whole category or its sub-categories, not both.'; // C-9
+    }
+  }
+  if (!Number.isInteger(setup.bonusCount) || setup.bonusCount < 0) {
+    return 'Bonus count must be 0 or more.';
+  }
+  if (setup.bonusCount > MAX_BONUS_COUNT) return `At most ${MAX_BONUS_COUNT} bonus questions.`;
+  if (
+    !Number.isInteger(setup.bonusMultiplier) ||
+    setup.bonusMultiplier < MIN_BONUS_MULTIPLIER ||
+    setup.bonusMultiplier > MAX_BONUS_MULTIPLIER
+  ) {
+    return `Bonus multiplier must be ${MIN_BONUS_MULTIPLIER}× to ${MAX_BONUS_MULTIPLIER}×.`;
+  }
+  return null;
+}
+
+/**
+ * Picks one random question per point value for each column (C-10), then picks
+ * `bonusCount` random questions from the whole board to be bonuses (C-6).
+ */
+export function buildBoard(
+  sources: ColumnSource[],
+  setup: Pick<GameSetup, 'bonusCount' | 'bonusMultiplier'>,
+  random: () => number,
+): GameBoard {
+  const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]!;
+
+  const columns = sources.map((source) => {
+    const byValue = new Map<number, Question[]>();
+    for (const q of source.questions) {
+      const list = byValue.get(q.value) ?? [];
+      list.push(q);
+      byValue.set(q.value, list);
+    }
+    const questions = [...byValue.keys()]
+      .sort((a, b) => a - b)
+      .map((value) => pick(byValue.get(value)!));
+    return { key: source.key, name: source.name, parentName: source.parentName, questions };
+  });
+
+  const pool = columns.flatMap((c) => c.questions.map((q) => q.id));
+  const bonusIds = new Set<string>();
+  while (bonusIds.size < Math.min(setup.bonusCount, pool.length)) {
+    const remaining = pool.filter((id) => !bonusIds.has(id));
+    bonusIds.add(pick(remaining));
+  }
+  return { columns, bonusIds, bonusMultiplier: setup.bonusMultiplier };
+}
+
+export function findBoardQuestion(
+  board: GameBoard,
+  questionId: string,
+): { column: BoardColumnDef; question: Question; bonus: boolean } | null {
+  for (const column of board.columns) {
+    const question = column.questions.find((q) => q.id === questionId);
+    if (question) return { column, question, bonus: board.bonusIds.has(questionId) };
+  }
+  return null;
+}
+
+export function boardQuestionCount(board: GameBoard): number {
+  return board.columns.reduce((sum, c) => sum + c.questions.length, 0);
+}
+
+/** A question's worth on this board: face value, times the multiplier for a bonus (C-6). */
+export function effectiveValue(board: GameBoard, question: Question): number {
+  return board.bonusIds.has(question.id) ? question.value * board.bonusMultiplier : question.value;
+}

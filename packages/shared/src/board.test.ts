@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type ColumnSource,
+  boardQuestionCount,
+  buildBoard,
+  effectiveValue,
+  findBoardQuestion,
+  setupProblem,
+} from './board';
+
+const q = (id: string, value: number) => ({ id, prompt: `P ${id}`, answer: `A ${id}`, value });
+
+/** Deterministic "random" that walks through the given values. */
+const seq = (...values: number[]) => {
+  let i = 0;
+  return () => values[i++ % values.length]!;
+};
+
+const sources: ColumnSource[] = [
+  {
+    key: 's/a',
+    name: 'A',
+    parentName: null,
+    questions: [q('a1', 400), q('a2', 200), q('a3', 200)],
+  },
+  { key: 's/b/x', name: 'X', parentName: 'B', questions: [q('x1', 200)] },
+];
+
+describe('buildBoard (C-6, C-10)', () => {
+  it('keeps one question per value, lowest value first', () => {
+    const board = buildBoard(sources, { bonusCount: 0, bonusMultiplier: 2 }, seq(0.99));
+    expect(board.columns[0]!.questions.map((x) => x.value)).toEqual([200, 400]);
+    expect(board.columns[0]!.questions[0]!.id).toBe('a3'); // 0.99 picks the last 200
+    expect(board.columns[1]).toMatchObject({ name: 'X', parentName: 'B' });
+    expect(boardQuestionCount(board)).toBe(3);
+  });
+
+  it('picks the requested number of distinct bonus questions', () => {
+    const board = buildBoard(sources, { bonusCount: 2, bonusMultiplier: 3 }, seq(0, 0, 0));
+    expect(board.bonusIds.size).toBe(2);
+  });
+
+  it('caps bonus questions at the board size', () => {
+    const board = buildBoard(sources, { bonusCount: 10, bonusMultiplier: 2 }, Math.random);
+    expect(board.bonusIds.size).toBe(3);
+  });
+
+  it('multiplies only bonus questions', () => {
+    const board = buildBoard(sources, { bonusCount: 1, bonusMultiplier: 3 }, seq(0));
+    const [bonusId] = [...board.bonusIds];
+    const bonus = findBoardQuestion(board, bonusId!)!;
+    expect(bonus.bonus).toBe(true);
+    expect(effectiveValue(board, bonus.question)).toBe(bonus.question.value * 3);
+    const other = board.columns.flatMap((c) => c.questions).find((x) => !board.bonusIds.has(x.id))!;
+    expect(effectiveValue(board, other)).toBe(other.value);
+  });
+});
+
+describe('setupProblem (C-5, C-6, C-9)', () => {
+  const base = { columns: ['s/a'], bonusCount: 1, bonusMultiplier: 2 };
+  it('accepts a sensible setup', () => {
+    expect(setupProblem(base)).toBeNull();
+  });
+  it('needs 1 to 8 distinct columns', () => {
+    expect(setupProblem({ ...base, columns: [] })).toBeNull(); // still choosing
+    expect(setupProblem({ ...base, columns: [] }, true)).not.toBeNull(); // can't start empty
+    expect(
+      setupProblem({ ...base, columns: Array.from({ length: 9 }, (_, i) => `s/c${i}`) }),
+    ).not.toBeNull();
+    expect(setupProblem({ ...base, columns: ['s/a', 's/a'] })).not.toBeNull();
+  });
+  it('refuses a category together with one of its own sub-categories', () => {
+    expect(setupProblem({ ...base, columns: ['s/a', 's/a/x'] })).not.toBeNull();
+    expect(setupProblem({ ...base, columns: ['s/a/x', 's/a/y'] })).toBeNull();
+  });
+  it('bounds the bonus count and multiplier', () => {
+    expect(setupProblem({ ...base, bonusCount: -1 })).not.toBeNull();
+    expect(setupProblem({ ...base, bonusCount: 0 })).toBeNull();
+    expect(setupProblem({ ...base, bonusMultiplier: 1 })).not.toBeNull();
+    expect(setupProblem({ ...base, bonusMultiplier: 6 })).not.toBeNull();
+  });
+});

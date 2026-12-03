@@ -655,3 +655,111 @@ button.board-cell:hover {
     flex-direction: column;
   }
 }
+
+/* ---------- Setup and bonuses (SPEC C-5 to C-8) ---------- */
+.setup {
+  display: grid;
+  gap: 0.6rem;
+}
+.setup h3 {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+}
+.setup-set {
+  background: #030722;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.setup-set summary {
+  cursor: pointer;
+}
+.setup-set-name {
+  font-weight: 700;
+}
+.setup-categories,
+.setup-categories ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding-left: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.setup-categories ul {
+  padding-left: 1.6rem;
+}
+.setup-categories label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 1rem;
+}
+.setup-categories input[type='checkbox'] {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.setup-set-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.setup select {
+  padding: 0.45em 0.6em;
+  border-radius: 8px;
+  border: 1px solid #3a46a8;
+  background: #030722;
+  color: var(--text);
+}
+.stepper-value {
+  min-width: 2rem;
+  text-align: center;
+  align-self: center;
+}
+.badge {
+  margin-left: 0.4rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  background: var(--panel);
+  border: 1px solid #3a46a8;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+}
+.error.pre,
+.pre {
+  white-space: pre-wrap;
+}
+.lobby-categories {
+  max-width: 28rem;
+  font-size: 1.1rem;
+}
+.board-parent {
+  display: block;
+  font-size: 0.6em;
+  color: var(--muted);
+  margin-bottom: 0.15em;
+}
+.bonus-tag {
+  color: var(--gold);
+  font-weight: 800;
+}
+.bonus-reveal {
+  justify-self: center;
+  font-family: var(--display-font);
+  text-transform: uppercase;
+  font-size: 1.8rem;
+  color: #1a1a1a;
+  background: var(--gold);
+  border-radius: 999px;
+  padding: 0.25em 1em;
+  box-shadow: 0 0 2rem #ffcc0088;
+  animation: bonus-pop 0.6s ease-out;
+}
+@keyframes bonus-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

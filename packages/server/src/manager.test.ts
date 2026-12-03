@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { GameManager } from './manager';
-import { tinySet } from './testing';
+import { tinyLibrary } from './testing';
 
 describe('GameManager (G-1, R-2, R-3, R-4, AD-7, AD-8)', () => {
   it('creates games with a 4-digit lobby code and an 8-character host code', () => {
-    const m = new GameManager({ questionSet: tinySet });
+    const m = new GameManager({ library: tinyLibrary() });
     const r = m.createGame();
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -15,12 +15,12 @@ describe('GameManager (G-1, R-2, R-3, R-4, AD-7, AD-8)', () => {
   });
 
   it('rejects an out-of-range player limit', () => {
-    const m = new GameManager({ questionSet: tinySet });
+    const m = new GameManager({ library: tinyLibrary() });
     expect(m.createGame(0).ok).toBe(false);
   });
 
   it('switches single-device hosts to display-only once a controller joins (R-6)', () => {
-    const m = new GameManager({ questionSet: tinySet });
+    const m = new GameManager({ library: tinyLibrary() });
     const created = m.createGame();
     if (!created.ok) throw new Error();
     const ctl = m.joinAsHost(created.data.game.hostCode.toLowerCase());
@@ -31,7 +31,7 @@ describe('GameManager (G-1, R-2, R-3, R-4, AD-7, AD-8)', () => {
   });
 
   it('finds games by lobby code and resumes sessions by token', () => {
-    const m = new GameManager({ questionSet: tinySet });
+    const m = new GameManager({ library: tinyLibrary() });
     const created = m.createGame();
     if (!created.ok) throw new Error();
     const joined = m.joinAsPlayer(` ${created.data.game.lobbyCode} `, 'Ann');
@@ -44,7 +44,7 @@ describe('GameManager (G-1, R-2, R-3, R-4, AD-7, AD-8)', () => {
   });
 
   it('retires the old session when a disconnected seat is reclaimed by name', () => {
-    const m = new GameManager({ questionSet: tinySet });
+    const m = new GameManager({ library: tinyLibrary() });
     const created = m.createGame();
     if (!created.ok) throw new Error();
     const code = created.data.game.lobbyCode;
@@ -58,7 +58,7 @@ describe('GameManager (G-1, R-2, R-3, R-4, AD-7, AD-8)', () => {
 
   it('removes games that have been idle too long', () => {
     let now = 0;
-    const m = new GameManager({ questionSet: tinySet, idleMs: 1000, now: () => now });
+    const m = new GameManager({ library: tinyLibrary(), idleMs: 1000, now: () => now });
     const created = m.createGame();
     if (!created.ok) throw new Error();
     now = 500;

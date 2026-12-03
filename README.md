@@ -68,7 +68,8 @@ A quick tunnel's address changes every run. Use a named tunnel for a stable host
 | `PORT` | `3000` | Port for the app and sockets |
 | `HOST` | `0.0.0.0` | Interface to listen on; the default lets phones on the LAN connect |
 | `PUBLIC_URL` | — | Address encoded in the join QR (e.g. your tunnel hostname) |
-| `QUESTION_SET` | `content/starter.json` | Question set to play |
+| `CONTENT_DIR` | `content` | Built-in question sets (read-only) |
+| `DATA_DIR` | `data` | Where imported question sets are saved (`data/question-sets/`) |
 | `CLIENT_DIST` | `packages/client/dist` | Built client to serve |
 
 If the QR shows the wrong network address (VPN, Docker or several network adapters), set `PUBLIC_URL`.

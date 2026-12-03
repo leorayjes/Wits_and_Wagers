@@ -76,12 +76,31 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 
 ## Phase 2 — Content tools
 
-- [ ] Export the current question set as JSON (C-4, AD-9)
-- [ ] Import a question set from a JSON file, with validation errors shown to the host (C-4, AD-9)
-- [ ] Pre-game setup screen: include/exclude categories (C-5)
-- [ ] Random bonus questions, picked at game start and hidden until selected (C-6, C-7)
-- [ ] Sub-categories (e.g. Anime → Villains): schema version bump + migration, and decide how they appear on the board (C-8, AD-9)
-- [ ] Resolve open questions: bonus multiplier and count, file format (C-4, C-6; SPEC §7)
+Branch: `phase-2/content-tools`.
+
+### Decisions
+- [x] Resolve open questions: bonus multiplier and count (host sets them; default 2× on 1), JSON format, imports saved on the server, sub-category columns, mixing sets (C-4, C-5, C-6, C-8; SPEC §7)
+
+### Shared and server
+- [x] Question-set schema v2 with sub-categories; v1 files migrated on load; safe ids (C-1, C-2, C-8, AD-9)
+- [x] Column keys for whole categories and sub-categories; a category and its own sub-category can't both be picked (C-5, C-8, C-9)
+- [x] Board builder: one random question per value per column, random bonus picks (C-6, C-10, AD-17)
+- [x] Question library: built-in `content/` + imported `data/question-sets/`, catalog without answers (C-3, C-4, C-5, R-6, AD-16)
+- [x] Import with validation errors, 1 MB and 200-set limits; export as v2; delete imported sets only (C-4, C-11, AD-16)
+- [x] Lobby setup (`configure`) validated against the library; setups pruned when a set is deleted (C-5, C-6, C-11)
+- [x] Game builds its board at Start; bonus questions score face × multiplier, steals too (C-6, G-9, AD-17)
+- [x] View projector: no bonus flags on the board; bonus revealed only once picked; catalog and setup to host views only (C-7, R-6, AD-5)
+- [x] Built-in "Nature & Space" set showing sub-categories (C-3, C-8)
+- [x] Tests: schema and migration, board builder, setup rules, library on disk, bonus scoring and privacy, socket import/export/delete permissions (C-4–C-11, AD-11)
+
+### Client
+- [x] Lobby setup on host controls: categories from every set with nested sub-categories, n / 8 counter, bonus count and multiplier (C-5, C-6, C-8, C-9)
+- [x] Import a JSON file with validation errors shown; export any set; delete imported sets (C-4, C-11)
+- [x] Board column headers show the parent category above a sub-category (C-8)
+- [x] Bonus reveal on selection: banner, value shown as face × multiplier, sound (C-6, C-7, G-10)
+- [x] Display lobby lists the chosen categories (C-5)
+- [x] Browser smoke test of setup, import, export, a sub-category column and a bonus question: no console errors (C-4–C-8, N-8). Run by hand with Playwright + Edge on 2026-12-03.
+- [x] An empty setup is allowed while choosing; Start needs at least one category. This was found in the smoke test (C-5)
 
 ## Phase 3 — Wagering
 
@@ -99,6 +118,7 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Phase 2 on `phase-2/content-tools`: question library, import/export, category setup, sub-categories, bonus questions | C-4–C-11 |
 | 2026-12-03 | Phase 1 merged to `main`; GitHub Actions CI added; architecture decisions marked Accepted | T-5 |
 | 2026-12-03 | Phase 1 core game on `phase-1/core-game`: server, client, starter set, tests; spec trace check + git hooks | R-1–R-10, G-1–G-13, C-1–C-3, N-1–N-10, T-1–T-4 |
 | 2026-12-03 | Decisions: join QR on the display (AD-13); buzz latency between LAN and tunnel players handled by the host, not the app | R-9, R-10, N-7 |

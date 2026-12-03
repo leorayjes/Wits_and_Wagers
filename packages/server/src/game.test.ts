@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addPlayers, newGame, tick } from './testing';
 
-function openQuestion(questionId = 'sci-200') {
+function openQuestion(questionId = 'tiny/sci-200') {
   const game = newGame();
   const [ann, bob, cat] = addPlayers(game, 'Ann', 'Bob', 'Cat') as [string, string, string];
   expect(game.hostAction({ type: 'start' }).ok).toBe(true);
@@ -72,13 +72,13 @@ describe('buzzing (G-4, G-5)', () => {
 
 describe('judging (G-7, G-8, G-9)', () => {
   it('awards the value and returns to the board on a right answer', () => {
-    const { game, ann } = openQuestion('sci-400');
+    const { game, ann } = openQuestion('tiny/sci-400');
     game.hostAction({ type: 'show' });
     game.buzz(ann, tick());
     expect(game.hostAction({ type: 'judge', correct: true }).ok).toBe(true);
     expect(game.players.get(ann)!.score).toBe(400);
     expect(game.phase).toBe('BOARD');
-    expect(game.usedQuestionIds.has('sci-400')).toBe(true);
+    expect(game.usedQuestionIds.has('tiny/sci-400')).toBe(true);
     expect(game.lastJudgement).toEqual({ seq: 1, playerId: ann, correct: true });
   });
 
@@ -113,7 +113,7 @@ describe('judging (G-7, G-8, G-9)', () => {
     for (const p of [ann, bob, cat]) game.buzz(p, tick());
     for (let i = 0; i < 3; i++) game.hostAction({ type: 'judge', correct: false });
     expect(game.phase).toBe('BOARD');
-    expect(game.usedQuestionIds.has('sci-200')).toBe(true);
+    expect(game.usedQuestionIds.has('tiny/sci-200')).toBe(true);
   });
 
   it('lets the host close a question with no points awarded', () => {
@@ -143,14 +143,14 @@ describe('board and game flow (G-2, G-3, G-13)', () => {
     const { game } = openQuestion();
     game.hostAction({ type: 'show' });
     game.hostAction({ type: 'close' });
-    expect(game.hostAction({ type: 'select', questionId: 'sci-200' }).ok).toBe(false);
+    expect(game.hostAction({ type: 'select', questionId: 'tiny/sci-200' }).ok).toBe(false);
   });
 
   it('ends the game when the board is cleared', () => {
     const game = newGame();
     addPlayers(game, 'Ann');
     game.hostAction({ type: 'start' });
-    for (const id of ['sci-200', 'sci-400', 'geo-200', 'geo-400']) {
+    for (const id of ['tiny/sci-200', 'tiny/sci-400', 'tiny/geo-200', 'tiny/geo-400']) {
       game.hostAction({ type: 'select', questionId: id });
       game.hostAction({ type: 'show' });
       game.hostAction({ type: 'close' });
@@ -179,5 +179,75 @@ describe('host tools (G-12, R-8)', () => {
     expect(game.hostAction({ type: 'setMaxPlayers', maxPlayers: 2 }).ok).toBe(false);
     expect(game.hostAction({ type: 'setMaxPlayers', maxPlayers: 8 }).ok).toBe(true);
     expect(game.maxPlayers).toBe(8);
+  });
+});
+
+describe('lobby setup (C-5, C-6, C-9, C-11)', () => {
+  const configure = (columns: string[], bonusCount = 0, bonusMultiplier = 2) =>
+    ({ type: 'configure', columns, bonusCount, bonusMultiplier }) as const;
+
+  it('accepts known columns and bonus settings in the lobby', () => {
+    const game = newGame();
+    expect(game.hostAction(configure(['tiny/geo'], 1, 3)).ok).toBe(true);
+    expect(game.setup).toEqual({ columns: ['tiny/geo'], bonusCount: 1, bonusMultiplier: 3 });
+  });
+
+  it('refuses unknown columns, bad bonus settings, and changes after the start', () => {
+    const game = newGame();
+    expect(game.hostAction(configure(['tiny/nope'])).ok).toBe(false);
+    expect(game.hostAction(configure(['tiny/geo'], 0, 9)).ok).toBe(false);
+    addPlayers(game, 'Ann');
+    game.hostAction({ type: 'start' });
+    expect(game.hostAction(configure(['tiny/geo'])).ok).toBe(false);
+  });
+
+  it('builds the board from the setup at the start', () => {
+    const game = newGame();
+    addPlayers(game, 'Ann');
+    game.hostAction(configure(['tiny/geo']));
+    expect(game.board).toBeNull();
+    game.hostAction({ type: 'start' });
+    expect(game.board?.columns.map((c) => c.name)).toEqual(['Geography']);
+  });
+
+  it('drops columns whose sets were deleted, in the lobby only', () => {
+    const game = newGame();
+    expect(game.pruneSetup(new Set(['tiny/geo']))).toBe(true);
+    expect(game.setup.columns).toEqual(['tiny/geo']);
+  });
+});
+
+describe('bonus questions (C-6)', () => {
+  it('pays the multiplied value, including on a steal', () => {
+    // random() = 0 makes the first board question, tiny/sci-200, the bonus.
+    const game = newGame(5, {
+      columns: ['tiny/sci', 'tiny/geo'],
+      bonusCount: 1,
+      bonusMultiplier: 3,
+    });
+    const [ann, bob] = addPlayers(game, 'Ann', 'Bob') as [string, string];
+    game.hostAction({ type: 'start' });
+    expect([...game.board!.bonusIds]).toEqual(['tiny/sci-200']);
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    game.buzz(bob, tick());
+    game.hostAction({ type: 'judge', correct: false });
+    game.hostAction({ type: 'judge', correct: true });
+    expect(game.players.get(ann)!.score).toBe(0);
+    expect(game.players.get(bob)!.score).toBe(600);
+  });
+});
+
+describe('empty setup (C-5)', () => {
+  it('allows clearing every category in the lobby but not starting that way', () => {
+    const game = newGame();
+    addPlayers(game, 'Ann');
+    expect(
+      game.hostAction({ type: 'configure', columns: [], bonusCount: 0, bonusMultiplier: 2 }).ok,
+    ).toBe(true);
+    const r = game.hostAction({ type: 'start' });
+    expect(!r.ok && r.message).toBe('Pick at least one category.');
+    expect(game.phase).toBe('LOBBY');
   });
 });

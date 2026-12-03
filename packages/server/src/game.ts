@@ -1,14 +1,18 @@
 // One lobby's authoritative game state (ARCHITECTURE AD-1, state machine in §1).
 // No sockets here: the socket layer calls these methods and then broadcasts views.
 import {
+  type ColumnSource,
+  type GameBoard,
+  type GameSetup,
   type HostAction,
   type Judgement,
   type Phase,
-  type QuestionSet,
   type Result,
-  countQuestions,
+  boardQuestionCount,
+  buildBoard,
+  effectiveValue,
   fail,
-  findQuestion,
+  findBoardQuestion,
   isValidMaxPlayers,
   mayBuzz,
   MAX_MAX_PLAYERS,
@@ -17,6 +21,7 @@ import {
   normalizeName,
   ok,
   scoreForJudgement,
+  setupProblem,
 } from '@wits/shared';
 
 export interface Player {
@@ -39,19 +44,29 @@ export interface CurrentQuestion {
   answeringPlayerId: string | null;
 }
 
+/** Turns setup column keys into questions; the question library implements it. */
+export interface ColumnResolver {
+  resolve(keys: readonly string[]): Result<ColumnSource[]>;
+}
+
 export interface GameOptions {
   lobbyCode: string;
   hostCode: string;
-  questionSet: QuestionSet;
+  columns: ColumnResolver;
+  setup: GameSetup;
   maxPlayers: number;
   newId: () => string;
+  random?: () => number;
 }
 
 export class Game {
   readonly lobbyCode: string;
   readonly hostCode: string;
-  readonly questionSet: QuestionSet;
   phase: Phase = 'LOBBY';
+  /** Lobby choices (SPEC C-5, C-6). */
+  setup: GameSetup;
+  /** Built at start (AD-17); null in the lobby. */
+  board: GameBoard | null = null;
   maxPlayers: number;
   /** Insertion order = join order. */
   readonly players = new Map<string, Player>();
@@ -59,13 +74,17 @@ export class Game {
   current: CurrentQuestion | null = null;
   lastJudgement: Judgement | null = null;
   private readonly newId: () => string;
+  private readonly columns: ColumnResolver;
+  private readonly random: () => number;
 
   constructor(opts: GameOptions) {
     this.lobbyCode = opts.lobbyCode;
     this.hostCode = opts.hostCode;
-    this.questionSet = opts.questionSet;
+    this.columns = opts.columns;
+    this.setup = opts.setup;
     this.maxPlayers = opts.maxPlayers;
     this.newId = opts.newId;
+    this.random = opts.random ?? Math.random;
   }
 
   /**
@@ -144,12 +163,44 @@ export class Game {
         return this.setMaxPlayers(action.maxPlayers);
       case 'end':
         return this.end();
+      case 'configure':
+        return this.configure({
+          columns: action.columns,
+          bonusCount: action.bonusCount,
+          bonusMultiplier: action.bonusMultiplier,
+        });
     }
+  }
+
+  /** SPEC C-5, C-6: lobby setup. */
+  private configure(setup: GameSetup): Result<null> {
+    if (this.phase !== 'LOBBY') return fail('WRONG_PHASE', 'Setup is only open in the lobby.');
+    const problem = setupProblem(setup);
+    if (problem) return fail('BAD_REQUEST', problem);
+    const resolved = this.columns.resolve(setup.columns);
+    if (!resolved.ok) return resolved;
+    this.setup = { ...setup, columns: [...setup.columns] };
+    return ok(null);
+  }
+
+  /** Drops columns whose sets were deleted from the library (SPEC C-11). */
+  pruneSetup(validKeys: ReadonlySet<string>): boolean {
+    if (this.phase !== 'LOBBY') return false;
+    const kept = this.setup.columns.filter((k) => validKeys.has(k));
+    if (kept.length === this.setup.columns.length) return false;
+    this.setup = { ...this.setup, columns: kept };
+    return true;
   }
 
   private start(): Result<null> {
     if (this.phase !== 'LOBBY') return fail('WRONG_PHASE', 'The game has already started.');
     if (this.players.size === 0) return fail('NOT_ALLOWED', 'Wait for at least one player.');
+    const problem = setupProblem(this.setup, true);
+    if (problem) return fail('BAD_REQUEST', problem);
+    const sources = this.columns.resolve(this.setup.columns);
+    if (!sources.ok) return sources;
+    // The board is fixed here: later library changes can't affect a running game (AD-17).
+    this.board = buildBoard(sources.data, this.setup, this.random);
     this.phase = 'BOARD';
     return ok(null);
   }
@@ -157,7 +208,9 @@ export class Game {
   /** SPEC G-3: the controller previews the question; the display does not show it yet. */
   private select(questionId: string): Result<null> {
     if (this.phase !== 'BOARD') return fail('WRONG_PHASE', 'Pick a question from the board.');
-    if (!findQuestion(this.questionSet, questionId)) return fail('NOT_FOUND', 'No such question.');
+    if (!this.board || !findBoardQuestion(this.board, questionId)) {
+      return fail('NOT_FOUND', 'No such question.');
+    }
     if (this.usedQuestionIds.has(questionId)) {
       return fail('NOT_ALLOWED', 'That question has been played.');
     }
@@ -187,10 +240,11 @@ export class Game {
       return fail('WRONG_PHASE', 'Nobody is answering.');
     }
     const player = this.players.get(cur.answeringPlayerId);
-    const found = findQuestion(this.questionSet, cur.questionId);
-    if (!player || !found) return fail('NOT_FOUND', 'Question or player missing.');
+    const found = this.board && findBoardQuestion(this.board, cur.questionId);
+    if (!player || !found || !this.board) return fail('NOT_FOUND', 'Question or player missing.');
 
-    player.score += scoreForJudgement(found.question.value, correct);
+    // Steals and bonuses alike earn the question's full effective value (G-9, C-6).
+    player.score += scoreForJudgement(effectiveValue(this.board, found.question), correct);
     this.lastJudgement = {
       seq: (this.lastJudgement?.seq ?? 0) + 1,
       playerId: player.id,
@@ -225,8 +279,8 @@ export class Game {
   private finishQuestion(): Result<null> {
     if (this.current) this.usedQuestionIds.add(this.current.questionId);
     this.current = null;
-    this.phase =
-      this.usedQuestionIds.size >= countQuestions(this.questionSet) ? 'GAME_OVER' : 'BOARD';
+    const total = this.board ? boardQuestionCount(this.board) : 0;
+    this.phase = this.usedQuestionIds.size >= total ? 'GAME_OVER' : 'BOARD';
     return ok(null);
   }
 

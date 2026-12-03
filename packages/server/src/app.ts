@@ -6,7 +6,6 @@ import express from 'express';
 import { Server, type Socket } from 'socket.io';
 import {
   type ClientToServerEvents,
-  type QuestionSet,
   type ServerToClientEvents,
   type SessionInfo,
   fail,
@@ -15,6 +14,7 @@ import {
 } from '@wits/shared';
 import type { Game } from './game';
 import { resolveJoinUrl } from './joinUrl';
+import type { QuestionLibrary } from './library';
 import { GameManager, type Session } from './manager';
 import { projectView } from './project';
 
@@ -32,7 +32,7 @@ type WitsSocket = Socket<
 type WitsIo = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 
 export interface WitsServerOptions {
-  questionSet: QuestionSet;
+  library: QuestionLibrary;
   /** Folder with the built client; skipped if missing (e.g. in dev, where Vite serves it). */
   clientDist?: string;
   publicUrl?: string;
@@ -62,8 +62,9 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
   }
 
   const httpServer = createServer(app);
-  const io: WitsIo = new Server(httpServer, { serveClient: false });
-  const manager = new GameManager({ questionSet: opts.questionSet });
+  // Room for a 1 MB question-set import plus JSON escaping (SPEC C-11).
+  const io: WitsIo = new Server(httpServer, { serveClient: false, maxHttpBufferSize: 3e6 });
+  const manager = new GameManager({ library: opts.library });
 
   const joinUrlFor = (socket: WitsSocket) =>
     resolveJoinUrl({
@@ -78,8 +79,20 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
     for (const session of manager.sessionsFor(game.lobbyCode)) {
       for (const socketId of session.sockets) {
         const socket = io.sockets.sockets.get(socketId);
-        if (socket) socket.emit('game:view', projectView(game, session, joinUrlFor(socket)));
+        if (socket) {
+          const catalog = session.role === 'host' ? opts.library.catalog() : [];
+          socket.emit('game:view', projectView(game, session, joinUrlFor(socket), catalog));
+        }
       }
+    }
+  };
+
+  /** After the library changes, every lobby's hosts need the new catalog (SPEC C-4). */
+  const broadcastAll = () => {
+    const valid = opts.library.allColumnKeys();
+    for (const game of manager.allGames()) {
+      game.pruneSetup(valid);
+      broadcast(game);
     }
   };
 
@@ -210,6 +223,45 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       ctx.session.hostView = req.view;
       ack(ok(null));
       broadcast(ctx.game);
+    });
+
+    // ---- Question library (SPEC C-4, C-11): host sessions only, never plain HTTP, ----
+    // ---- because sets contain answers (R-6).                                      ----
+    socket.on('host:importSet', async (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = current(socket);
+      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      if (typeof req?.json !== 'string') return ack(fail('BAD_REQUEST', 'Choose a file.'));
+      try {
+        const result = await opts.library.importSet(req.json);
+        if (!result.ok) return ack(result);
+        ack(ok({ setId: result.data.id, name: result.data.name }));
+        broadcastAll();
+      } catch (err) {
+        ack(fail('BAD_REQUEST', `Could not save the set: ${(err as Error).message}`));
+      }
+    });
+
+    socket.on('host:exportSet', (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = current(socket);
+      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      if (typeof req?.setId !== 'string') return ack(fail('BAD_REQUEST', 'Choose a set.'));
+      ack(opts.library.exportSet(req.setId));
+    });
+
+    socket.on('host:deleteSet', async (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = current(socket);
+      if (!ctx || ctx.session.role !== 'host') return ack(fail('NOT_ALLOWED', 'Host only.'));
+      if (typeof req?.setId !== 'string') return ack(fail('BAD_REQUEST', 'Choose a set.'));
+      try {
+        const result = await opts.library.deleteSet(req.setId);
+        ack(result);
+        if (result.ok) broadcastAll();
+      } catch (err) {
+        ack(fail('BAD_REQUEST', `Could not delete the set: ${(err as Error).message}`));
+      }
     });
 
     socket.on('disconnect', () => unbind(socket));

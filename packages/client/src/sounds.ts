@@ -36,3 +36,10 @@ export function playWrong(): void {
   tone(160, 0, 0.55, 'sawtooth', 0.15);
   tone(110, 0, 0.55, 'square', 0.08);
 }
+
+/** Rising arpeggio when a bonus question is revealed (SPEC C-7). */
+export function playBonus(): void {
+  [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) =>
+    tone(f, i * 0.09, 0.35, 'square', 0.08),
+  );
+}

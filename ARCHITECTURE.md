@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phase 1 is merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-15 are Accepted.
+**Status:** Phase 1 is merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-15 are Accepted; AD-16 and AD-17 are Proposed (Phase 2, on `phase-2/content-tools`).
 
 ---
 
@@ -46,7 +46,8 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
     [*] --> LOBBY
-    LOBBY --> BOARD: host starts game
+    LOBBY --> LOBBY: configure (categories, bonus rules)
+    LOBBY --> BOARD: host starts game (board built)
     BOARD --> QUESTION_SELECTED: selectQuestion
     QUESTION_SELECTED --> BOARD: host changes pick
     QUESTION_SELECTED --> BUZZING: showQuestion (buzzers live)
@@ -84,16 +85,19 @@ packages/
   shared/   # protocol types, rules (pure functions), question-set schema — consumed as TS source
     src/protocol.ts   # client intents, acks, per-role GameView
     src/rules.ts      # scoring, steal order, limits (pillar P4)
-    src/questions.ts  # Zod schema for question sets (AD-9)
+    src/questions.ts  # Zod schema for question sets, v1→v2 migration, column keys (AD-9)
+    src/board.ts      # board building, bonus picks, setup validation (AD-17)
   server/   # Node.js: socket gateway, game manager, view projector, static hosting
     src/game.ts       # one lobby's state machine (no I/O)
     src/manager.ts    # games, codes, sessions, idle sweep
+    src/library.ts    # built-in + imported question sets (AD-16)
     src/project.ts    # per-role views — the privacy boundary (AD-5)
     src/app.ts        # HTTP + Socket.IO wiring
     src/joinUrl.ts    # join-QR address resolution (AD-13)
     build.mjs         # esbuild bundle -> dist/index.js
   client/   # React app: role router -> PlayerView | DisplayView | ControllerView
-content/    # built-in question sets (JSON)
+content/    # built-in question sets (JSON, read-only)
+data/       # imported question sets, git-ignored (AD-16)
 scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 .githooks/  # pre-commit and commit-msg hooks (AD-14)
 .github/workflows/ci.yml  # CI (AD-15)
@@ -176,8 +180,13 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-9 — Question sets as versioned JSON, validated with a schema
 
-- **Status:** Accepted · **Serves:** C-1–C-7 (pillar P6)
-- **Decision:** A set is a JSON file containing `schemaVersion`, set metadata, and categories, which hold questions (`id`, `prompt`, `answer`, `value`). Sub-categories (C-8) arrive in Phase 2 as a `schemaVersion` bump: a category may then hold sub-categories, each shaped like a small question set (Anime → Villains). The loader migrates older files forward. It is validated with Zod in `shared` on import and on load. Bonus questions are chosen at game start, not stored in the file.
+- **Status:** Accepted · **Serves:** C-1–C-8 (pillar P6)
+- **Decision:**
+  - A set is a JSON file containing `schemaVersion`, set metadata, and categories. Each question has an `id`, `prompt`, `answer` and `value`.
+  - **v2** (current): a category holds `questions`, `subcategories`, or both. Each sub-category holds its own `questions`, like a small question set (Anime → Villains, C-8).
+  - **v1** files (categories with `questions` only) are migrated to v2 on load. Exports are always v2.
+  - Ids may only contain letters, digits, `-` and `_`, because they become parts of column keys and file names.
+  - Sets are validated with Zod in `shared`, on import and on load. Bonus questions are chosen when a game starts, not stored in the file (AD-17).
 - **Pros:** Easy to hand-edit, diff in git and share. One schema covers the starter set, import and export. `schemaVersion` allows migrations later.
 - **Cons:** Editing JSON is unfriendly for non-technical hosts. A CSV import or an in-app editor may come later.
 - **Alternatives:** *CSV:* friendlier in spreadsheets, but awkward for nesting. *Database-backed editor:* heavier than Phase 2 needs.
@@ -289,4 +298,52 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 - **Alternatives:**
   - *Ubuntu only:* cheaper, but misses Windows-only install breakage.
   - *A required "Spec:" field in the PR template instead of per commit:* coarser; one PR could hide unmapped commits.
+
+### AD-16 — One question library per server: built-in sets plus imported files
+
+- **Status:** Proposed · **Serves:** C-3, C-4, C-5, C-11, R-6
+- **Context:** Hosts want to bring their own sets and reuse them at later game nights (C-4), and to mix categories from any sets (C-5).
+- **Decision:**
+  - `QuestionLibrary` loads every `*.json` from `content/` (built-in, read-only) and from `data/question-sets/` (imported). The folders can be changed with `CONTENT_DIR` and `DATA_DIR`.
+  - The library is shared by every lobby on the server.
+  - **Import:** a host sends the file's text over their socket. The server validates it, migrates it to v2, and writes it as `data/question-sets/<set id>.json`. It refuses files over 1 MB, ids already in use, and more than 200 imported sets.
+  - **Export:** goes over the socket too, never a public web address, so only host sessions can download answers (R-6).
+  - **Delete:** only for imported sets. Lobbies that had picked a deleted set's columns lose them from their setup.
+  - **Host views** get a catalog of set and category names with question counts, and no questions.
+  - **At start-up**, a broken built-in file stops the server, because it ships with the app. A broken imported file is skipped with a warning.
+- **Pros:**
+  - Plain files: easy to back up, inspect, or drop in by hand.
+  - No database.
+  - Answers never leave the server except to hosts.
+- **Cons:**
+  - Anyone who can create a game can import or delete sets on the server. That's acceptable on a home server; size and count limits keep it bounded.
+  - Several servers don't share their sets.
+- **Alternatives:**
+  - *Per-lobby imports kept in memory:* nothing to clean up, but sets are lost after each game, which the owner chose against.
+  - *A plain HTTP upload/download API:* simpler for tools, but export would need its own authentication to protect answers.
+
+### AD-17 — The board is built once, when the game starts
+
+- **Status:** Proposed · **Serves:** C-5, C-6, C-7, C-9, C-10
+- **Decision:**
+  - In the lobby, the host's setup is just column keys plus the bonus count and multiplier:
+    - `set/category` is a whole category, drawing on all its questions, sub-categories included (C-9);
+    - `set/category/sub` is a single sub-category (C-8).
+  - At **Start**, `buildBoard` (pure, in `shared`, with randomness injected) does three things:
+    - resolves the keys through the library;
+    - picks one random question per point value in each column (C-10);
+    - picks the bonus questions at random from the whole board (C-6).
+  - The resulting board is a snapshot owned by the game. Question ids are prefixed with the set id so mixed sets can't collide.
+  - Bonus ids stay on the server. The board view sends face values only, and the current question carries `bonusMultiplier` only once it is picked (C-7).
+  - Scoring uses the effective value (face × multiplier) for the first answer and for steals.
+- **Pros:**
+  - A running game can't be disrupted by imports or deletes.
+  - Tests can fix the randomness.
+  - The privacy rule for bonuses lives in the view projector with the other privacy rules (AD-5).
+- **Cons:**
+  - Setup changes after Start need a new game.
+  - The host also can't see where the bonuses are, which is the owner's choice (C-7).
+- **Alternatives:**
+  - *Pick a bonus when each question is selected:* lets bonus odds drift during the game and is harder to test.
+  - *Store bonus flags in the set file:* bonuses become predictable from one game to the next.
 

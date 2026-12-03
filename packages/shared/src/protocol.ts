@@ -1,6 +1,7 @@
 // Wire protocol between client and server (ARCHITECTURE AD-2, AD-3, AD-5).
 // Clients send intents; the server answers with acks and pushes per-role views.
 import { z } from 'zod';
+import type { GameSetup } from './board';
 
 export type Phase = 'LOBBY' | 'BOARD' | 'QUESTION_SELECTED' | 'BUZZING' | 'ANSWERING' | 'GAME_OVER';
 
@@ -55,6 +56,13 @@ export const hostActionSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('setMaxPlayers'), maxPlayers: z.number().int() }),
   z.object({ type: z.literal('end') }),
+  // SPEC C-5, C-6: lobby setup.
+  z.object({
+    type: z.literal('configure'),
+    columns: z.array(z.string().min(1).max(200)).max(50),
+    bonusCount: z.number().int(),
+    bonusMultiplier: z.number().int(),
+  }),
 ]);
 export type HostAction = z.infer<typeof hostActionSchema>;
 
@@ -66,6 +74,10 @@ export interface ClientToServerEvents {
   'player:buzz': (ack: Ack<{ position: number }>) => void;
   'host:action': (action: HostAction, ack: Ack<null>) => void;
   'host:setView': (req: { view: HostView }, ack: Ack<null>) => void;
+  // SPEC C-4, C-11: the question library. Host sessions only.
+  'host:importSet': (req: { json: string }, ack: Ack<{ setId: string; name: string }>) => void;
+  'host:exportSet': (req: { setId: string }, ack: Ack<{ fileName: string; json: string }>) => void;
+  'host:deleteSet': (req: { setId: string }, ack: Ack<null>) => void;
 }
 
 export interface ServerToClientEvents {
@@ -88,15 +100,23 @@ export interface BoardCell {
 }
 
 export interface BoardColumn {
-  categoryId: string;
-  categoryName: string;
+  /** Column key from setup (`set/category` or `set/category/sub-category`). */
+  key: string;
+  name: string;
+  /** Parent category when the column is a sub-category (SPEC C-8). */
+  parentName: string | null;
   cells: BoardCell[];
 }
 
 export interface CurrentQuestionView {
   questionId: string;
   categoryName: string;
+  parentName: string | null;
+  /** What it is worth: face value, times the multiplier for a bonus (SPEC C-6). */
   value: number;
+  baseValue: number;
+  /** Set only once the question is picked, so bonuses stay hidden until then (SPEC C-7). */
+  bonusMultiplier: number | null;
   /** Null until the question is shown, except on host views with controls. */
   prompt: string | null;
   /** Only on host views with controls (SPEC R-6). */
@@ -128,6 +148,29 @@ export interface HostInfo {
   hostCode: string;
   /** Address phones should open; encoded in the join QR (SPEC R-9, AD-13). */
   joinUrl: string;
+  /** Lobby setup (SPEC C-5, C-6). */
+  setup: GameSetup;
+  /** Every available set's categories, without questions or answers (SPEC C-4, C-5). */
+  catalog: CatalogSet[];
+}
+
+export interface CatalogEntry {
+  key: string;
+  name: string;
+  questionCount: number;
+}
+
+export interface CatalogCategory extends CatalogEntry {
+  subcategories: CatalogEntry[];
+}
+
+export interface CatalogSet {
+  id: string;
+  name: string;
+  description: string | null;
+  builtIn: boolean;
+  questionCount: number;
+  categories: CatalogCategory[];
 }
 
 export interface GameView {

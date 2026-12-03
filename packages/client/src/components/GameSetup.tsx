@@ -1,0 +1,230 @@
+// Lobby setup: categories from any set, bonus rules, and the question library
+// (SPEC C-4, C-5, C-6, C-8, C-9, C-11).
+import type { CatalogSet, GameSetup as Setup, HostAction } from '@wits/shared';
+import {
+  MAX_BOARD_COLUMNS,
+  MAX_BONUS_COUNT,
+  MAX_BONUS_MULTIPLIER,
+  MIN_BONUS_MULTIPLIER,
+} from '@wits/shared/rules';
+import { type ChangeEvent, useState } from 'react';
+import { socket } from '../socket';
+
+/** "Animals: Birds" for a sub-category column, "Science" for a whole category. */
+export function columnLabels(catalog: CatalogSet[]): Map<string, string> {
+  const labels = new Map<string, string>();
+  for (const set of catalog) {
+    for (const c of set.categories) {
+      labels.set(c.key, c.name);
+      for (const s of c.subcategories) labels.set(s.key, `${c.name}: ${s.name}`);
+    }
+  }
+  return labels;
+}
+
+export function GameSetup({
+  setup,
+  catalog,
+  busy,
+  act,
+}: {
+  setup: Setup;
+  catalog: CatalogSet[];
+  busy: boolean;
+  act: (action: HostAction) => Promise<void>;
+}) {
+  const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
+  const [working, setWorking] = useState(false);
+  const selected = new Set(setup.columns);
+  const disabled = busy || working;
+
+  const save = (next: Partial<Setup>) => act({ type: 'configure', ...setup, ...next });
+
+  const toggle = (key: string, childKeys: string[] = []) => {
+    setNote(null);
+    if (selected.has(key)) {
+      void save({ columns: setup.columns.filter((k) => k !== key) });
+      return;
+    }
+    // A whole category and its own sub-categories exclude each other (C-9).
+    const parent = key.split('/').length === 3 ? key.split('/').slice(0, 2).join('/') : null;
+    const columns = setup.columns.filter((k) => k !== parent && !childKeys.includes(k));
+    if (columns.length >= MAX_BOARD_COLUMNS) {
+      setNote({ text: `A board holds at most ${MAX_BOARD_COLUMNS} categories.`, error: true });
+      return;
+    }
+    void save({ columns: [...columns, key] });
+  };
+
+  const run = async (work: () => Promise<string | null>) => {
+    setWorking(true);
+    setNote(null);
+    try {
+      const done = await work();
+      if (done) setNote({ text: done, error: false });
+    } catch (err) {
+      setNote({ text: (err as Error).message || 'Could not reach the server.', error: true });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const importFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    void run(async () => {
+      const result = await socket.emitWithAck('host:importSet', { json: await file.text() });
+      if (!result.ok) throw new Error(result.message);
+      return `Imported "${result.data.name}".`;
+    });
+  };
+
+  const exportSet = (set: CatalogSet) =>
+    run(async () => {
+      const result = await socket.emitWithAck('host:exportSet', { setId: set.id });
+      if (!result.ok) throw new Error(result.message);
+      const url = URL.createObjectURL(new Blob([result.data.json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = result.data.fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      return null;
+    });
+
+  const deleteSet = (set: CatalogSet) => {
+    if (!window.confirm(`Delete "${set.name}" from this server?`)) return;
+    void run(async () => {
+      const result = await socket.emitWithAck('host:deleteSet', { setId: set.id });
+      if (!result.ok) throw new Error(result.message);
+      return `Deleted "${set.name}".`;
+    });
+  };
+
+  return (
+    <section className="setup">
+      <h3>
+        Categories{' '}
+        <span className="muted">
+          {setup.columns.length} / {MAX_BOARD_COLUMNS}
+        </span>
+      </h3>
+      {catalog.map((set) => (
+        <details
+          key={set.id}
+          className="setup-set"
+          open={set.categories.some(
+            (c) => selected.has(c.key) || c.subcategories.some((s) => selected.has(s.key)),
+          )}
+        >
+          <summary>
+            <span className="setup-set-name">{set.name}</span>
+            {!set.builtIn && <span className="badge">imported</span>}
+            <span className="muted">
+              {' '}
+              · {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
+            </span>
+          </summary>
+          <ul className="setup-categories">
+            {set.categories.map((c) => (
+              <li key={c.key}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selected.has(c.key)}
+                    disabled={disabled}
+                    onChange={() =>
+                      toggle(
+                        c.key,
+                        c.subcategories.map((s) => s.key),
+                      )
+                    }
+                  />
+                  {c.name} <span className="muted">({c.questionCount})</span>
+                </label>
+                {c.subcategories.length > 0 && (
+                  <ul>
+                    {c.subcategories.map((s) => (
+                      <li key={s.key}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={selected.has(s.key)}
+                            disabled={disabled}
+                            onChange={() => toggle(s.key)}
+                          />
+                          {s.name} <span className="muted">({s.questionCount})</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="setup-set-actions">
+            <button className="link" disabled={disabled} onClick={() => exportSet(set)}>
+              Export
+            </button>
+            {!set.builtIn && (
+              <button className="link danger" disabled={disabled} onClick={() => deleteSet(set)}>
+                Delete
+              </button>
+            )}
+          </div>
+        </details>
+      ))}
+
+      <h3>Bonus questions</h3>
+      <div className="row">
+        <span>How many</span>
+        <span className="stepper">
+          <button
+            aria-label="Fewer bonus questions"
+            disabled={disabled || setup.bonusCount <= 0}
+            onClick={() => save({ bonusCount: setup.bonusCount - 1 })}
+          >
+            −
+          </button>
+          <span className="stepper-value">{setup.bonusCount}</span>
+          <button
+            aria-label="More bonus questions"
+            disabled={disabled || setup.bonusCount >= MAX_BONUS_COUNT}
+            onClick={() => save({ bonusCount: setup.bonusCount + 1 })}
+          >
+            +
+          </button>
+        </span>
+      </div>
+      <label className="row">
+        <span>Worth</span>
+        <select
+          value={setup.bonusMultiplier}
+          disabled={disabled || setup.bonusCount === 0}
+          onChange={(e) => save({ bonusMultiplier: Number(e.target.value) })}
+        >
+          {Array.from(
+            { length: MAX_BONUS_MULTIPLIER - MIN_BONUS_MULTIPLIER + 1 },
+            (_, i) => MIN_BONUS_MULTIPLIER + i,
+          ).map((m) => (
+            <option key={m} value={m}>
+              {m}× the value
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <h3>Import a question set</h3>
+      <input
+        type="file"
+        accept=".json,application/json"
+        disabled={disabled}
+        onChange={importFile}
+        aria-label="Question set file"
+      />
+      <p className="hint">JSON, up to 1 MB. Imported sets stay on this server for future games.</p>
+      {note && <p className={note.error ? 'error pre' : 'muted'}>{note.text}</p>}
+    </section>
+  );
+}
