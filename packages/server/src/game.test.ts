@@ -366,3 +366,50 @@ describe('timing settings (G-15, G-16, G-17)', () => {
     expect(!r.ok && r.message).toMatch(/queue window/);
   });
 });
+
+describe('restart and replay (G-18, G-19)', () => {
+  it('goes back to the lobby with the same players and settings, scores reset', () => {
+    const game = newGame(5, { steals: false });
+    const [ann] = addPlayers(game, 'Ann', 'Bob') as [string, string];
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    game.hostAction({ type: 'judge', correct: true });
+    expect(game.players.get(ann)!.score).toBe(200);
+
+    expect(game.hostAction({ type: 'restart' }).ok).toBe(true);
+    expect(game.phase).toBe('LOBBY');
+    expect(game.players.size).toBe(2);
+    expect([...game.players.values()].every((p) => p.score === 0)).toBe(true);
+    expect(game.setup.steals).toBe(false);
+    expect(game.board).toBeNull();
+    expect(game.playedBefore.has('tiny/sci-200')).toBe(true);
+  });
+
+  it('works mid-question and remembers a question that was shown', () => {
+    const game = newGame();
+    addPlayers(game, 'Ann');
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/geo-400' });
+    game.hostAction({ type: 'show' });
+    expect(game.hostAction({ type: 'restart' }).ok).toBe(true);
+    expect(game.current).toBeNull();
+    expect(game.playedBefore.has('tiny/geo-400')).toBe(true);
+  });
+
+  it('is not available in the lobby', () => {
+    expect(newGame().hostAction({ type: 'restart' }).ok).toBe(false);
+  });
+
+  it('lists columns that will repeat after a replay', () => {
+    const game = newGame();
+    addPlayers(game, 'Ann');
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'show' });
+    game.hostAction({ type: 'restart' });
+    // The tiny set has one question per value, so Science must repeat; Geography needn't.
+    expect(game.repeatColumns()).toEqual(['tiny/sci']);
+  });
+});

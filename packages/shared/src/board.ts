@@ -121,19 +121,18 @@ export function buildBoard(
   sources: ColumnSource[],
   setup: Pick<GameSetup, 'bonusCount' | 'bonusMultiplier'>,
   random: () => number,
+  /** Question ids already played in this lobby; avoided while others remain (SPEC G-19). */
+  played: ReadonlySet<string> = new Set(),
 ): GameBoard {
   const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]!;
 
   const columns = sources.map((source) => {
-    const byValue = new Map<number, Question[]>();
-    for (const q of source.questions) {
-      const list = byValue.get(q.value) ?? [];
-      list.push(q);
-      byValue.set(q.value, list);
-    }
-    const questions = [...byValue.keys()]
-      .sort((a, b) => a - b)
-      .map((value) => pick(byValue.get(value)!));
+    const questions = [...groupByValue(source.questions)]
+      .sort(([a], [b]) => a - b)
+      .map(([, candidates]) => {
+        const fresh = candidates.filter((q) => !played.has(q.id));
+        return pick(fresh.length > 0 ? fresh : candidates); // reuse only when out (G-19)
+      });
     return { key: source.key, name: source.name, parentName: source.parentName, questions };
   });
 
@@ -168,4 +167,32 @@ export function effectiveValue(board: GameBoard, question: Question): number {
 
 function inRange(n: number, min: number, max: number): boolean {
   return Number.isInteger(n) && n >= min && n <= max;
+}
+
+function groupByValue(questions: readonly Question[]): Map<number, Question[]> {
+  const byValue = new Map<number, Question[]>();
+  for (const q of questions) {
+    const list = byValue.get(q.value) ?? [];
+    list.push(q);
+    byValue.set(q.value, list);
+  }
+  return byValue;
+}
+
+/**
+ * Columns that can't fill every value with an unplayed question, so a replay will repeat
+ * some of theirs (SPEC G-19). The setup screen lists them.
+ */
+export function columnsThatRepeat(
+  sources: readonly ColumnSource[],
+  played: ReadonlySet<string>,
+): string[] {
+  if (played.size === 0) return [];
+  return sources
+    .filter((source) =>
+      [...groupByValue(source.questions).values()].some((candidates) =>
+        candidates.every((q) => played.has(q.id)),
+      ),
+    )
+    .map((source) => source.key);
 }

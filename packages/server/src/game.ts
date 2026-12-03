@@ -13,6 +13,7 @@ import {
   type WagerSide,
   boardQuestionCount,
   buildBoard,
+  columnsThatRepeat,
   effectiveValue,
   fail,
   findBoardQuestion,
@@ -99,6 +100,8 @@ export class Game {
   /** Insertion order = join order. */
   readonly players = new Map<string, Player>();
   readonly usedQuestionIds = new Set<string>();
+  /** Questions played in earlier games in this lobby; replays avoid them (SPEC G-19). */
+  readonly playedBefore = new Set<string>();
   current: CurrentQuestion | null = null;
   lastJudgement: Judgement | null = null;
   /** Public once the first answer is judged (W-11). */
@@ -344,6 +347,8 @@ export class Game {
         return this.judge(action.correct);
       case 'close':
         return this.close();
+      case 'restart':
+        return this.restart();
       case 'closeWagers':
         if (this.phase !== 'WAGERING') return fail('WRONG_PHASE', 'Betting is not open.');
         this.closeWagering();
@@ -396,7 +401,7 @@ export class Game {
     const sources = this.columns.resolve(this.setup.columns);
     if (!sources.ok) return sources;
     // The board is fixed here: later library changes can't affect a running game (AD-17).
-    this.board = buildBoard(sources.data, this.setup, this.random);
+    this.board = buildBoard(sources.data, this.setup, this.random, this.playedBefore);
     this.phase = 'BOARD';
     return ok(null);
   }
@@ -524,6 +529,30 @@ export class Game {
     }
     this.maxPlayers = maxPlayers;
     return ok(null);
+  }
+
+  /**
+   * SPEC G-18: back to the lobby with the same players and settings, scores reset. Questions
+   * played (or shown) so far are remembered so the next board avoids them (G-19).
+   */
+  private restart(): Result<null> {
+    if (this.phase === 'LOBBY') return fail('WRONG_PHASE', 'The game has not started.');
+    for (const id of this.usedQuestionIds) this.playedBefore.add(id);
+    const cur = this.current;
+    if (cur && cur.shownAt !== null) this.playedBefore.add(cur.questionId); // it was seen
+    this.usedQuestionIds.clear();
+    this.current = null; // any open question and its bets are dropped
+    this.board = null;
+    for (const player of this.players.values()) player.score = 0;
+    this.phase = 'LOBBY';
+    return ok(null);
+  }
+
+  /** Setup columns that will repeat questions on the next board (G-19); lobby only. */
+  repeatColumns(): string[] {
+    if (this.phase !== 'LOBBY' || this.playedBefore.size === 0) return [];
+    const sources = this.columns.resolve(this.setup.columns);
+    return sources.ok ? columnsThatRepeat(sources.data, this.playedBefore) : [];
   }
 
   /** SPEC G-13. */

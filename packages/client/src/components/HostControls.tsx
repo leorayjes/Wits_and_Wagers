@@ -56,6 +56,7 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
               setup={view.host.setup}
               catalog={view.host.catalog}
               sharedScreen={view.host.view === 'both'}
+              repeatColumns={view.host.repeatColumns}
               busy={busy}
               act={act}
             />
@@ -187,7 +188,15 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
       break;
 
     case 'GAME_OVER':
-      body = <Standings players={view.players} />;
+      body = (
+        <>
+          <Standings players={view.players} />
+          {/* SPEC G-18: same players and settings, new questions (G-19). */}
+          <button className="primary big" disabled={busy} onClick={() => act({ type: 'restart' })}>
+            Play again
+          </button>
+        </>
+      );
       break;
   }
 
@@ -224,16 +233,29 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
         </details>
       )}
       {view.phase !== 'LOBBY' && view.phase !== 'GAME_OVER' && (
-        <button
-          className="link danger"
-          disabled={busy}
-          onClick={() => {
-            if (window.confirm('End the game now and show final standings?'))
-              void act({ type: 'end' });
-          }}
-        >
-          End game
-        </button>
+        <div className="row">
+          <button
+            className="link"
+            disabled={busy}
+            onClick={() => {
+              // SPEC G-18: back to the lobby, same players and settings, scores reset.
+              if (window.confirm('Restart? Scores reset and everyone goes back to the lobby.'))
+                void act({ type: 'restart' });
+            }}
+          >
+            Restart
+          </button>
+          <button
+            className="link danger"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm('End the game now and show final standings?'))
+                void act({ type: 'end' });
+            }}
+          >
+            End game
+          </button>
+        </div>
       )}
     </section>
   );

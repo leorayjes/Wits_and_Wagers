@@ -72,6 +72,8 @@ export const hostActionSchema = z.discriminatedUnion('type', [
   }),
   // SPEC W-7: close betting early.
   z.object({ type: z.literal('closeWagers') }),
+  // SPEC G-18: Play again / Restart with the same players and settings.
+  z.object({ type: z.literal('restart') }),
 ]);
 export type HostAction = z.infer<typeof hostActionSchema>;
 
@@ -205,6 +207,8 @@ export interface HostInfo {
   controlsElsewhere: boolean;
   /** This device has opened a hand-over that another device may claim (R-11). */
   handoffOpen: boolean;
+  /** Setup columns with no unplayed question left at some value; a replay repeats them (G-19). */
+  repeatColumns: string[];
   /** Lobby setup (SPEC C-5, C-6). */
   setup: GameSetup;
   /** Every available set's categories, without questions or answers (SPEC C-4, C-5). */

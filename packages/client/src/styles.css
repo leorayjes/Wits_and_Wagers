@@ -1001,3 +1001,8 @@ button.board-cell:hover {
   border-color: var(--bad);
   outline: 2px solid var(--bad);
 }
+
+/* ---------- Replays (SPEC G-19) ---------- */
+.repeat-warning {
+  color: var(--gold);
+}

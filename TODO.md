@@ -169,9 +169,9 @@ Branch: `feature/single-host` (AD-20).
 
 Branch: `feature/replay` (AD-21).
 
-- [ ] Play again on final standings; Restart mid-game with a confirm; same players and settings, scores reset, back to the lobby (G-18)
-- [ ] The lobby remembers questions played; the board builder prefers unplayed ones and reuses only when a column runs out; setup shows when that happens (G-19)
-- [ ] Tests: a replay gets different questions where the sets allow (G-18, G-19)
+- [x] Play again on final standings; Restart mid-game with a confirm; same players and settings, scores reset, back to the lobby (G-18)
+- [x] The lobby remembers questions played (and any question that was on screen); the board builder prefers unplayed ones and reuses only when a value runs out; setup names the columns that will repeat (G-19)
+- [x] Tests: board builder and game unit tests; browser tests that Play again picks a different question and that Restart warns about a used-up category; 30/30 on repeat (G-18, G-19)
 
 ## Phase 5 — Authoring
 
@@ -199,6 +199,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 | --- | --- | --- |
 | 2026-12-03 | In-app question editor, on `feature/question-editor` (built on `feature/single-host`) | C-13, C-12 |
 | 2026-12-03 | One host per game with hand-over; library locked to the controls holder; abandoned games end after 30 min, on `feature/single-host` | R-11, R-12, C-12 |
+| 2026-12-03 | Restart / Play again with new questions, on `feature/replay` | G-18, G-19 |
 | 2026-12-03 | Timing settings merged to `main` | G-15–G-17 |
 | 2026-12-03 | Spec: one host per game, library locked to the host, restart/replay with new questions, in-app editor | R-11, R-12, C-12, C-13, G-18, G-19 |
 | 2026-12-03 | Queue window and close delay become lobby settings, on `feature/timing-settings` | G-15–G-17 |

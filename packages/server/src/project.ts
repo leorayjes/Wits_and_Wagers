@@ -119,6 +119,7 @@ export function projectView(
             hostCode: game.hostCode,
             joinUrl,
             ...hosting,
+            repeatColumns: game.repeatColumns(),
             setup: { ...game.setup, columns: [...game.setup.columns] },
             catalog,
           }

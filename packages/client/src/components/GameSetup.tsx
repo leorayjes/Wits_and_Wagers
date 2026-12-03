@@ -32,6 +32,7 @@ export function GameSetup({
   setup,
   catalog,
   sharedScreen,
+  repeatColumns,
   busy,
   act,
 }: {
@@ -39,6 +40,8 @@ export function GameSetup({
   catalog: CatalogSet[];
   /** Single-device mode: the editor warns that answers may be on the TV. */
   sharedScreen: boolean;
+  /** Columns with no new questions left at some value after earlier games (G-19). */
+  repeatColumns: string[];
   busy: boolean;
   act: (action: HostAction) => Promise<void>;
 }) {
@@ -217,6 +220,14 @@ export function GameSetup({
           </div>
         </details>
       ))}
+
+      {repeatColumns.length > 0 && (
+        <p className="hint repeat-warning">
+          Already played, so some questions will repeat in:{' '}
+          {repeatColumns.map((k) => columnLabels(catalog).get(k) ?? k).join(', ')}. Pick other
+          categories for all-new questions.
+        </p>
+      )}
 
       <h3>Rules</h3>
       <label className="setup-toggle">

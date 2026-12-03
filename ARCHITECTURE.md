@@ -461,16 +461,20 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-21 — Replays prefer questions the lobby hasn't seen
 
-- **Status:** Proposed (not started; `feature/replay`) · **Serves:** G-18, G-19
+- **Status:** Proposed (on `feature/replay`) · **Serves:** G-18, G-19
 - **Decision:**
-  - The game keeps a per-lobby `playedIds` history across restarts.
-  - **Restart** keeps players and settings, resets scores and the board, clears the current question and bets, and returns to `LOBBY`.
-  - `buildBoard` gets the played history and, for each column and value, picks at random among unplayed candidates first. It falls back to played ones, least recently played first, and reports which columns reused questions so setup can say so.
+  - **Restart:** the `restart` host action (**Play again** after game over, or **Restart** mid-game after a confirm) keeps players and setup and resets scores. It drops the board, the current question and any bets, and returns to `LOBBY`.
+  - **History:** before resetting, it adds every question played, plus a question that was on screen, to the game's `playedBefore` set, which lives as long as the lobby.
+  - **Picking:** `buildBoard(sources, setup, random, playedBefore)` picks, for each column and value, at random among unplayed candidates. Only when a value has none left does it pick among all of them.
+  - **Warning:** in the lobby, `repeatColumns()` (via `columnsThatRepeat`) names the setup columns that will repeat. Host views carry it, and setup shows "some questions will repeat in: …".
+  - `lastJudgement` and `lastSettlement` keep counting across restarts, so effects don't replay on screens that are already open.
 - **Pros:**
   - Reuses the pure board builder (AD-17), so it stays easy to test.
   - No change to the question-set format.
+  - The host sees in advance where repeats will happen.
 - **Cons:**
   - The history lives in memory, so it's lost with the lobby (AD-7). A new lobby can repeat questions.
+  - Reused questions are picked at random among played ones, not least-recently-played.
 
 ### AD-22 — The question editor edits a draft and saves through import validation
 

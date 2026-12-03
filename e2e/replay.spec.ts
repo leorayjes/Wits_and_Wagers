@@ -1,0 +1,49 @@
+// Restart and replay (SPEC G-18, G-19).
+import { expect, test, type Table } from './fixtures';
+
+/** Plays the first 200 question with Ann answering right; returns its prompt. */
+async function playFirst200(game: Table): Promise<string> {
+  await game.pick(0);
+  await game.show();
+  const prompt = (await game.display.locator('.question-prompt').textContent())!.trim();
+  await game.buzz('Ann');
+  await game.judge(true);
+  await expect(game.display.locator('.board-head').first()).toBeVisible();
+  return prompt;
+}
+
+test('Play again keeps players and settings, resets scores, and picks new questions (G-18, G-19)', async ({
+  game,
+}) => {
+  // Animals (Nature & Space) has three questions at every value.
+  await game.clearDefaultBoard();
+  await game.panel.locator('summary', { hasText: 'Nature & Space' }).click();
+  await game.setChecked(/^Animals \(/, true);
+  await game.noBonus();
+  await game.join('Ann');
+  await game.start();
+  const first = await playFirst200(game);
+  await game.expectScores({ Ann: 200 });
+
+  await game.panel.getByRole('button', { name: 'End game' }).click(); // confirm accepted
+  await game.panel.getByRole('button', { name: 'Play again' }).click();
+  await expect(game.display.locator('.join-code')).toHaveText(game.code); // back in the lobby
+  await expect(game.panel.locator('.repeat-warning')).toHaveCount(0); // new questions remain
+  await expect(game.panel.getByLabel(/^Animals \(/)).toBeChecked(); // settings kept
+  await game.expectScores({ Ann: 0 });
+
+  await game.start();
+  const second = await playFirst200(game);
+  expect(second).not.toBe(first);
+});
+
+test('Restart mid-game warns when a category has run out of new questions (G-18, G-19)', async ({
+  game,
+}) => {
+  await game.noBonus();
+  await game.join('Ann');
+  await game.start();
+  await playFirst200(game); // Science 200: the starter set has only one per value
+  await game.panel.getByRole('button', { name: 'Restart' }).click(); // confirm accepted
+  await expect(game.panel.locator('.repeat-warning')).toContainText('Science');
+});

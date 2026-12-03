@@ -3,6 +3,7 @@ import {
   type ColumnSource,
   boardQuestionCount,
   buildBoard,
+  columnsThatRepeat,
   effectiveValue,
   findBoardQuestion,
   setupProblem,
@@ -101,5 +102,42 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     expect(setupProblem({ ...base, bonusCount: 0 })).toBeNull();
     expect(setupProblem({ ...base, bonusMultiplier: 1 })).not.toBeNull();
     expect(setupProblem({ ...base, bonusMultiplier: 6 })).not.toBeNull();
+  });
+});
+
+describe('replays (G-19)', () => {
+  const column: ColumnSource = {
+    key: 's/a',
+    name: 'A',
+    parentName: null,
+    questions: [q('a1', 200), q('a2', 200), q('a3', 400)],
+  };
+
+  it('prefers questions not yet played', () => {
+    for (let i = 0; i < 20; i++) {
+      const board = buildBoard(
+        [column],
+        { bonusCount: 0, bonusMultiplier: 2 },
+        Math.random,
+        new Set(['a1']),
+      );
+      expect(board.columns[0]!.questions[0]!.id).toBe('a2');
+    }
+  });
+
+  it('reuses played questions only when a value has nothing new', () => {
+    const board = buildBoard(
+      [column],
+      { bonusCount: 0, bonusMultiplier: 2 },
+      () => 0,
+      new Set(['a1', 'a2', 'a3']),
+    );
+    expect(board.columns[0]!.questions.map((x) => x.value)).toEqual([200, 400]);
+  });
+
+  it('names the columns that will repeat', () => {
+    expect(columnsThatRepeat([column], new Set())).toEqual([]);
+    expect(columnsThatRepeat([column], new Set(['a1']))).toEqual([]);
+    expect(columnsThatRepeat([column], new Set(['a3']))).toEqual(['s/a']);
   });
 });
