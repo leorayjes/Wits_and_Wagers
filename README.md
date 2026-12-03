@@ -1,0 +1,90 @@
+# Wits and Wagers
+
+A browser-based trivia game in the style of Jeopardy, for game nights in one room or on a call. The host runs the board on a shared screen; players buzz in from their phones.
+
+- What it should do: [SPEC.md](SPEC.md)
+- How it works and why: [ARCHITECTURE.md](ARCHITECTURE.md)
+- What's done and what's next: [TODO.md](TODO.md)
+
+## Requirements
+
+Node.js 22 or newer.
+
+```sh
+npm install   # also enables the git hooks (see "Contributing")
+```
+
+## Run it
+
+### Development
+
+```sh
+npm run dev
+```
+
+This starts the game server on port 3000 and the Vite dev server on port 5173, and Vite forwards sockets to the game server. Open `http://localhost:5173` on the computer that will be the display. Phones on the same Wi-Fi join using the address in the join QR (N-9).
+
+### Game night (production build)
+
+```sh
+npm run build
+npm start
+```
+
+One process serves everything on port 3000. On start-up it prints the addresses it can be reached at:
+
+```
+Wits and Wagers server on port 3000 (question set: Starter Set)
+  Local:   http://localhost:3000
+  Network: http://192.168.1.50:3000
+```
+
+1. Open the **Local** address on the computer driving the TV and press **Create game**.
+2. Players scan the QR on screen, or type the address and the 4-digit code (R-9).
+3. To run the board from your phone instead, tap **Host code** on the display. On your phone, choose **Hosting a game? → Use this device as the host controller** and enter that code (R-3). The display then stops showing controls and answers.
+
+### Remote players through Cloudflare Tunnel
+
+```sh
+npm start
+cloudflared tunnel --url http://localhost:3000
+```
+
+`cloudflared` prints an `https://….trycloudflare.com` address. Restart the server with that address so the join QR points at it (AD-13):
+
+```sh
+PUBLIC_URL=https://example-words.trycloudflare.com npm start      # bash
+$env:PUBLIC_URL="https://example-words.trycloudflare.com"; npm start  # PowerShell
+```
+
+A quick tunnel's address changes every run. Use a named tunnel for a stable hostname.
+
+**Buzzer fairness (N-7):** buzz order is the order the server *receives* buzzes. Players on your Wi-Fi reach the server faster than players coming through the tunnel. If you mix the two, tell everyone to join through the same address (the QR already points everyone at one address).
+
+### Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | Port for the app and sockets |
+| `HOST` | `0.0.0.0` | Interface to listen on; the default lets phones on the LAN connect |
+| `PUBLIC_URL` | — | Address encoded in the join QR (e.g. your tunnel hostname) |
+| `QUESTION_SET` | `content/starter.json` | Question set to play |
+| `CLIENT_DIST` | `packages/client/dist` | Built client to serve |
+
+If the QR shows the wrong network address (VPN, Docker or several network adapters), set `PUBLIC_URL`.
+
+## Contributing
+
+Every change maps to a requirement in [SPEC.md](SPEC.md) (T-1–T-4):
+
+- `npm run check` runs the spec trace, typecheck, lint, format check and tests. The **pre-commit** hook runs it.
+- The **commit-msg** hook requires a `Spec:` line naming the requirements the commit serves:
+
+  ```
+  Show the join QR on the board
+
+  Spec: R-9, R-10
+  ```
+
+  A change with no product effect uses `Spec: none (reason)`.
+- `npm run check:spec` alone checks that every cited ID exists, every decision and task cites requirements, and every requirement is covered by a TODO task.

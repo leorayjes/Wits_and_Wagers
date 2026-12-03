@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import { addPlayers, newGame, tick } from './testing';
+
+function openQuestion(questionId = 'sci-200') {
+  const game = newGame();
+  const [ann, bob, cat] = addPlayers(game, 'Ann', 'Bob', 'Cat') as [string, string, string];
+  expect(game.hostAction({ type: 'start' }).ok).toBe(true);
+  expect(game.hostAction({ type: 'select', questionId }).ok).toBe(true);
+  return { game, ann, bob, cat };
+}
+
+describe('joining (R-7, R-8)', () => {
+  it('refuses joins beyond the player limit', () => {
+    const game = newGame(2);
+    addPlayers(game, 'Ann', 'Bob');
+    const r = game.join('Cat');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe('FULL');
+  });
+
+  it('refuses a name that is already connected, case-insensitively', () => {
+    const game = newGame();
+    addPlayers(game, 'Ann');
+    const r = game.join('ann');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe('NAME_TAKEN');
+  });
+
+  it('gives a disconnected player their seat back by name, even when full (N-5)', () => {
+    const game = newGame(1);
+    const [ann] = addPlayers(game, 'Ann');
+    game.players.get(ann!)!.connected = false;
+    const r = game.join('Ann');
+    expect(r.ok && r.data.reclaimed && r.data.player.id === ann).toBe(true);
+  });
+
+  it('needs at least one player to start', () => {
+    expect(newGame().hostAction({ type: 'start' }).ok).toBe(false);
+  });
+});
+
+describe('buzzing (G-4, G-5)', () => {
+  it('ignores buzzes before the question is shown', () => {
+    const { game, ann } = openQuestion();
+    const r = game.buzz(ann, tick());
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe('WRONG_PHASE');
+    expect(game.current?.buzzes).toHaveLength(0);
+  });
+
+  it('opens buzzers the moment the question is shown and orders by arrival', () => {
+    const { game, ann, bob, cat } = openQuestion();
+    game.hostAction({ type: 'show' });
+    expect(game.phase).toBe('BUZZING');
+    expect(game.buzz(bob, tick())).toEqual({ ok: true, data: { position: 1 } });
+    expect(game.phase).toBe('ANSWERING');
+    expect(game.current?.answeringPlayerId).toBe(bob);
+    expect(game.buzz(cat, tick())).toEqual({ ok: true, data: { position: 2 } });
+    expect(game.buzz(ann, tick())).toEqual({ ok: true, data: { position: 3 } });
+    expect(game.current?.buzzes.map((b) => b.playerId)).toEqual([bob, cat, ann]);
+  });
+
+  it('treats a repeat buzz as a no-op that reports the original position', () => {
+    const { game, ann, bob } = openQuestion();
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    game.buzz(bob, tick());
+    expect(game.buzz(ann, tick())).toEqual({ ok: true, data: { position: 1 } });
+    expect(game.current?.buzzes).toHaveLength(2);
+  });
+});
+
+describe('judging (G-7, G-8, G-9)', () => {
+  it('awards the value and returns to the board on a right answer', () => {
+    const { game, ann } = openQuestion('sci-400');
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    expect(game.hostAction({ type: 'judge', correct: true }).ok).toBe(true);
+    expect(game.players.get(ann)!.score).toBe(400);
+    expect(game.phase).toBe('BOARD');
+    expect(game.usedQuestionIds.has('sci-400')).toBe(true);
+    expect(game.lastJudgement).toEqual({ seq: 1, playerId: ann, correct: true });
+  });
+
+  it('passes to the next player in buzz order after a wrong answer, at no cost', () => {
+    const { game, ann, bob } = openQuestion();
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    game.buzz(bob, tick());
+    game.hostAction({ type: 'judge', correct: false });
+    expect(game.players.get(ann)!.score).toBe(0);
+    expect(game.phase).toBe('ANSWERING');
+    expect(game.current?.answeringPlayerId).toBe(bob);
+    game.hostAction({ type: 'judge', correct: true });
+    expect(game.players.get(bob)!.score).toBe(200);
+  });
+
+  it('reopens buzzing for players who have not tried when the order runs out', () => {
+    const { game, ann, bob } = openQuestion();
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    game.hostAction({ type: 'judge', correct: false });
+    expect(game.phase).toBe('BUZZING');
+    expect(game.canBuzz(ann)).toBe(false);
+    expect(game.buzz(ann, tick()).ok).toBe(false);
+    expect(game.buzz(bob, tick()).ok).toBe(true);
+    expect(game.current?.answeringPlayerId).toBe(bob);
+  });
+
+  it('closes the question automatically when every player has been wrong', () => {
+    const { game, ann, bob, cat } = openQuestion();
+    game.hostAction({ type: 'show' });
+    for (const p of [ann, bob, cat]) game.buzz(p, tick());
+    for (let i = 0; i < 3; i++) game.hostAction({ type: 'judge', correct: false });
+    expect(game.phase).toBe('BOARD');
+    expect(game.usedQuestionIds.has('sci-200')).toBe(true);
+  });
+
+  it('lets the host close a question with no points awarded', () => {
+    const { game } = openQuestion();
+    game.hostAction({ type: 'show' });
+    expect(game.hostAction({ type: 'close' }).ok).toBe(true);
+    expect(game.phase).toBe('BOARD');
+    expect([...game.players.values()].every((p) => p.score === 0)).toBe(true);
+  });
+
+  it('refuses to judge when nobody is answering', () => {
+    const { game } = openQuestion();
+    game.hostAction({ type: 'show' });
+    expect(game.hostAction({ type: 'judge', correct: true }).ok).toBe(false);
+  });
+});
+
+describe('board and game flow (G-2, G-3, G-13)', () => {
+  it('lets the host change their pick before showing it', () => {
+    const { game } = openQuestion();
+    expect(game.hostAction({ type: 'unselect' }).ok).toBe(true);
+    expect(game.phase).toBe('BOARD');
+    expect(game.usedQuestionIds.size).toBe(0);
+  });
+
+  it('refuses to select a played question', () => {
+    const { game } = openQuestion();
+    game.hostAction({ type: 'show' });
+    game.hostAction({ type: 'close' });
+    expect(game.hostAction({ type: 'select', questionId: 'sci-200' }).ok).toBe(false);
+  });
+
+  it('ends the game when the board is cleared', () => {
+    const game = newGame();
+    addPlayers(game, 'Ann');
+    game.hostAction({ type: 'start' });
+    for (const id of ['sci-200', 'sci-400', 'geo-200', 'geo-400']) {
+      game.hostAction({ type: 'select', questionId: id });
+      game.hostAction({ type: 'show' });
+      game.hostAction({ type: 'close' });
+    }
+    expect(game.phase).toBe('GAME_OVER');
+  });
+
+  it('lets the host end the game early', () => {
+    const { game } = openQuestion();
+    expect(game.hostAction({ type: 'end' }).ok).toBe(true);
+    expect(game.phase).toBe('GAME_OVER');
+    expect(game.current).toBeNull();
+  });
+});
+
+describe('host tools (G-12, R-8)', () => {
+  it('adjusts a score by hand', () => {
+    const { game, ann } = openQuestion();
+    game.hostAction({ type: 'adjustScore', playerId: ann, delta: 300 });
+    game.hostAction({ type: 'adjustScore', playerId: ann, delta: -100 });
+    expect(game.players.get(ann)!.score).toBe(200);
+  });
+
+  it('will not lower the player limit below the players already joined', () => {
+    const { game } = openQuestion();
+    expect(game.hostAction({ type: 'setMaxPlayers', maxPlayers: 2 }).ok).toBe(false);
+    expect(game.hostAction({ type: 'setMaxPlayers', maxPlayers: 8 }).ok).toBe(true);
+    expect(game.maxPlayers).toBe(8);
+  });
+});

@@ -17,6 +17,17 @@ This spec is the record of intent. Every requirement has an ID (for example `G-5
 
 **Phase** says when it ships (see §7).
 
+### Traceability requirements
+
+These keep the mapping from intent to change honest. They are checked by machine, so the requirement tables must keep their format: one row per requirement, the ID in the first column and the phase number in the last.
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| T-1 | Every requirement ID cited in the docs or the source code exists in this spec, and every requirement is covered by at least one TODO.md task. | Brief | 1 |
+| T-2 | Every TODO.md task after Phase 0 cites the requirements it delivers, and every ARCHITECTURE.md decision cites the requirements it serves. | Brief | 1 |
+| T-3 | Every commit message names the requirements it serves in a `Spec:` line (for example `Spec: G-4, R-9`). A change with no product effect says `Spec: none (reason)`. | Proposed | 1 |
+| T-4 | The spec checks above, plus typecheck, lint, formatting and tests, run automatically before every commit. | Brief | 1 |
+
 ---
 
 ## 2. Roles and devices
@@ -77,7 +88,7 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-6 | The first player in buzz order answers aloud. The host marks Right or Wrong. | Brief | 1 |
 | G-7 | Right: the player gains the question's value and the question closes. | Brief | 1 |
 | G-8 | Wrong: the player gains nothing (no deduction). | Brief | 1 |
-| G-9 | After a wrong answer the host may let the next player in buzz order steal. This repeats until someone is right, nobody is left, or the host closes the question. | Brief (steal), Proposed (buzz order decides who steals) | 1 |
+| G-9 | After a wrong answer the next player in buzz order gets to steal, and the controller shows who that is. This repeats until someone is right, nobody is left, or the host closes the question. If the buzz order runs out, buzzers stay live for players who haven't tried yet. When every player has been wrong, the question closes by itself. | Brief (steal), Proposed (buzz order decides who steals; buzzers stay live; auto-close) | 1 |
 | G-10 | Right and Wrong each trigger a sound and an on-screen effect. | Brief | 1 |
 | G-11 | The display keeps a running scoreboard. | Brief | 1 |
 | G-12 | The host can correct any score by hand. | Proposed | 1 |
@@ -152,7 +163,7 @@ A player with 0 points at that moment passes automatically and their score does 
 
 | Phase | Delivers | Requirements |
 | --- | --- | --- |
-| 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting | R-*, G-*, C-1–C-3, N-* |
+| 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
 | 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-8 |
 | 3 — Wagering | Private side bets on the answering player | W-* |
 

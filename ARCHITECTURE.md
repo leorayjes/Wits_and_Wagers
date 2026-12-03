@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** planning. No code exists yet. Every decision below is **Proposed** until the first code that depends on it is merged; it then becomes **Accepted**.
+**Status:** Phase 1 is in progress on `phase-1/core-game`. Every decision below stays **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**.
 
 ---
 
@@ -77,14 +77,25 @@ These are the load-bearing parts of the app. A change that weakens one of them n
 
 ---
 
-## 3. Planned layout
+## 3. Layout
 
 ```
 packages/
-  shared/   # types, protocol messages, rules (pure functions), question-set schema
+  shared/   # protocol types, rules (pure functions), question-set schema — consumed as TS source
+    src/protocol.ts   # client intents, acks, per-role GameView
+    src/rules.ts      # scoring, steal order, limits (pillar P4)
+    src/questions.ts  # Zod schema for question sets (AD-9)
   server/   # Node.js: socket gateway, game manager, view projector, static hosting
+    src/game.ts       # one lobby's state machine (no I/O)
+    src/manager.ts    # games, codes, sessions, idle sweep
+    src/project.ts    # per-role views — the privacy boundary (AD-5)
+    src/app.ts        # HTTP + Socket.IO wiring
+    src/joinUrl.ts    # join-QR address resolution (AD-13)
+    build.mjs         # esbuild bundle -> dist/index.js
   client/   # React app: role router -> PlayerView | DisplayView | ControllerView
 content/    # built-in question sets (JSON)
+scripts/    # spec trace + commit-message checks (AD-14)
+.githooks/  # pre-commit and commit-msg hooks (AD-14)
 ```
 
 ---
@@ -110,7 +121,7 @@ content/    # built-in question sets (JSON)
 
 ### AD-3 — TypeScript monorepo with a shared package
 
-- **Status:** Proposed · **Serves:** P4, all protocol messages
+- **Status:** Proposed · **Serves:** R-1, N-4 (pillar P4)
 - **Decision:** npm workspaces with `shared`, `server` and `client` packages. Protocol message types and the rules live in `shared`.
 - **Pros:** Server and client cannot disagree about message shapes. The client can run rules locally for instant UI feedback (for example the wager limit) while the server re-checks everything.
 - **Cons:** More build tooling than a single package. The workspace setup takes some care.
@@ -154,10 +165,11 @@ content/    # built-in question sets (JSON)
 - **Decision:**
   - The **lobby code** is 4 random digits, unique among active games.
   - The **player limit** is set when the lobby is created (default 5). Only player seats count; host display and controller connections do not. A player who drops keeps their seat, and their token reclaims it.
-  - The **host code** is 8 random characters from an unambiguous alphabet (no 0/O, 1/I), shown only on the device that created the game.
-  - Every successful join returns a random **session token**, stored in `localStorage` and presented on reconnect so the device gets the same identity and score back.
+  - The **host code** is 8 random characters from an unambiguous alphabet (no 0/O, 1/I/L). It is shown only on host devices, and on the display only after a tap, because the display may be screen-shared.
+  - Every successful join returns a random **session token**, stored in `sessionStorage` and presented on reconnect so the device gets the same identity and score back. `sessionStorage` is per tab, so one computer can test several roles in several tabs.
+  - If a player's token is lost (for example the phone's browser discarded the tab), joining again with the **same name** reclaims their seat, but only while that seat is disconnected. The old token is then retired.
 - **Pros:** 4 digits are easy to read aloud or type on a phone. The host code is not practical to guess. Reloads are painless.
-- **Cons:** 10,000 lobby codes means guessing is possible. That is acceptable, since a lobby holds no secrets for players. Tokens tie identity to one browser.
+- **Cons:** 10,000 lobby codes means guessing is possible. That is acceptable, since a lobby holds no secrets for players. Tokens are per tab, so closing the tab loses the token (reclaim by name covers this). Anyone who knows a disconnected player's name could take their seat; that's acceptable at a party.
 - **Alternatives:** *Accounts:* out of scope. *Host code derived from the lobby code:* guessable, which breaks R-4.
 
 ### AD-9 — Question sets as versioned JSON, validated with a schema
@@ -177,7 +189,7 @@ content/    # built-in question sets (JSON)
 
 ### AD-11 — Testing strategy
 
-- **Status:** Proposed · **Serves:** P4, P2
+- **Status:** Proposed · **Serves:** R-6, N-4, G-7–G-9, T-4 (pillars P2, P4)
 - **Decision:** Vitest unit tests for `shared` rules and for server state transitions and view projection (including privacy tests that assert a player view never contains an answer or another player's bet). Playwright later for multi-browser end-to-end tests (host + 3 players).
 - **Pros:** The riskiest logic (scoring, wagers, privacy) is pure and fast to test.
 - **Cons:** End-to-end tests with several real-time clients are slower and flakier, so they are kept few.
@@ -230,3 +242,30 @@ content/    # built-in question sets (JSON)
   - *QR from the display's own `window.location`:* simplest, but breaks whenever the display runs on `localhost`.
   - *Third-party QR image API:* no dependency, but needs internet access and leaks the join URL.
   - *Host types the URL in settings:* always correct, but one more setup step on every game night.
+
+### AD-14 — Spec traceability enforced by git hooks
+
+- **Status:** Proposed · **Serves:** T-1, T-2, T-3, T-4
+- **Context:** The spec exists so that every change and decision can be checked against intent. Checking by hand gets skipped.
+- **Decision:**
+  - `scripts/check-spec.mjs` (`npm run check:spec`) parses SPEC.md's requirement tables and fails on:
+    - duplicate or malformed IDs;
+    - references in the docs or source (`packages/**`) to IDs that don't exist;
+    - decisions without a `**Serves:**` line naming a requirement;
+    - TODO tasks after Phase 0 that cite no requirement;
+    - requirements that no TODO task covers.
+  - `scripts/check-commit-msg.mjs` requires a `Spec:` trailer naming existing requirement IDs, or `Spec: none (reason)`.
+  - Hooks live in `.githooks/`, enabled by `npm install` (the `prepare` script sets `core.hooksPath`):
+    - **pre-commit** runs `npm run check`: spec trace, typecheck, lint, format check, tests;
+    - **commit-msg** runs the trailer check.
+- **Pros:**
+  - No extra dependencies; plain Node scripts that a future CI job can run as-is.
+  - Catches drift in both directions: code citing intent that doesn't exist, and intent that nothing delivers.
+- **Cons:**
+  - Client-side hooks can be skipped with `--no-verify`; a CI job is needed to make them binding.
+  - Parsing Markdown tables with a regex is brittle, so SPEC.md §1 documents the table format the checker relies on.
+  - The full check runs on the working tree, not just staged files, and takes a few seconds per commit.
+- **Alternatives:**
+  - *husky + lint-staged:* faster staged-only checks, but adds dependencies and still can't do whole-repo trace checks.
+  - *CI only:* binding, but feedback comes after the push.
+  - *Requirements in YAML instead of Markdown:* more robust to parse, but harder to read and review.

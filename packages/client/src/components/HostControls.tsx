@@ -1,0 +1,203 @@
+// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12, G-13, R-8).
+// Used full-screen on the controller and as a side panel in single-device mode.
+import type { GameView, HostAction } from '@wits/shared';
+import { MAX_MAX_PLAYERS, MIN_MAX_PLAYERS } from '@wits/shared/rules';
+import { useState } from 'react';
+import { hostAction } from '../socket';
+import { Board } from './Board';
+import { AnswerReveal, BuzzOrder } from './QuestionParts';
+import { Standings } from './Standings';
+
+export function HostControls({ view, showBoard }: { view: GameView; showBoard: boolean }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const cur = view.current;
+  const hideAnswer = view.host?.view === 'both';
+  const nameOf = (id: string | null) => view.players.find((p) => p.id === id)?.name ?? '';
+
+  const act = async (action: HostAction) => {
+    setBusy(true);
+    setError(null);
+    const message = await hostAction(action).catch(() => 'Could not reach the server.');
+    if (message) setError(message);
+    setBusy(false);
+  };
+
+  let body;
+  switch (view.phase) {
+    case 'LOBBY':
+      body = (
+        <>
+          <div className="row">
+            <span>
+              {view.players.length} / {view.maxPlayers} players
+            </span>
+            <span className="stepper">
+              <button
+                aria-label="Fewer seats"
+                disabled={busy || view.maxPlayers <= Math.max(MIN_MAX_PLAYERS, view.players.length)}
+                onClick={() => act({ type: 'setMaxPlayers', maxPlayers: view.maxPlayers - 1 })}
+              >
+                −
+              </button>
+              <button
+                aria-label="More seats"
+                disabled={busy || view.maxPlayers >= MAX_MAX_PLAYERS}
+                onClick={() => act({ type: 'setMaxPlayers', maxPlayers: view.maxPlayers + 1 })}
+              >
+                +
+              </button>
+            </span>
+          </div>
+          <button
+            className="primary big"
+            disabled={busy || view.players.length === 0}
+            onClick={() => act({ type: 'start' })}
+          >
+            Start game
+          </button>
+        </>
+      );
+      break;
+
+    case 'BOARD':
+      body = showBoard ? (
+        <Board
+          columns={view.board}
+          compact
+          onSelect={(questionId) => act({ type: 'select', questionId })}
+        />
+      ) : (
+        <p className="muted">Pick a question on the board.</p>
+      );
+      break;
+
+    case 'QUESTION_SELECTED':
+      body = cur && (
+        <>
+          {/* On a shared screen the prompt stays hidden until it is shown (G-3). */}
+          <QuestionHeader
+            category={cur.categoryName}
+            value={cur.value}
+            prompt={hideAnswer ? null : cur.prompt}
+          />
+          {cur.answer && <AnswerReveal answer={cur.answer} hidden={hideAnswer} />}
+          <button className="primary big" disabled={busy} onClick={() => act({ type: 'show' })}>
+            Show question
+          </button>
+          <p className="hint">Buzzers go live the moment it appears on screen.</p>
+          <button disabled={busy} onClick={() => act({ type: 'unselect' })}>
+            Back to board
+          </button>
+        </>
+      );
+      break;
+
+    case 'BUZZING':
+    case 'ANSWERING':
+      body = cur && (
+        <>
+          <QuestionHeader category={cur.categoryName} value={cur.value} prompt={cur.prompt} />
+          {cur.answer && <AnswerReveal answer={cur.answer} hidden={hideAnswer} />}
+          {cur.answeringPlayerId ? (
+            <>
+              <div className="answering-now">{nameOf(cur.answeringPlayerId)} is answering</div>
+              <div className="judge-buttons">
+                <button
+                  className="right"
+                  disabled={busy}
+                  onClick={() => act({ type: 'judge', correct: true })}
+                >
+                  Right
+                </button>
+                <button
+                  className="wrong"
+                  disabled={busy}
+                  onClick={() => act({ type: 'judge', correct: false })}
+                >
+                  Wrong
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="answering-now muted">Buzzers are live…</div>
+          )}
+          <BuzzOrder current={cur} players={view.players} />
+          <button disabled={busy} onClick={() => act({ type: 'close' })}>
+            Close question (no points)
+          </button>
+        </>
+      );
+      break;
+
+    case 'GAME_OVER':
+      body = <Standings players={view.players} />;
+      break;
+  }
+
+  return (
+    <section className="host-controls">
+      {body}
+      {error && <p className="error">{error}</p>}
+      {view.phase !== 'LOBBY' && view.players.length > 0 && (
+        <details className="adjust">
+          <summary>Adjust scores</summary>
+          <ul>
+            {view.players.map((p) => (
+              <li key={p.id} className="row">
+                <span>
+                  {p.name} <strong>{p.score.toLocaleString()}</strong>
+                </span>
+                <span className="stepper">
+                  <button
+                    disabled={busy}
+                    onClick={() => act({ type: 'adjustScore', playerId: p.id, delta: -100 })}
+                  >
+                    −100
+                  </button>
+                  <button
+                    disabled={busy}
+                    onClick={() => act({ type: 'adjustScore', playerId: p.id, delta: 100 })}
+                  >
+                    +100
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {view.phase !== 'LOBBY' && view.phase !== 'GAME_OVER' && (
+        <button
+          className="link danger"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm('End the game now and show final standings?'))
+              void act({ type: 'end' });
+          }}
+        >
+          End game
+        </button>
+      )}
+    </section>
+  );
+}
+
+function QuestionHeader({
+  category,
+  value,
+  prompt,
+}: {
+  category: string;
+  value: number;
+  prompt: string | null;
+}) {
+  return (
+    <div className="question-header">
+      <div className="muted">
+        {category} · {value.toLocaleString()}
+      </div>
+      {prompt && <div className="question-text">{prompt}</div>}
+    </div>
+  );
+}

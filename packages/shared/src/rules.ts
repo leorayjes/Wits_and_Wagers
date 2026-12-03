@@ -1,0 +1,49 @@
+// Pure game rules (ARCHITECTURE pillar P4). No I/O, no clocks, no randomness.
+
+export const DEFAULT_MAX_PLAYERS = 5; // SPEC R-8
+export const MIN_MAX_PLAYERS = 1;
+/** Upper bound on the configurable player limit, to keep the board's scoreboard readable. */
+export const MAX_MAX_PLAYERS = 20;
+export const MAX_NAME_LENGTH = 20;
+
+/** Points a player earns for a judged answer (SPEC G-7, G-8: wrong answers cost nothing). */
+export function scoreForJudgement(value: number, correct: boolean): number {
+  return correct ? value : 0;
+}
+
+/**
+ * The next player who may answer (or steal): the earliest buzz not yet judged wrong
+ * (SPEC G-9). Returns null when the buzz order has run out.
+ */
+export function nextAnswerer(
+  buzzOrder: readonly string[],
+  judgedWrong: ReadonlySet<string>,
+): string | null {
+  return buzzOrder.find((id) => !judgedWrong.has(id)) ?? null;
+}
+
+/** Whether a player may still buzz on the current question. */
+export function mayBuzz(
+  playerId: string,
+  buzzOrder: readonly string[],
+  judgedWrong: ReadonlySet<string>,
+): boolean {
+  return !buzzOrder.includes(playerId) && !judgedWrong.has(playerId);
+}
+
+export function isValidMaxPlayers(n: unknown): n is number {
+  return (
+    Number.isInteger(n) && (n as number) >= MIN_MAX_PLAYERS && (n as number) <= MAX_MAX_PLAYERS
+  );
+}
+
+/** Trims and collapses whitespace. Returns null if the name is empty or too long. */
+export function normalizeName(raw: string): string | null {
+  const name = raw.trim().replace(/\s+/g, ' ');
+  if (name.length === 0 || name.length > MAX_NAME_LENGTH) return null;
+  return name;
+}
+
+export function isLobbyCode(code: string): boolean {
+  return /^\d{4}$/.test(code);
+}

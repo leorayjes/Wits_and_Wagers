@@ -1,0 +1,152 @@
+// The shared screen: board, question, buzz order, scores (SPEC G-1 to G-5, G-10, G-11, R-9, R-10).
+// In single-device mode (R-5) it also carries the host controls in a side panel.
+import type { GameView } from '@wits/shared';
+import { useState } from 'react';
+import { Board } from '../components/Board';
+import { HostControls } from '../components/HostControls';
+import { JoinQr } from '../components/JoinQr';
+import { JudgementFx } from '../components/JudgementFx';
+import { BuzzOrder } from '../components/QuestionParts';
+import { Scoreboard } from '../components/Scores';
+import { Standings } from '../components/Standings';
+import { hostAction, socket } from '../socket';
+import { audioReady, unlockAudio } from '../sounds';
+
+export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => void }) {
+  const host = view.host!;
+  const withControls = host.view === 'both';
+  const cur = view.current;
+  const [soundOn, setSoundOn] = useState(audioReady);
+  const [showHostCode, setShowHostCode] = useState(false);
+  const seatsFree = view.players.length < view.maxPlayers;
+  const answeringName = view.players.find((p) => p.id === cur?.answeringPlayerId)?.name;
+
+  const toggleControls = () => {
+    void socket.emitWithAck('host:setView', { view: withControls ? 'display' : 'both' });
+  };
+
+  let main;
+  switch (view.phase) {
+    case 'LOBBY':
+      main = (
+        <section className="lobby">
+          <JoinQr joinUrl={host.joinUrl} lobbyCode={view.lobbyCode} size={300} />
+          <div className="lobby-players">
+            <h2>
+              Players {view.players.length} / {view.maxPlayers}
+            </h2>
+            {view.players.length === 0 ? (
+              <p className="muted">Waiting for players to join…</p>
+            ) : (
+              <ul>
+                {view.players.map((p) => (
+                  <li key={p.id} className={p.connected ? undefined : 'offline'}>
+                    {p.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      );
+      break;
+
+    case 'BOARD':
+    case 'QUESTION_SELECTED':
+      main = (
+        <section className="board-screen">
+          <Board
+            columns={view.board}
+            selectedId={cur?.questionId}
+            onSelect={
+              withControls && view.phase === 'BOARD'
+                ? (questionId) => void hostAction({ type: 'select', questionId })
+                : undefined
+            }
+          />
+          {cur && (
+            <div className="up-next">
+              Up next: {cur.categoryName} for {cur.value.toLocaleString()}
+            </div>
+          )}
+        </section>
+      );
+      break;
+
+    case 'BUZZING':
+    case 'ANSWERING':
+      main = cur && (
+        <section className="question-screen">
+          <div className="question-meta">
+            {cur.categoryName} · {cur.value.toLocaleString()}
+          </div>
+          <div className="question-prompt">{cur.prompt}</div>
+          <div className={`question-status${answeringName ? ' answering' : ' live'}`}>
+            {answeringName ? `${answeringName} is answering` : 'Buzzers are live!'}
+          </div>
+          <BuzzOrder current={cur} players={view.players} />
+        </section>
+      );
+      break;
+
+    case 'GAME_OVER':
+      main = <Standings players={view.players} />;
+      break;
+  }
+
+  return (
+    <div className={`display${withControls ? ' with-controls' : ''}`}>
+      <div className="display-main">
+        <header className="bar">
+          <span className="logo small">
+            Wits <span>&amp;</span> Wagers
+          </span>
+          <span className="muted">Game {view.lobbyCode}</span>
+          <span className="bar-actions">
+            {!soundOn && (
+              <button
+                onClick={() => {
+                  unlockAudio();
+                  setSoundOn(true);
+                }}
+              >
+                Enable sound
+              </button>
+            )}
+            <button className="link" onClick={() => setShowHostCode((s) => !s)}>
+              {showHostCode ? `Host code: ${host.hostCode}` : 'Host code'}
+            </button>
+            <button className="link" onClick={toggleControls}>
+              {withControls ? 'Hide controls' : 'Show controls'}
+            </button>
+            <button className="link" onClick={onLeave}>
+              Leave
+            </button>
+          </span>
+        </header>
+        <main>{main}</main>
+        <footer className="display-foot">
+          <Scoreboard players={view.players} answeringId={cur?.answeringPlayerId} />
+          {/* Latecomers can still scan in while seats are free (R-10). */}
+          {seatsFree && view.phase !== 'LOBBY' && view.phase !== 'GAME_OVER' && (
+            <div className="corner-qr">
+              <JoinQr
+                joinUrl={host.joinUrl}
+                lobbyCode={view.lobbyCode}
+                size={72}
+                showText={false}
+              />
+              <span>Join {view.lobbyCode}</span>
+            </div>
+          )}
+        </footer>
+      </div>
+      {withControls && (
+        <aside className="display-controls">
+          <HostControls view={view} showBoard={false} />
+        </aside>
+      )}
+      <JudgementFx judgement={view.lastJudgement} sound={soundOn} />
+    </div>
+  );
+}

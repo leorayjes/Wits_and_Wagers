@@ -1,0 +1,5 @@
+node_modules
+dist
+package-lock.json
+# Markdown tables are hand-formatted; Prettier would pad every cell to the widest one.
+*.md

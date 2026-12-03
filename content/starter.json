@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "starter",
+  "name": "Starter Set",
+  "description": "General-knowledge questions bundled with the app (SPEC C-3).",
+  "categories": [
+    {
+      "id": "science",
+      "name": "Science",
+      "questions": [
+        {
+          "id": "science-200",
+          "prompt": "What planet is known as the Red Planet?",
+          "answer": "Mars",
+          "value": 200
+        },
+        {
+          "id": "science-400",
+          "prompt": "What gas do plants take in from the air for photosynthesis?",
+          "answer": "Carbon dioxide",
+          "value": 400
+        },
+        {
+          "id": "science-600",
+          "prompt": "What is the chemical symbol for gold?",
+          "answer": "Au",
+          "value": 600
+        },
+        {
+          "id": "science-800",
+          "prompt": "How many bones are in the adult human body?",
+          "answer": "206",
+          "value": 800
+        },
+        {
+          "id": "science-1000",
+          "prompt": "What is the hardest naturally occurring substance?",
+          "answer": "Diamond",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "geography",
+      "name": "Geography",
+      "questions": [
+        {
+          "id": "geography-200",
+          "prompt": "What is the largest ocean on Earth?",
+          "answer": "The Pacific Ocean",
+          "value": 200
+        },
+        {
+          "id": "geography-400",
+          "prompt": "What is the capital of Australia?",
+          "answer": "Canberra",
+          "value": 400
+        },
+        {
+          "id": "geography-600",
+          "prompt": "Which river flows through Cairo?",
+          "answer": "The Nile",
+          "value": 600
+        },
+        {
+          "id": "geography-800",
+          "prompt": "What is the smallest country in the world by area?",
+          "answer": "Vatican City",
+          "value": 800
+        },
+        {
+          "id": "geography-1000",
+          "prompt": "Mount Kilimanjaro is in which country?",
+          "answer": "Tanzania",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "questions": [
+        {
+          "id": "history-200",
+          "prompt": "Who was the first President of the United States?",
+          "answer": "George Washington",
+          "value": 200
+        },
+        {
+          "id": "history-400",
+          "prompt": "In what year did the Titanic sink?",
+          "answer": "1912",
+          "value": 400
+        },
+        {
+          "id": "history-600",
+          "prompt": "Which civilization built Machu Picchu?",
+          "answer": "The Inca",
+          "value": 600
+        },
+        {
+          "id": "history-800",
+          "prompt": "In what year did the Berlin Wall fall?",
+          "answer": "1989",
+          "value": 800
+        },
+        {
+          "id": "history-1000",
+          "prompt": "Who was the first woman to win a Nobel Prize?",
+          "answer": "Marie Curie",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "movies-tv",
+      "name": "Movies & TV",
+      "questions": [
+        {
+          "id": "movies-tv-200",
+          "prompt": "What is the name of the wizarding school in the Harry Potter books?",
+          "answer": "Hogwarts",
+          "value": 200
+        },
+        {
+          "id": "movies-tv-400",
+          "prompt": "Which 1993 film is set in an island theme park full of cloned dinosaurs?",
+          "answer": "Jurassic Park",
+          "value": 400
+        },
+        {
+          "id": "movies-tv-600",
+          "prompt": "In the 1939 film The Wizard of Oz, what are Dorothy's slippers made to look like?",
+          "answer": "Rubies (ruby slippers)",
+          "value": 600
+        },
+        {
+          "id": "movies-tv-800",
+          "prompt": "Which animated film follows a clownfish searching for his son?",
+          "answer": "Finding Nemo",
+          "value": 800
+        },
+        {
+          "id": "movies-tv-1000",
+          "prompt": "Who directed the 1975 film Jaws?",
+          "answer": "Steven Spielberg",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "food-drink",
+      "name": "Food & Drink",
+      "questions": [
+        {
+          "id": "food-drink-200",
+          "prompt": "What fruit is the main ingredient in guacamole?",
+          "answer": "Avocado",
+          "value": 200
+        },
+        {
+          "id": "food-drink-400",
+          "prompt": "Paella comes from which country?",
+          "answer": "Spain",
+          "value": 400
+        },
+        {
+          "id": "food-drink-600",
+          "prompt": "What legume is the main ingredient in hummus?",
+          "answer": "Chickpeas",
+          "value": 600
+        },
+        {
+          "id": "food-drink-800",
+          "prompt": "The spice saffron comes from which flower?",
+          "answer": "The crocus",
+          "value": 800
+        },
+        {
+          "id": "food-drink-1000",
+          "prompt": "What nut is marzipan made from?",
+          "answer": "Almonds",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "questions": [
+        {
+          "id": "sports-200",
+          "prompt": "How many players does a soccer team have on the field at once?",
+          "answer": "11",
+          "value": 200
+        },
+        {
+          "id": "sports-400",
+          "prompt": "In which sport would you perform a slam dunk?",
+          "answer": "Basketball",
+          "value": 400
+        },
+        {
+          "id": "sports-600",
+          "prompt": "How many holes are in a standard round of golf?",
+          "answer": "18",
+          "value": 600
+        },
+        {
+          "id": "sports-800",
+          "prompt": "Which country has won the most FIFA World Cup titles?",
+          "answer": "Brazil",
+          "value": 800
+        },
+        {
+          "id": "sports-1000",
+          "prompt": "In tennis, what word means a score of zero?",
+          "answer": "Love",
+          "value": 1000
+        }
+      ]
+    }
+  ]
+}

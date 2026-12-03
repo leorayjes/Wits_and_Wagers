@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every commit (SPEC T-4, ARCHITECTURE AD-14):
+# spec trace, typecheck, lint, format check, tests.
+npm run --silent check
