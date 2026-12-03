@@ -73,6 +73,11 @@ A quick tunnel's address changes every run. Use a named tunnel for a stable host
 
 If the QR shows the wrong network address (VPN, Docker or several network adapters), set `PUBLIC_URL`.
 
+## Troubleshooting
+
+- **`Cannot find native binding` (rolldown) or `@esbuild/win32-x64 could not be found`:** npm dropped the platform-specific packages from the lockfile, a known npm bug. Restore the committed lockfile (`git checkout package-lock.json`), delete `node_modules`, and run `npm ci`.
+- **Avoid `npm audit fix --force`.** It may "fix" advisories by downgrading packages (for example `socket.io-client` to 4.2.0), and it can trigger the npm bug above. Known advisories are handled with `overrides` in `package.json`; see AD-2 in ARCHITECTURE.md.
+
 ## Contributing
 
 Every change maps to a requirement in [SPEC.md](SPEC.md) (T-1–T-4):

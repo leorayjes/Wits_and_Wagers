@@ -117,6 +117,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 - **Decision:** Use Socket.IO for all real-time messaging, with one Socket.IO room per lobby.
 - **Pros:** Built-in rooms, automatic reconnection, acknowledgement callbacks (used to confirm a buzz on the phone right away), and an HTTP long-polling fallback for restrictive networks.
 - **Cons:** A larger client bundle than raw WebSockets. It uses its own protocol, so clients must also use Socket.IO.
+  - `socket.io-client` 4.8.x pins `ws` to `~8.21.0`, which has a high-severity advisory (GHSA-37g9-w4hg-h9qr). Browsers never load that `ws` copy (they use their built-in WebSocket); only Node clients, such as the server tests, do. The root `package.json` sets an npm `overrides` entry to `ws ^8.23.1`. Remove it once `socket.io-client` allows a patched `ws`.
 - **Alternatives:** *Raw `ws`:* lighter, but rooms, reconnection and acks would have to be hand-built. *Server-sent events + POST:* one-way only, so buzz latency is worse. *Hosted pub/sub (Ably, Pusher):* adds a paid third party, and the trusted server is still needed for privacy (P2).
 
 ### AD-3 — TypeScript monorepo with a shared package
