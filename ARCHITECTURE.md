@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phase 1 is merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-15 are Accepted; AD-16 and AD-17 are Proposed (Phase 2, on `phase-2/content-tools`).
+**Status:** Phases 1 and 2 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-17 are Accepted.
 
 ---
 
@@ -301,7 +301,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-16 — One question library per server: built-in sets plus imported files
 
-- **Status:** Proposed · **Serves:** C-3, C-4, C-5, C-11, R-6
+- **Status:** Accepted · **Serves:** C-3, C-4, C-5, C-11, R-6
 - **Context:** Hosts want to bring their own sets and reuse them at later game nights (C-4), and to mix categories from any sets (C-5).
 - **Decision:**
   - `QuestionLibrary` loads every `*.json` from `content/` (built-in, read-only) and from `data/question-sets/` (imported). The folders can be changed with `CONTENT_DIR` and `DATA_DIR`.
@@ -324,7 +324,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-17 — The board is built once, when the game starts
 
-- **Status:** Proposed · **Serves:** C-5, C-6, C-7, C-9, C-10
+- **Status:** Accepted · **Serves:** C-5, C-6, C-7, C-9, C-10
 - **Decision:**
   - In the lobby, the host's setup is just column keys plus the bonus count and multiplier:
     - `set/category` is a whole category, drawing on all its questions, sub-categories included (C-9);

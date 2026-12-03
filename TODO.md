@@ -76,7 +76,7 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 
 ## Phase 2 — Content tools
 
-Branch: `phase-2/content-tools`.
+Merged to `main` on 2026-12-03.
 
 ### Decisions
 - [x] Resolve open questions: bonus multiplier and count (host sets them; default 2× on 1), JSON format, imports saved on the server, sub-category columns, mixing sets (C-4, C-5, C-6, C-8; SPEC §7)
@@ -118,6 +118,7 @@ Branch: `phase-2/content-tools`.
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Phase 2 merged to `main`; AD-16 and AD-17 Accepted | C-4–C-11 |
 | 2026-12-03 | Phase 2 on `phase-2/content-tools`: question library, import/export, category setup, sub-categories, bonus questions | C-4–C-11 |
 | 2026-12-03 | Phase 1 merged to `main`; GitHub Actions CI added; architecture decisions marked Accepted | T-5 |
 | 2026-12-03 | Phase 1 core game on `phase-1/core-game`: server, client, starter set, tests; spec trace check + git hooks | R-1–R-10, G-1–G-13, C-1–C-3, N-1–N-10, T-1–T-4 |
