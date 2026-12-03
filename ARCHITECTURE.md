@@ -39,7 +39,7 @@ flowchart LR
 2. The controller sends `showQuestion`. In one step, the server moves the game to `BUZZING` and then sends out the new views: the display shows the prompt and phones show a live buzzer. Each `buzz` is stamped with the server's monotonic clock as it arrives and added to the buzz order. A buzz that arrives in any other state is dropped silently.
 3. Only the first buzz counts with steals off, and the first two with steals on (#1 answers, #2 may steal). If wagering is on, the game moves to `WAGERING` once the buzz order is settled (AD-18): at the first buzz with steals off; with steals on, at the second buzz or 5 s after the first. Buzzing then closes. Each eligible bettor's phone shows a private form, and the server sends each bettor only their own bet back. Everyone else sees only how many bets are in. Betting closes when everyone is in, when the host closes it, or when the timer runs out.
 4. The game moves to `ANSWERING`. The controller sends `judge(right | wrong)`. The rules module computes score changes (and settles wagers), and every device gets its updated view along with a sound/effect cue.
-5. If #1 was wrong, steals are on and someone buzzed second, #2 answers next: the one and only steal (G-9). Otherwise the question ends. A question someone buzzed on can't be closed unjudged (G-15).
+5. If #1 was wrong, steals are on and someone buzzed second, #2 answers next: the one and only steal (G-9). Otherwise the question ends. A question someone buzzed on can't be closed unjudged. If nobody buzzes within 15 s of it being shown, the host gets a Close button; players can still buzz until it's used (G-15).
 
 ### Game state machine
 
@@ -53,7 +53,7 @@ stateDiagram-v2
     QUESTION_SELECTED --> BUZZING: showQuestion (buzzers live)
     BUZZING --> WAGERING: buzz order settled (wagering on): 1st buzz, or 2nd buzz / 5 s with steals
     BUZZING --> ANSWERING: first buzz (wagering off)
-    BUZZING --> BOARD: closeQuestion (only if nobody buzzed)
+    BUZZING --> BOARD: closeQuestion (nobody buzzed within 15 s)
     WAGERING --> ANSWERING: all bets in / host closes / timer
     ANSWERING --> BOARD: judged right
     ANSWERING --> ANSWERING: #1 wrong, steals on, #2 exists: the one steal
@@ -351,7 +351,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-18 — Wagering is a server-timed phase, with bets settled on the first answer
 
-- **Status:** Proposed · **Serves:** W-1–W-13, G-9, G-14–G-16, R-6
+- **Status:** Proposed · **Serves:** W-1–W-13, G-9, G-14–G-16, R-6 (on-screen queue wording: G-16)
 - **Context:** Bets must stay private until the answer is judged (W-6), must not stall the game, and must keep answering worth more than betting (W-3, W-10).
 - **Decision:**
   - **When betting happens:** betting waits until the buzz order is settled, so no money goes down while the steal slot is still open (W-1, G-16). Only the buzzes that can matter count: #1, plus #2 with steals on (G-9, G-14).
@@ -365,12 +365,13 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
     - The view projector sends each player their own bet and cap, and gives every screen just "placed / eligible" plus the time left (W-6).
     - A bet is final once placed: money on the table (W-13). A stake of 0 is a pass, and no bet by close counts as 0.
   - **Closing:** betting closes when every eligible player who is still connected is in, when the host presses **Close betting**, or when the timer runs out (W-7, W-12, W-13).
-    - The game stores its deadlines (the second-buzz wait and the betting timer) and reports the next one through `nextDeadline()`. The socket layer keeps one `setTimeout` per lobby that calls `expireDeadline()`.
+    - The game stores its deadlines and reports the next one through `nextDeadline()`. There are three: the queue for #2 closing (G-16), the betting timer (W-12), and the moment Close unlocks for an unbuzzed question (G-15). The socket layer keeps one `setTimeout` per lobby that calls `expireDeadline()`, then re-sends views.
+    - The Close unlock changes no state. It only re-sends views so the host's button appears; `canClose()` is the rule, checked again on the server when Close is pressed.
     - A disconnect re-checks "all in", so a dropped phone never holds up the round.
   - **Settlement:**
     - Bets settle once, when the first answer is judged (W-8), using `settleWager`. Scores never go below zero (W-4).
     - The result list then becomes public in `lastSettlement` (W-11).
-    - Once anyone buzzes, the question must be judged; the host can't close it (G-15). Bets therefore always settle.
+    - Once anyone buzzes, the question must be judged; the host can't close it (G-15). Bets therefore always settle. A stake of 0, whether sent or by not betting in time, is a pass (W-3, W-7).
   - **Steals:**
     - A per-question ledger of each player's net gain caps a steal at `value − max(0, gain so far)` (`stealAward`, W-10).
     - With steals off, the first wrong answer closes the question (G-14). With steals on, #2's answer is the last one (G-9).

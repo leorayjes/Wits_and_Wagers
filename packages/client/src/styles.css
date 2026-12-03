@@ -921,3 +921,13 @@ button.board-cell:hover {
   font-size: 1.8rem;
   color: var(--gold);
 }
+
+.buzzer-sub {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

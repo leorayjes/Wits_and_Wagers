@@ -123,7 +123,7 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
               {!answeringName
                 ? 'Buzzers are live!'
                 : view.phase === 'BUZZING'
-                  ? `${answeringName} buzzed first! Buzz now to steal`
+                  ? `${answeringName} buzzed first! Queue open for #2`
                   : `${answeringName} is answering`}
               {view.phase === 'BUZZING' && cur.buzzWindowRemainingMs != null && (
                 <>

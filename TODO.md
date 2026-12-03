@@ -120,7 +120,7 @@ Branch: `phase-3/wagering`.
 - [x] One server timer per lobby for the second-buzz wait and the betting timer (G-16, W-12, AD-18)
 - [x] Only #1 and #2 count with steals on, only #1 with steals off; betting waits for #2 or 5 s (G-9, G-14, G-16)
 - [x] One steal only: #2 wrong, or no #2, ends the question (G-9)
-- [x] Questions someone buzzed on must be judged; Close only with no buzz (G-15)
+- [x] Questions someone buzzed on must be judged; Close only after 15 s with no buzz, enforced on the server, and players can still buzz until it's used (G-15)
 - [x] Settle on the first judgement only; results public afterwards (W-1, W-8, W-11)
 - [x] Steals off: the first wrong answer closes the question (G-14)
 - [x] Privacy tests: no view except the bettor's contains a bet while betting is open, including the host's (W-6, AD-5)
@@ -128,8 +128,9 @@ Branch: `phase-3/wagering`.
 
 ### Client
 - [x] Lobby setup: steals, wagering and betting-time controls (G-14, W-9, W-12)
-- [x] Phone: private bet form (Right/Wrong, stake slider, 25% / 50% / Max, pass) that locks once sent, countdown, "BUZZ to steal" during the second-buzz wait, own result after settlement (W-2–W-5, W-11, W-13, G-16)
-- [x] Display and controller: second-buzz countdown; "bets in n / m" with countdown, never the bets; Close betting now; no Close question once anyone has buzzed (W-6, W-7, W-12, G-15, G-16)
+- [x] Phone: private bet form (Right/Wrong, stake slider, 25% / 50% / Max) that locks once sent; pass with the Pass button or by betting 0; countdown; "BUZZ / queue open for #2" and "Queue closed" wording; own result after settlement (W-2–W-5, W-11, W-13, G-16)
+- [x] Display and controller: "Queue open for #2" countdown; "bets in n / m" with countdown, never the bets; Close betting now; Close question only after 15 s unbuzzed (W-6, W-7, W-12, G-15, G-16)
+- [x] Browser check with four phones: Close hidden at 2 s and shown at 15.1 s, hidden again after a buzz; "BUZZ / queue open for #2" then "Queue closed"; one player passed by betting 0, another with Pass; no console errors (G-15, G-16, W-3). Run by hand with Playwright + Edge on 2026-12-03.
 - [x] Display: everyone's bet results after the first answer is judged (W-11)
 - [x] Browser smoke test of the revised rules with three phones. Second-buzz wait (no Close button; betting opened on #2, or at 5.4 s with no #2); bet locked once placed; no bet by the 10 s timer counted as 0; one steal capped at the value; #1 wrong with no stealer ended the question; no console errors (G-9, G-15, G-16, W-1–W-13, N-1). Run by hand with Playwright + Edge on 2026-12-03.
 
@@ -137,6 +138,7 @@ Branch: `phase-3/wagering`.
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Queue wording instead of "steal"; a 0 bet is a pass; Close only after 15 s with no buzz | G-15, G-16, W-3 |
 | 2026-12-03 | Phase 3 revised: one steal, betting waits for #2, bets final, judged questions can't be closed | G-9, G-15, G-16, W-1, W-2, W-7, W-13 |
 | 2026-12-03 | Phase 3 on `phase-3/wagering`: private betting rounds, steals option, steal payout cap | W-1–W-13, G-14 |
 | 2026-12-03 | Phase 2 merged to `main`; AD-16 and AD-17 Accepted | C-4–C-11 |

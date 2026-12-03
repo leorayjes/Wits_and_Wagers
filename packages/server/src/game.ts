@@ -24,6 +24,7 @@ import {
   ok,
   settleWager,
   STEAL_BUZZ_WINDOW_MS,
+  CLOSE_UNBUZZED_AFTER_MS,
   setupProblem,
   stealAward,
   wagerCap,
@@ -60,6 +61,10 @@ export interface CurrentQuestion {
   round: WagerRound | null;
   /** Epoch ms when the wait for a second buzz ends (G-16); null when not waiting. */
   buzzWindowDeadline: number | null;
+  /** Epoch ms when the question was shown (G-4); starts the 15 s close clock (G-15). */
+  shownAt: number | null;
+  /** True once the host's Close button has been unlocked (G-15). */
+  closeUnlocked: boolean;
   settled: boolean;
   /** Net points each player has gained on this question so far, for the W-10 cap. */
   gains: Map<string, number>;
@@ -192,13 +197,27 @@ export class Game {
     return !cur.buzzes.some((b) => b.playerId === playerId);
   }
 
-  /** The next moment the game needs waking up for (G-16, W-12), or null. */
+  /** When the host may close an unbuzzed question (G-15), or null if that doesn't apply. */
+  private closeAt(cur: CurrentQuestion): number | null {
+    if (this.phase !== 'BUZZING' || cur.buzzes.length > 0 || cur.shownAt === null) return null;
+    return cur.shownAt + CLOSE_UNBUZZED_AFTER_MS;
+  }
+
+  /** The host may close a question nobody has buzzed on 15 s after showing it (G-15). */
+  canClose(): boolean {
+    const cur = this.current;
+    const at = cur ? this.closeAt(cur) : null;
+    return at !== null && this.now() >= at;
+  }
+
+  /** The next moment the game needs waking up for (G-15, G-16, W-12), or null. */
   nextDeadline(): number | null {
     const cur = this.current;
     if (!cur) return null;
     if (this.phase === 'WAGERING') return cur.round?.deadline ?? null;
-    if (this.phase === 'BUZZING') return cur.buzzWindowDeadline;
-    return null;
+    if (this.phase !== 'BUZZING') return null;
+    if (cur.buzzWindowDeadline !== null) return cur.buzzWindowDeadline;
+    return cur.closeUnlocked ? null : this.closeAt(cur);
   }
 
   /** Called by the socket layer's timer: acts on a deadline that has passed. */
@@ -207,7 +226,9 @@ export class Game {
     const deadline = this.nextDeadline();
     if (!cur || deadline === null || deadline > this.now()) return false;
     if (this.phase === 'WAGERING') this.closeWagering();
-    else this.openWagering(cur); // no second buzz came (G-16)
+    else if (cur.buzzWindowDeadline !== null)
+      this.openWagering(cur); // queue closes (G-16)
+    else cur.closeUnlocked = true; // nothing changes but the views: Close appears (G-15)
     return true;
   }
 
@@ -396,6 +417,8 @@ export class Game {
       answeringPlayerId: null,
       round: null,
       buzzWindowDeadline: null,
+      shownAt: null,
+      closeUnlocked: false,
       settled: false,
       gains: new Map(),
     };
@@ -412,7 +435,10 @@ export class Game {
 
   /** SPEC G-4: showing the question and opening the buzzers are one step. */
   private show(): Result<null> {
-    if (this.phase !== 'QUESTION_SELECTED') return fail('WRONG_PHASE', 'No question selected.');
+    if (this.phase !== 'QUESTION_SELECTED' || !this.current) {
+      return fail('WRONG_PHASE', 'No question selected.');
+    }
+    this.current.shownAt = this.now();
     this.phase = 'BUZZING';
     return ok(null);
   }
@@ -456,12 +482,15 @@ export class Game {
     return this.finishQuestion();
   }
 
-  /** Only a question nobody buzzed on can be closed unjudged (G-15). */
+  /** Only a question nobody buzzed on for 15 s can be closed unjudged (G-15). */
   private close(): Result<null> {
     const cur = this.current;
     if (!cur || !LIVE.includes(this.phase)) return fail('WRONG_PHASE', 'No question is open.');
     if (cur.buzzes.length > 0) {
       return fail('NOT_ALLOWED', 'Someone buzzed in: judge the answer Right or Wrong.');
+    }
+    if (!this.canClose()) {
+      return fail('NOT_ALLOWED', 'Give players 15 seconds to buzz before closing.');
     }
     return this.finishQuestion();
   }

@@ -148,7 +148,7 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
           ) : cur.answeringPlayerId ? (
             // Waiting for a possible stealer before betting opens (G-16).
             <div className="answering-now">
-              {nameOf(cur.answeringPlayerId)} buzzed first. Waiting for a second buzz
+              {nameOf(cur.answeringPlayerId)} buzzed first. Queue open for #2
               {cur.buzzWindowRemainingMs != null && (
                 <>
                   {' · '}
@@ -164,10 +164,15 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
           )}
           <BuzzOrder current={cur} players={view.players} />
           {/* Once anyone buzzes, the question must be judged (G-15). */}
-          {cur.buzzOrder.length === 0 && (
+          {/* Only for a question nobody buzzed on within 15 s; otherwise judge it (G-15). */}
+          {cur.canClose ? (
             <button disabled={busy} onClick={() => act({ type: 'close' })}>
-              Close question (no points)
+              Nobody buzzed: close question (no points)
             </button>
+          ) : (
+            cur.buzzOrder.length === 0 && (
+              <p className="hint">Close appears if nobody buzzes within 15 seconds.</p>
+            )
           )}
         </>
       );

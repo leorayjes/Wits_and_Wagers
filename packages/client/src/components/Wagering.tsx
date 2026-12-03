@@ -102,15 +102,18 @@ export function WagerForm({
       </div>
       <button
         className="primary big"
-        disabled={busy || !side || stake <= 0}
-        onClick={() => side && send(side, stake)}
+        // A stake of 0 is a pass, like the Pass button (W-3).
+        disabled={busy || (stake > 0 && !side)}
+        onClick={() => send(side ?? 'right', stake)}
       >
-        Place bet (final)
+        {stake === 0 ? 'Bet 0 (pass)' : 'Place bet (final)'}
       </button>
       <button className="link" disabled={busy} onClick={() => send('right', 0)}>
         Pass
       </button>
-      <p className="hint">Bets can’t be changed once placed. No bet in time counts as 0.</p>
+      <p className="hint">
+        Bets can’t be changed once placed. Betting 0 or no bet in time is a pass.
+      </p>
       {error && <p className="error">{error}</p>}
     </div>
   );

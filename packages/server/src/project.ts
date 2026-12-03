@@ -51,6 +51,7 @@ export function projectView(
         buzzOrder: game.current.buzzes.map((b) => b.playerId),
         answeringPlayerId: game.current.answeringPlayerId,
         wrongPlayerIds: [...game.current.wrong],
+        canClose: game.canClose(),
         buzzWindowRemainingMs:
           game.phase === 'BUZZING' && game.current.buzzWindowDeadline !== null
             ? Math.max(0, game.current.buzzWindowDeadline - game.now())

@@ -36,15 +36,24 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
 
   let label = 'Get ready…';
   let state = 'idle';
+  let sub: string | null = null;
   if (view.phase === 'LOBBY') label = 'You’re in! Waiting for the host to start.';
   else if (view.phase === 'WAGERING' && answering)
     [label, state] = ['Everyone is betting on you… get ready to answer.', 'answering'];
   else if (live && answering) [label, state] = ['You’re up! Answer out loud.', 'answering'];
   else if (live && wrong) [label, state] = ['Not this time.', 'out'];
+  else if (live && me.buzzPosition === 2)
+    [label, state] = [
+      `You’re #2 in the queue. You answer only if ${answererName} misses.`,
+      'queued',
+    ];
   else if (live && me.buzzPosition) [label, state] = [`#${me.buzzPosition} in line`, 'queued'];
   else if (live && pressed) [label, state] = ['Buzzed!', 'queued'];
-  else if (live && me.canBuzz && cur?.answeringPlayerId) [label, state] = ['BUZZ to steal', 'live'];
+  // The queue for #2 (G-16): open while a second buzz still counts, closed after.
+  else if (live && me.canBuzz && cur?.answeringPlayerId)
+    [label, state, sub] = ['BUZZ', 'live', 'queue open for #2'];
   else if (live && me.canBuzz) [label, state] = ['BUZZ', 'live'];
+  else if (live && cur?.answeringPlayerId) label = 'Queue closed';
 
   return (
     <main className="player">
@@ -66,7 +75,9 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
             )}
           </div>
           {me.buzzPosition === 2 && (
-            <p className="muted">You buzzed second: you steal if they miss.</p>
+            <p className="muted">
+              You’re #2 in the queue: you answer only if {answererName} misses.
+            </p>
           )}
           <WagerForm
             key={cur?.questionId}
@@ -92,6 +103,7 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
             aria-live="polite"
           >
             {label}
+            {sub && <small className="buzzer-sub">{sub}</small>}
           </button>
         </>
       )}

@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { addPlayers, newGame, tick } from './testing';
 
+/** A controllable clock for the 15 s close rule (G-15). */
+let clock = 0;
+const now = () => clock;
+const wait = (ms: number) => {
+  clock += ms;
+};
+
 function openQuestion(questionId = 'tiny/sci-200') {
-  const game = newGame();
+  const game = newGame(5, {}, now);
   const [ann, bob, cat] = addPlayers(game, 'Ann', 'Bob', 'Cat') as [string, string, string];
   expect(game.hostAction({ type: 'start' }).ok).toBe(true);
   expect(game.hostAction({ type: 'select', questionId }).ok).toBe(true);
@@ -137,12 +144,28 @@ describe('judging (G-7, G-8, G-9)', () => {
     expect(game.phase).toBe('ANSWERING');
   });
 
-  it('lets the host close a question with no points awarded', () => {
+  it('lets the host close an unbuzzed question after 15 s, with no points (G-15)', () => {
     const { game } = openQuestion();
     game.hostAction({ type: 'show' });
+    wait(14_999);
+    expect(game.canClose()).toBe(false);
+    expect(game.hostAction({ type: 'close' }).ok).toBe(false);
+    wait(1);
+    expect(game.canClose()).toBe(true);
     expect(game.hostAction({ type: 'close' }).ok).toBe(true);
     expect(game.phase).toBe('BOARD');
     expect([...game.players.values()].every((p) => p.score === 0)).toBe(true);
+  });
+
+  it('wakes the views at 15 s so Close appears, and players can still buzz after (G-15)', () => {
+    const { game, ann } = openQuestion();
+    game.hostAction({ type: 'show' });
+    expect(game.nextDeadline()).toBe(clock + 15_000);
+    wait(15_000);
+    expect(game.expireDeadline()).toBe(true);
+    expect(game.nextDeadline()).toBeNull(); // no repeat wake-ups
+    expect(game.buzz(ann, tick()).ok).toBe(true);
+    expect(game.canClose()).toBe(false); // someone buzzed: it must be judged
   });
 
   it('refuses to judge when nobody is answering', () => {
@@ -163,18 +186,20 @@ describe('board and game flow (G-2, G-3, G-13)', () => {
   it('refuses to select a played question', () => {
     const { game } = openQuestion();
     game.hostAction({ type: 'show' });
-    game.hostAction({ type: 'close' });
+    wait(15_000);
+    expect(game.hostAction({ type: 'close' }).ok).toBe(true);
     expect(game.hostAction({ type: 'select', questionId: 'tiny/sci-200' }).ok).toBe(false);
   });
 
   it('ends the game when the board is cleared', () => {
-    const game = newGame();
+    const game = newGame(5, {}, now);
     addPlayers(game, 'Ann');
     game.hostAction({ type: 'start' });
     for (const id of ['tiny/sci-200', 'tiny/sci-400', 'tiny/geo-200', 'tiny/geo-400']) {
       game.hostAction({ type: 'select', questionId: id });
       game.hostAction({ type: 'show' });
-      game.hostAction({ type: 'close' });
+      wait(15_000);
+      expect(game.hostAction({ type: 'close' }).ok).toBe(true);
     }
     expect(game.phase).toBe('GAME_OVER');
   });
