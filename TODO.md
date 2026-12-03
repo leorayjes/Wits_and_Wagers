@@ -156,7 +156,7 @@ Merged to `main` on 2026-12-03.
 
 ### One host per game, locked-down library
 
-Branch: `feature/single-host` (AD-20).
+Merged to `main` on 2026-12-03 from `feature/single-host` (AD-20).
 
 - [x] Track which session holds the host controls; refuse host-code joins while that device is connected; free the spot when it leaves; let it reclaim with its own session (R-11)
 - [x] Hand-over: showing the host code on the controlling screen opens a two-minute claim window; the old holder becomes display-only or is signed out (R-11, R-3)
@@ -167,7 +167,7 @@ Branch: `feature/single-host` (AD-20).
 
 ### Restart and replay
 
-Branch: `feature/replay` (AD-21).
+Merged to `main` on 2026-12-03 from `feature/replay` (AD-21).
 
 - [x] Play again on final standings; Restart mid-game with a confirm; same players and settings, scores reset, back to the lobby (G-18)
 - [x] The lobby remembers questions played (and any question that was on screen); the board builder prefers unplayed ones and reuses only when a value runs out; setup names the columns that will repeat (G-19)
@@ -177,7 +177,7 @@ Branch: `feature/replay` (AD-21).
 
 ### In-app question editor
 
-Branch: `feature/question-editor` (AD-22).
+Merged to `main` on 2026-12-03 from `feature/question-editor` (AD-22).
 
 - [x] Editor screen for the device holding the controls: sets, categories, sub-categories, questions, answers, values; a warning on shared single-device screens (C-13, C-12)
 - [x] Create new sets, edit imported sets, copy a built-in set into a new editable one (C-13)
@@ -197,6 +197,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | One host per game, the question editor, and restart/replay merged to `main`; AD-20–AD-22 Accepted | R-11, R-12, C-12, C-13, G-18, G-19 |
 | 2026-12-03 | In-app question editor, on `feature/question-editor` (built on `feature/single-host`) | C-13, C-12 |
 | 2026-12-03 | One host per game with hand-over; library locked to the controls holder; abandoned games end after 30 min, on `feature/single-host` | R-11, R-12, C-12 |
 | 2026-12-03 | Restart / Play again with new questions, on `feature/replay` | G-18, G-19 |

@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–3 and screen wake (Phase 4) are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-19 are Accepted. AD-20 is Proposed (on `feature/single-host`), AD-21 (on `feature/replay`) and AD-22 (on `feature/question-editor`).
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-22 are Accepted.
 
 ---
 
@@ -434,7 +434,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-20 — One session holds a game's host controls
 
-- **Status:** Proposed (on `feature/single-host`) · **Serves:** R-11, R-12, C-12, R-3, R-5
+- **Status:** Accepted · **Serves:** R-11, R-12, C-12, R-3, R-5
 - **Decision:**
   - **Who holds the controls:** `GameManager.controlsHolder()` is the one host session whose view is `both` (single-device display) or `controller`. Every host power goes through a `holder()` check in the socket layer: host actions, import, export and delete (C-12). Display-only sessions and players are refused.
   - **Claiming (R-11):** `claimControls()` applies the rules for a host-code join, and for a display asking to show its controls again. It is allowed when:
@@ -461,7 +461,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-21 — Replays prefer questions the lobby hasn't seen
 
-- **Status:** Proposed (on `feature/replay`) · **Serves:** G-18, G-19
+- **Status:** Accepted · **Serves:** G-18, G-19
 - **Decision:**
   - **Restart:** the `restart` host action (**Play again** after game over, or **Restart** mid-game after a confirm) keeps players and setup and resets scores. It drops the board, the current question and any bets, and returns to `LOBBY`.
   - **History:** before resetting, it adds every question played, plus a question that was on screen, to the game's `playedBefore` set, which lives as long as the lobby.
@@ -478,7 +478,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-22 — The question editor edits a draft and saves through import validation
 
-- **Status:** Proposed (on `feature/question-editor`, built on `feature/single-host`) · **Serves:** C-13, C-12, C-4, C-11
+- **Status:** Accepted · **Serves:** C-13, C-12, C-4, C-11
 - **Decision:**
   - **Where it is:** in lobby setup, the device holding the controls gets **New set**, **Edit** (imported sets) and **Copy** (built-in sets).
   - **Editing:** the editor (`QuestionEditor.tsx`) edits a draft in the browser:
