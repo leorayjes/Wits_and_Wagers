@@ -137,7 +137,7 @@ Merged to `main` on 2026-12-03.
 
 ## Phase 4 — Game-night polish
 
-Branch: `feature/screen-wake`.
+Screen wake merged to `main` on 2026-12-03.
 
 - [x] Keep phone screens awake from the lobby to final standings: Wake Lock API where offered, else a silent looping video, so plain-HTTP Wi-Fi works too (N-11, AD-19)
 - [x] Keep the display and controller awake too (N-12)

@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–3 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-18 are Accepted; AD-19 is Proposed (on `feature/screen-wake`).
+**Status:** Phases 1–3 and screen wake (Phase 4) are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-19 are Accepted.
 
 ---
 
@@ -406,7 +406,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-19 — Keep screens awake: Wake Lock API, else a silent looping video
 
-- **Status:** Proposed · **Serves:** N-11, N-12, N-13
+- **Status:** Accepted · **Serves:** N-11, N-12, N-13
 - **Context:** Phones locking mid-game make players miss buzzes and bets. The standard Screen Wake Lock API only exists on secure pages (HTTPS or localhost), and phones usually join over the plain-HTTP Wi-Fi address (AD-12), where it's missing.
 - **Decision:** `client/src/wake.ts` keeps the screen on for every device that is in a game, from lobby to final standings: phones, display and controller (N-11, N-12).
   1. Use `navigator.wakeLock.request('screen')` where it exists.
