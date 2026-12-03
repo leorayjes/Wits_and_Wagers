@@ -137,9 +137,14 @@ Merged to `main` on 2026-12-03.
 
 ## Phase 4 — Game-night polish
 
-- [ ] Keep phone screens awake from the lobby to final standings, over plain-HTTP Wi-Fi as well as HTTPS (N-11)
-- [ ] Keep the display and controller awake too (N-12)
-- [ ] Fall back to a one-line "turn off auto-lock" hint where nothing works (N-13)
+Branch: `feature/screen-wake`.
+
+- [x] Keep phone screens awake from the lobby to final standings: Wake Lock API where offered, else a silent looping video, so plain-HTTP Wi-Fi works too (N-11, AD-19)
+- [x] Keep the display and controller awake too (N-12)
+- [x] Fall back to a one-line "turn off auto-lock" hint where nothing works (N-13)
+- [x] Re-acquire after the page is hidden and shown again; retry on taps; release on leaving (N-11, AD-19)
+- [x] Unit tests for every path, and browser tests for the lock, the video fallback, the hint and the display (N-11–N-13, AD-11)
+- [ ] Check on real phones (iPhone and Android) over the Wi-Fi address and over a tunnel that screens stay on through a whole game (N-11)
 
 ## Backlog — ideas not yet in the spec
 
@@ -157,6 +162,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Screens stay awake during a game, on `feature/screen-wake` | N-11–N-13 |
 | 2026-12-03 | Browser tests merged to `main`; keeping screens awake added to the spec as Phase 4 | T-5, N-11–N-13 |
 | 2026-12-03 | Automated browser tests (Playwright) locally and in CI | T-5 |
 | 2026-12-03 | Phase 3 merged to `main`; AD-18 Accepted | W-1–W-13, G-14–G-16 |

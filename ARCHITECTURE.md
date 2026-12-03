@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–3 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-18 are Accepted.
+**Status:** Phases 1–3 are merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-18 are Accepted; AD-19 is Proposed (on `feature/screen-wake`).
 
 ---
 
@@ -98,6 +98,7 @@ packages/
     src/joinUrl.ts    # join-QR address resolution (AD-13)
     build.mjs         # esbuild bundle -> dist/index.js
   client/   # React app: role router -> PlayerView | DisplayView | ControllerView
+    src/wake.ts       # keeps screens awake during a game (AD-19)
 content/    # built-in question sets (JSON, read-only)
 data/       # imported question sets, git-ignored (AD-16)
 scripts/    # spec trace + commit-message checks (AD-14, AD-15)
@@ -402,4 +403,32 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
   - *Settling bets when the question ends:* would let a steal change the bets' outcome, which W-1 rules out.
   - *Opening betting at the first buzz with steals on:* players could bet and then buzz to become the stealer. Waiting for #2 settles the order first (G-16).
   - *Showing bets to the host controller:* rejected by W-6.
+
+### AD-19 — Keep screens awake: Wake Lock API, else a silent looping video
+
+- **Status:** Proposed · **Serves:** N-11, N-12, N-13
+- **Context:** Phones locking mid-game make players miss buzzes and bets. The standard Screen Wake Lock API only exists on secure pages (HTTPS or localhost), and phones usually join over the plain-HTTP Wi-Fi address (AD-12), where it's missing.
+- **Decision:** `client/src/wake.ts` keeps the screen on for every device that is in a game, from lobby to final standings: phones, display and controller (N-11, N-12).
+  1. Use `navigator.wakeLock.request('screen')` where it exists.
+  2. Otherwise, or if the lock is refused, play a tiny silent looping video. A playing video keeps phones awake, and muted inline video may start without a tap. The two clips (webm and mp4, about 12 KB) are imported from `nosleep.js` (MIT, Rich Tibbett); its looping approach is copied, but none of its other code.
+  3. If neither works, the status becomes `blocked` and a one-line hint asks the player to turn off auto-lock (N-13).
+  - Browsers drop the lock and pause video when the page is hidden, so the module re-acquires when the page becomes visible again.
+  - Some browsers only allow the video after a tap, so every tap retries until the screen is awake.
+  - Leaving the game releases everything.
+  - The logic is a `ScreenWake` class with the browser injected (`WakeEnv`), so it's unit-tested without a browser. The browser tests replace the API and video playback to check each path.
+- **Pros:**
+  - Works over the plain Wi-Fi address as well as HTTPS, with no setup.
+  - No console noise.
+  - One small file.
+- **Cons:**
+  - Whether a silent video keeps a given phone awake depends on that phone's browser, so it needs checking on real phones.
+  - The video uses a little battery while a game runs.
+- **Alternatives:**
+  - *The `nosleep.js` library as-is:*
+    - it logs to the console;
+    - it doesn't fall back to video when the Wake Lock API is present but refused;
+    - its video isn't muted;
+    - for very old iOS it reloads the page every 15 seconds, which would drop the game's connection.
+  - *Only the Wake Lock API:* would do nothing for phones on the plain Wi-Fi address, which is the main case.
+  - *Requiring HTTPS on the LAN:* needs certificates on a home network, which is too much setup for a game night.
 

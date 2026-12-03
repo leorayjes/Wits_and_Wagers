@@ -59,6 +59,8 @@ $env:PUBLIC_URL="https://example-words.trycloudflare.com"; npm start  # PowerShe
 
 A quick tunnel's address changes every run. Use a named tunnel for a stable hostname.
 
+**Screens stay awake (N-11):** phones, the display and the controller keep their screens on during a game, over the Wi-Fi address or a tunnel. If a phone shows "This screen may go to sleep", that browser blocked both methods; turn off auto-lock on that phone for the game.
+
 **Buzzer fairness (N-7):** buzz order is the order the server *receives* buzzes. Players on your Wi-Fi reach the server faster than players coming through the tunnel. If you mix the two, tell everyone to join through the same address (the QR already points everyone at one address).
 
 ### Configuration
@@ -96,3 +98,7 @@ Every change maps to a requirement in [SPEC.md](SPEC.md) (T-1–T-4):
 - **CI** (GitHub Actions) re-runs all of this on Ubuntu and Windows for every push and pull request to `main`, and checks the `Spec:` line on every new commit (T-5).
 - `npm run test:e2e` builds the app and runs the browser tests (`e2e/`, Playwright) against a real server: a display plus several phones playing whole games. It takes about 20 s because the game's timers are real. The first time, run `npx playwright install chromium`, or use a browser you already have with `PW_CHANNEL=msedge npm run test:e2e`. The browser tests run in CI rather than in the pre-commit hook.
 - `npm run check:spec` alone checks that every cited ID exists, every decision and task cites requirements, and every requirement is covered by a TODO task.
+
+## Credits
+
+- The two silent video clips that keep phones awake come from [NoSleep.js](https://github.com/richtr/NoSleep.js) by Rich Tibbett (MIT license).

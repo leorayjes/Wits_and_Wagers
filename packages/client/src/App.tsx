@@ -2,6 +2,7 @@
 import type { GameView, SessionInfo } from '@wits/shared';
 import { useEffect, useState } from 'react';
 import { clearSession, loadSession, saveSession, socket } from './socket';
+import { useScreenWake } from './wake';
 import { ControllerView } from './views/ControllerView';
 import { DisplayView } from './views/DisplayView';
 import { Landing } from './views/Landing';
@@ -12,6 +13,8 @@ export function App() {
   const [view, setView] = useState<GameView | null>(null);
   const [connected, setConnected] = useState(socket.connected);
   const [resuming, setResuming] = useState(() => loadSession() !== null);
+  // Every device in a game stays awake, lobby to final standings (SPEC N-11, N-12).
+  const wake = useScreenWake(session !== null && view !== null);
 
   useEffect(() => {
     const onView = (v: GameView) => setView(v);
@@ -80,6 +83,12 @@ export function App() {
     <>
       {banner}
       {screen}
+      {wake === 'blocked' && (
+        // SPEC N-13: the game still works; this only explains why the screen may lock.
+        <div className="wake-hint" role="status">
+          This screen may go to sleep. Turn off auto-lock for the game.
+        </div>
+      )}
     </>
   );
 }

@@ -931,3 +931,19 @@ button.board-cell:hover {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* ---------- Screen wake (SPEC N-13) ---------- */
+.wake-hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 15;
+  max-width: calc(100% - 1rem);
+  background: #02051c;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
