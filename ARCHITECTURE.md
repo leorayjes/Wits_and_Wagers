@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phase 1 is in progress on `phase-1/core-game`. Every decision below stays **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**.
+**Status:** Phase 1 is merged to `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-15 are Accepted.
 
 ---
 
@@ -94,8 +94,9 @@ packages/
     build.mjs         # esbuild bundle -> dist/index.js
   client/   # React app: role router -> PlayerView | DisplayView | ControllerView
 content/    # built-in question sets (JSON)
-scripts/    # spec trace + commit-message checks (AD-14)
+scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 .githooks/  # pre-commit and commit-msg hooks (AD-14)
+.github/workflows/ci.yml  # CI (AD-15)
 ```
 
 ---
@@ -104,7 +105,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-1 — Dedicated game server is the authority (not the host's browser)
 
-- **Status:** Proposed · **Serves:** G-5, R-3, R-5, N-4, N-5
+- **Status:** Accepted · **Serves:** G-5, R-3, R-5, N-4, N-5
 - **Context:** The brief says "the server (host app) will determine the order". There are two ways to do that: run the game logic in the host's browser, or on a separate server process.
 - **Decision:** A Node.js server holds all game state. The host display and controller are privileged clients of that server, not the authority themselves.
 - **Pros:** Two host devices (display + controller) share one source of truth for free. Players behind home routers or mobile networks connect without peer-to-peer setup. A host refreshing their tab does not end the game. Privacy can be enforced in one trusted place.
@@ -113,7 +114,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-2 — WebSockets via Socket.IO
 
-- **Status:** Proposed · **Serves:** G-5, G-10, N-5, N-6
+- **Status:** Accepted · **Serves:** G-5, G-10, N-5, N-6
 - **Decision:** Use Socket.IO for all real-time messaging, with one Socket.IO room per lobby.
 - **Pros:** Built-in rooms, automatic reconnection, acknowledgement callbacks (used to confirm a buzz on the phone right away), and an HTTP long-polling fallback for restrictive networks.
 - **Cons:** A larger client bundle than raw WebSockets. It uses its own protocol, so clients must also use Socket.IO.
@@ -122,7 +123,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-3 — TypeScript monorepo with a shared package
 
-- **Status:** Proposed · **Serves:** R-1, N-4 (pillar P4)
+- **Status:** Accepted · **Serves:** R-1, N-4 (pillar P4)
 - **Decision:** npm workspaces with `shared`, `server` and `client` packages. Protocol message types and the rules live in `shared`.
 - **Pros:** Server and client cannot disagree about message shapes. The client can run rules locally for instant UI feedback (for example the wager limit) while the server re-checks everything.
 - **Cons:** More build tooling than a single package. The workspace setup takes some care.
@@ -130,7 +131,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-4 — React + Vite single-page client with a role router
 
-- **Status:** Proposed · **Serves:** R-1, N-1, N-2, N-8
+- **Status:** Accepted · **Serves:** R-1, N-1, N-2, N-8
 - **Decision:** One React app built with Vite. After joining, the server returns a role, and the app renders `PlayerView`, `DisplayView` or `ControllerView`.
 - **Pros:** Fulfils "same app, different experience" (R-1). It uses a large ecosystem and fast dev builds, and is easy to make a PWA later.
 - **Cons:** React's runtime is heavier than needed for a buzzer screen. That is acceptable on modern phones.
@@ -138,7 +139,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-5 — Server-side view projection per role
 
-- **Status:** Proposed · **Serves:** R-6, W-6, N-4 (pillar P2)
+- **Status:** Accepted · **Serves:** R-6, W-6, N-4 (pillar P2)
 - **Decision:** The server never broadcasts raw game state. For each connected device it builds a view from `(gameState, role, playerId)` and sends only that. Answers appear only in controller views (and in single-device host mode, behind a reveal toggle). Each player's view includes only their own bet while wagering is open.
 - **Pros:** Privacy holds even if someone opens dev tools. The rule lives in one function that unit tests can cover.
 - **Cons:** More work on every update (one view per device), which is negligible at party scale. Every new field needs a privacy decision.
@@ -146,7 +147,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-6 — Buzz order by server receipt time
 
-- **Status:** Proposed · **Serves:** G-4, G-5, N-7 (pillar P3)
+- **Status:** Accepted · **Serves:** G-4, G-5, N-7 (pillar P3)
 - **Decision:** Buzzers go live when the host presses **Show question**. The server enters `BUZZING` *before* it sends the views that put the question on screen, so the window is already open when the question appears. When a `buzz` arrives in `BUZZING` state, the server stamps it with `process.hrtime.bigint()` and appends it to the order. A duplicate buzz, or one that arrives in any other state (an early buzz), is dropped with no penalty. The server acknowledges each accepted buzz with its position.
 - **Pros:** Simple, impossible to cheat by faking timestamps, and matches the brief. Tying "live" to "shown" means there is no separate arm step for the host to forget.
 - **Cons:** Players with higher network latency (remote play) are at a disadvantage. This is documented as N-7; the host handles it by telling players which address to use, not the app.
@@ -154,7 +155,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-7 — In-memory game state, no database
 
-- **Status:** Proposed · **Serves:** G-1, N-5
+- **Status:** Accepted · **Serves:** G-1, N-5
 - **Decision:** Games live in a server-side `Map<lobbyCode, Game>`. They are deleted after a period of inactivity (e.g. 2 h). Question sets are files.
 - **Pros:** Zero infrastructure and instant reads and writes. It matches the out-of-scope decision not to save game history.
 - **Cons:** A server restart ends every running game. It works on one server instance only, so scaling out would need sticky sessions or a shared store.
@@ -162,7 +163,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-8 — Join codes and session tokens
 
-- **Status:** Proposed · **Serves:** R-2, R-3, R-4, R-7, R-8, N-5
+- **Status:** Accepted · **Serves:** R-2, R-3, R-4, R-7, R-8, N-5
 - **Decision:**
   - The **lobby code** is 4 random digits, unique among active games.
   - The **player limit** is set when the lobby is created (default 5). Only player seats count; host display and controller connections do not. A player who drops keeps their seat, and their token reclaims it.
@@ -175,7 +176,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-9 — Question sets as versioned JSON, validated with a schema
 
-- **Status:** Proposed · **Serves:** C-1–C-7 (pillar P6)
+- **Status:** Accepted · **Serves:** C-1–C-7 (pillar P6)
 - **Decision:** A set is a JSON file containing `schemaVersion`, set metadata, and categories, which hold questions (`id`, `prompt`, `answer`, `value`). Sub-categories (C-8) arrive in Phase 2 as a `schemaVersion` bump: a category may then hold sub-categories, each shaped like a small question set (Anime → Villains). The loader migrates older files forward. It is validated with Zod in `shared` on import and on load. Bonus questions are chosen at game start, not stored in the file.
 - **Pros:** Easy to hand-edit, diff in git and share. One schema covers the starter set, import and export. `schemaVersion` allows migrations later.
 - **Cons:** Editing JSON is unfriendly for non-technical hosts. A CSV import or an in-app editor may come later.
@@ -183,14 +184,14 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-10 — Sound and effects play on host devices
 
-- **Status:** Proposed · **Serves:** G-10, N-3
+- **Status:** Accepted · **Serves:** G-10, N-3
 - **Decision:** Right/Wrong cues play on the display, which reaches the room's speakers or the call's screen-share audio, and optionally on the controller. Players' phones only vibrate (N-6). Audio is unlocked by the host's first tap, because browsers block autoplay.
 - **Pros:** One audio source avoids a dozen phones playing out of sync.
 - **Cons:** Online players depend on the host sharing audio along with the screen.
 
 ### AD-11 — Testing strategy
 
-- **Status:** Proposed · **Serves:** R-6, N-4, G-7–G-9, T-4 (pillars P2, P4)
+- **Status:** Accepted · **Serves:** R-6, N-4, G-7–G-9, T-4 (pillars P2, P4)
 - **Decision:** Vitest unit tests for `shared` rules and for server state transitions and view projection (including privacy tests that assert a player view never contains an answer or another player's bet). Playwright later for multi-browser end-to-end tests (host + 3 players).
 - **Pros:** The riskiest logic (scoring, wagers, privacy) is pure and fast to test.
 - **Cons:** End-to-end tests with several real-time clients are slower and flakier, so they are kept few.
@@ -199,7 +200,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-12 — Self-hosted single process, one port, same origin
 
-- **Status:** Proposed · **Serves:** N-9, N-10, N-3
+- **Status:** Accepted · **Serves:** N-9, N-10, N-3
 - **Context:** Testing and game nights run on the owner's own machine. They are exposed through Cloudflare Tunnel when players are remote or the venue changes. For regular use it moves to an EC2 instance or a machine at home.
 - **Decision:**
   - One Node process serves the built client (static files) **and** Socket.IO on a single HTTP port.
@@ -223,7 +224,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-13 — Join QR code generated on the display, from one resolved join URL
 
-- **Status:** Proposed · **Serves:** R-9, R-10, N-9, N-7
+- **Status:** Accepted · **Serves:** R-9, R-10, N-9, N-7
 - **Context:** At a home game night, scanning a code beats reading out an address. The address must be one that *phones* can reach, and the browser showing the display often can't know it: a display opened at `localhost` would put `localhost` in the QR, which no phone can use.
 - **Decision:**
   - The server works out a single **join URL** and sends it in the display's view. Its priority order:
@@ -246,7 +247,7 @@ scripts/    # spec trace + commit-message checks (AD-14)
 
 ### AD-14 — Spec traceability enforced by git hooks
 
-- **Status:** Proposed · **Serves:** T-1, T-2, T-3, T-4
+- **Status:** Accepted · **Serves:** T-1, T-2, T-3, T-4
 - **Context:** The spec exists so that every change and decision can be checked against intent. Checking by hand gets skipped.
 - **Decision:**
   - `scripts/check-spec.mjs` (`npm run check:spec`) parses SPEC.md's requirement tables and fails on:
@@ -263,10 +264,29 @@ scripts/    # spec trace + commit-message checks (AD-14)
   - No extra dependencies; plain Node scripts that a future CI job can run as-is.
   - Catches drift in both directions: code citing intent that doesn't exist, and intent that nothing delivers.
 - **Cons:**
-  - Client-side hooks can be skipped with `--no-verify`; a CI job is needed to make them binding.
+  - Client-side hooks can be skipped with `--no-verify`. CI (AD-15) re-runs the same checks, so a skipped hook only delays the failure.
   - Parsing Markdown tables with a regex is brittle, so SPEC.md §1 documents the table format the checker relies on.
   - The full check runs on the working tree, not just staged files, and takes a few seconds per commit.
 - **Alternatives:**
   - *husky + lint-staged:* faster staged-only checks, but adds dependencies and still can't do whole-repo trace checks.
   - *CI only:* binding, but feedback comes after the push.
   - *Requirements in YAML instead of Markdown:* more robust to parse, but harder to read and review.
+
+### AD-15 — GitHub Actions CI re-runs every check
+
+- **Status:** Accepted · **Serves:** T-5, T-1–T-4
+- **Context:** The git hooks (AD-14) run on the developer's machine and can be skipped. `main` needs checks that can't be skipped.
+- **Decision:** `.github/workflows/ci.yml` runs on every push and pull request to `main`:
+  - **Checks**, on Ubuntu *and* Windows: `npm ci`, `npm run check` (spec trace, typecheck, lint, format, tests), `npm run build`.
+  - **Spec trailers:** `scripts/check-commits.mjs` applies the commit-message rule to every new commit (the PR's commits, or the push's `before..after` range).
+  - Branch protection on `main` must require these checks for them to block merges. That is a GitHub repository setting, not something the workflow can set.
+- **Pros:**
+  - The same scripts run locally and in CI, so a failure in one reproduces in the other.
+  - The Windows job catches lockfiles missing platform packages (the npm bug in the README) before they reach a developer.
+- **Cons:**
+  - Two operating systems double the CI minutes.
+  - Commits that predate the trailer rule can't be checked retroactively; the check only looks at new commits.
+- **Alternatives:**
+  - *Ubuntu only:* cheaper, but misses Windows-only install breakage.
+  - *A required "Spec:" field in the PR template instead of per commit:* coarser; one PR could hide unmapped commits.
+

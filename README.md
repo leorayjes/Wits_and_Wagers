@@ -92,4 +92,5 @@ Every change maps to a requirement in [SPEC.md](SPEC.md) (T-1–T-4):
   ```
 
   A change with no product effect uses `Spec: none (reason)`.
+- **CI** (GitHub Actions) re-runs all of this on Ubuntu and Windows for every push and pull request to `main`, and checks the `Spec:` line on every new commit (T-5).
 - `npm run check:spec` alone checks that every cited ID exists, every decision and task cites requirements, and every requirement is covered by a TODO task.

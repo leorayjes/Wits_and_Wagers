@@ -12,7 +12,7 @@ This file tracks what's done and what's next. Each task cites the [SPEC.md](SPEC
 
 ## Phase 1 — Core game
 
-Branch: `phase-1/core-game`.
+Merged to `main` on 2026-12-03. The items still open below can be finished later without blocking Phase 2.
 
 ### Scaffolding and tooling
 - [x] npm workspaces: `packages/shared`, `packages/server`, `packages/client`; shared code consumed as TypeScript source (R-1, N-4, AD-3)
@@ -23,6 +23,8 @@ Branch: `phase-1/core-game`.
 - [x] Client connects to its own origin, with no hard-coded server URL (N-9, AD-12)
 - [x] Join URL resolution: `PUBLIC_URL` env → display origin (if not localhost) → that origin's port on the first LAN address; sent in host views (R-9, AD-13)
 - [x] Spec trace check (`npm run check:spec`) and git hooks: pre-commit runs every check, commit-msg requires a `Spec:` trailer (T-1–T-4, AD-14)
+- [x] CI on GitHub Actions: checks on Ubuntu and Windows, plus the `Spec:` line on every new commit (T-5, AD-15)
+- [ ] Protect `main` on GitHub so the CI checks must pass before merging (T-5). This is a repository setting for the owner.
 - [x] README: run locally, join from phones on the same Wi-Fi, expose via `cloudflared tunnel --url`, set `PUBLIC_URL`; tell players which address to use (N-7, N-9, AD-12, AD-13)
 
 ### Shared rules and protocol (`packages/shared`)
@@ -69,6 +71,7 @@ Branch: `phase-1/core-game`.
 
 ### Verification
 - [ ] Manual playtest: one display, one controller, three phones on the same Wi-Fi, all joining by QR (N-3, R-9)
+    - Partial, 2026-12-03: one controller and one phone on Wi-Fi worked. A fuller test is still to do.
 - [ ] Manual playtest: display screen-shared to a Discord call, remote players joining through a Cloudflare quick tunnel (N-3, N-7, N-9)
 
 ## Phase 2 — Content tools
@@ -96,6 +99,7 @@ Branch: `phase-1/core-game`.
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Phase 1 merged to `main`; GitHub Actions CI added; architecture decisions marked Accepted | T-5 |
 | 2026-12-03 | Phase 1 core game on `phase-1/core-game`: server, client, starter set, tests; spec trace check + git hooks | R-1–R-10, G-1–G-13, C-1–C-3, N-1–N-10, T-1–T-4 |
 | 2026-12-03 | Decisions: join QR on the display (AD-13); buzz latency between LAN and tunnel players handled by the host, not the app | R-9, R-10, N-7 |
 | 2026-12-03 | Decisions: buzzers live on Show question, player limit default 5, host is facilitator, sub-categories deferred, self-hosting (AD-12) | G-4, R-7, R-8, C-8, N-9, N-10 |

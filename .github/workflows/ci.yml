@@ -1,0 +1,54 @@
+# Enforces the pre-commit checks on the server side (SPEC T-5; ARCHITECTURE AD-15).
+# Make it binding: GitHub → Settings → Branches → protect `main` → require the
+# "Checks (ubuntu-latest)", "Checks (windows-latest)" and "Spec trailers" status checks.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows too: development happens there, and it catches lockfiles that lost
+        # platform-specific packages (see README → Troubleshooting).
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Spec trace, typecheck, lint, format check, tests.
+      - run: npm run check
+      - run: npm run build
+
+  commit-messages:
+    name: Spec trailers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Every new commit names the requirements it serves
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/check-commits.mjs "$BASE" "$HEAD"
