@@ -1,6 +1,7 @@
 # Enforces the pre-commit checks on the server side (SPEC T-5; ARCHITECTURE AD-15).
 # Make it binding: GitHub → Settings → Branches → protect `main` → require the
-# "Checks (ubuntu-latest)", "Checks (windows-latest)" and "Spec trailers" status checks.
+# "Checks (ubuntu-latest)", "Checks (windows-latest)", "Browser tests" and "Spec trailers"
+# status checks.
 name: CI
 
 on:
@@ -36,6 +37,28 @@ jobs:
       # Spec trace, typecheck, lint, format check, tests.
       - run: npm run check
       - run: npm run build
+
+  e2e:
+    # The built app in a real browser: display, controller and phones (AD-11).
+    name: Browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
 
   commit-messages:
     name: Spec trailers

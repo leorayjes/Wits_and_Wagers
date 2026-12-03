@@ -35,7 +35,7 @@ for (const [n, d] of arch.decisions) {
 // 2. Dangling references in docs and source.
 const files = ['SPEC.md', 'ARCHITECTURE.md', 'TODO.md', 'README.md']
   .filter((f) => existsSync(path.join(ROOT, f)))
-  .concat(sourceFiles('packages'));
+  .concat(sourceFiles('packages'), sourceFiles('e2e'));
 for (const file of files) {
   read(file)
     .split(/\r?\n/)

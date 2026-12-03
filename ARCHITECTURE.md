@@ -202,12 +202,24 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-11 — Testing strategy
 
-- **Status:** Accepted · **Serves:** R-6, N-4, G-7–G-9, T-4 (pillars P2, P4)
-- **Decision:** Vitest unit tests for `shared` rules and for server state transitions and view projection (including privacy tests that assert a player view never contains an answer or another player's bet). Playwright later for multi-browser end-to-end tests (host + 3 players).
-- **Pros:** The riskiest logic (scoring, wagers, privacy) is pure and fast to test.
-- **Cons:** End-to-end tests with several real-time clients are slower and flakier, so they are kept few.
-
----
+- **Status:** Accepted · **Serves:** R-6, N-4, G-7–G-9, T-4, T-5 (pillars P2, P4)
+- **Decision:**
+  - **Unit and socket tests (Vitest, `npm test`):**
+    - covers `shared` rules, the game state machine, the view projector, the question library and the socket layer;
+    - includes privacy tests asserting that no view leaks an answer, a bonus or another player's bet;
+    - runs in about a second, as part of `npm run check` and the pre-commit hook.
+  - **Browser tests (Playwright, `npm run test:e2e`, in `e2e/`):**
+    - builds the app and starts the real production server on its own port, with a throwaway `DATA_DIR`;
+    - drives a display (single-device host) and up to four phones, in separate browser contexts, through whole games: joining by QR link, the controller hand-off, reloads, setup and import/export, bonuses, betting rounds, the #2 queue, and the 15 s Close;
+    - a shared fixture fails any test whose pages log a console error.
+  - The browser tests use the real timers (5 to 15 s), so the suite takes about 20 s. That's too slow for every commit, so it runs in CI (AD-15) rather than in the pre-commit hook.
+  - Locally, `PW_CHANNEL=msedge` (or `chrome`) uses an installed browser instead of downloading Chromium.
+- **Pros:**
+  - The riskiest logic (scoring, wagers, privacy) is pure and fast to test.
+  - The browser suite checks what players actually see, including text other devices must never show.
+- **Cons:**
+  - Browser tests are slower and more timing-sensitive. They wait on state with Playwright's auto-retrying assertions, never fixed sleeps, and get one retry in CI.
+  - Exact scores require turning off the default random bonus (`noBonus()`).
 
 ### AD-12 — Self-hosted single process, one port, same origin
 
@@ -285,10 +297,11 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-15 — GitHub Actions CI re-runs every check
 
-- **Status:** Accepted · **Serves:** T-5, T-1–T-4
+- **Status:** Accepted · **Serves:** T-1–T-5
 - **Context:** The git hooks (AD-14) run on the developer's machine and can be skipped. `main` needs checks that can't be skipped.
 - **Decision:** `.github/workflows/ci.yml` runs on every push and pull request to `main`:
   - **Checks**, on Ubuntu *and* Windows: `npm ci`, `npm run check` (spec trace, typecheck, lint, format, tests), `npm run build`.
+  - **Browser tests**, on Ubuntu with Playwright's Chromium: `npm run test:e2e` (AD-11). The report and traces are uploaded when it fails.
   - **Spec trailers:** `scripts/check-commits.mjs` applies the commit-message rule to every new commit (the PR's commits, or the push's `before..after` range).
   - Branch protection on `main` must require these checks for them to block merges. That is a GitHub repository setting, not something the workflow can set.
 - **Pros:**

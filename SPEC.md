@@ -27,7 +27,7 @@ These keep the mapping from intent to change honest. They are checked by machine
 | T-2 | Every TODO.md task after Phase 0 cites the requirements it delivers, and every ARCHITECTURE.md decision cites the requirements it serves. | Brief | 1 |
 | T-3 | Every commit message names the requirements it serves in a `Spec:` line (for example `Spec: G-4, R-9`). A change with no product effect says `Spec: none (reason)`. | Proposed | 1 |
 | T-4 | The spec checks above, plus typecheck, lint, formatting and tests, run automatically before every commit. | Brief | 1 |
-| T-5 | CI re-runs the same checks, plus the `Spec:` line check on every new commit, for every push and pull request to `main`. A change that fails them does not merge. | Brief | 1 |
+| T-5 | CI re-runs the same checks, plus the `Spec:` line check on every new commit and the browser test suite, for every push and pull request to `main`. A change that fails them does not merge. | Brief, Proposed (browser tests in CI) | 1 |
 
 ---
 

@@ -1,0 +1,93 @@
+// Wagering in real browsers (SPEC W-1 to W-13, G-9, G-14 to G-16).
+import { expect, test, type Table } from './fixtures';
+
+/** Three players with 500 points each, wagering on with a 10 s timer. */
+async function wageringGame(game: Table, steals: boolean) {
+  await game.setChecked(/^Steals/, steals);
+  await game.setChecked(/^Wagering/, true);
+  await game.panel.locator('select').first().selectOption('10');
+  await expect(game.panel.locator('select').first()).toHaveValue('10');
+  await game.noBonus(); // exact caps and scores below
+  for (const name of ['Ann', 'Bob', 'Cat']) await game.join(name);
+  await game.start();
+  await game.givePoints({ Ann: 500, Bob: 500, Cat: 500 });
+}
+
+test('the queue settles #2, bets lock, the timer closes betting, and the steal is capped (G-16, W-1 to W-13)', async ({
+  game,
+}) => {
+  await wageringGame(game, true);
+  await game.pick(6); // Science 400: bet cap 200
+  await game.show();
+  await game.buzz('Ann');
+  await expect(game.display.locator('.question-status')).toContainText('Queue open for #2');
+  await expect(game.panel.getByRole('button', { name: /close question/i })).toHaveCount(0); // G-15
+
+  await game.phones
+    .Bob!.getByRole('button', { name: /queue open for #2/i })
+    .dispatchEvent('pointerdown');
+  const bob = game.phones.Bob!;
+  await expect(bob.locator('.wager-form')).toBeVisible();
+  await expect(game.phones.Cat!.locator('.buzzer-live')).toHaveCount(0); // queue closed
+
+  await bob.getByRole('button', { name: 'Wrong' }).click();
+  await bob.getByRole('button', { name: 'Max' }).click();
+  await bob.getByRole('button', { name: 'Place bet (final)' }).click();
+  await expect(bob.locator('.wager-locked')).toContainText('200 on Wrong');
+  await expect(bob.locator('.wager-form')).toHaveCount(0); // final (W-13)
+
+  // Nobody else sees the bet while betting is open (W-6).
+  await expect(game.display.locator('.question-status')).toContainText('1 / 2 in');
+  for (const page of [game.display, game.phones.Ann!, game.phones.Cat!]) {
+    await expect(page.locator('body')).not.toContainText('200 on Wrong');
+  }
+
+  // Cat never bets: the 10 s timer closes betting, and Cat's stake is 0 (W-7, W-12).
+  await expect(game.panel.getByRole('button', { name: 'Wrong' })).toBeVisible({ timeout: 15_000 });
+  await game.judge(false); // Ann wrong: Bob's bet wins +200
+  await expect(game.display.locator('.settlement')).toContainText('Bob bet 200 on Wrong');
+  await expect(bob.locator('.my-result')).toContainText('+200');
+  await expect(game.panel.getByText('Bob is answering')).toBeVisible();
+  await game.judge(true); // the one steal pays 400 − 200 (W-10)
+  await game.expectScores({ Ann: 500, Bob: 900, Cat: 500 });
+});
+
+test('with no second buzz, betting opens after 5 s and a miss ends the question (G-9, G-16)', async ({
+  game,
+}) => {
+  await wageringGame(game, true);
+  await game.pick(7);
+  await game.show();
+  await game.buzz('Cat');
+  await expect(game.phones.Ann!.locator('.wager-form')).toBeVisible({ timeout: 10_000 });
+  await expect(game.phones.Bob!.locator('.buzzer-live')).toHaveCount(0);
+  await game.phones.Ann!.getByRole('button', { name: 'Pass' }).click();
+  await game.phones.Bob!.getByRole('button', { name: 'Pass' }).click();
+  await game.judge(false);
+  await expect(game.display.locator('.board-head').first()).toBeVisible();
+  await game.expectScores({ Ann: 500, Bob: 500, Cat: 500 });
+});
+
+test('steals off: betting opens at the first buzz; a 0 bet and Pass both pass (G-14, W-3, W-7)', async ({
+  game,
+}) => {
+  await wageringGame(game, false);
+  await game.pick(6);
+  await game.show();
+  await game.buzz('Ann');
+  const bob = game.phones.Bob!;
+  const cat = game.phones.Cat!;
+  await expect(bob.locator('.wager-form')).toBeVisible();
+  await expect(cat.locator('.wager-form')).toBeVisible();
+
+  await bob.locator('.wager-form input[type=range]').fill('0');
+  await bob.getByRole('button', { name: 'Bet 0 (pass)' }).click();
+  await expect(bob.getByText('You passed')).toBeVisible();
+  await cat.getByRole('button', { name: 'Pass' }).click();
+
+  // Everyone is in, so betting closes at once (W-7).
+  await expect(game.panel.getByRole('button', { name: 'Right' })).toBeVisible();
+  await game.judge(false); // steals off: the question ends
+  await expect(game.display.locator('.board-head').first()).toBeVisible();
+  await game.expectScores({ Ann: 500, Bob: 500, Cat: 500 });
+});

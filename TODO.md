@@ -24,7 +24,7 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 - [x] Join URL resolution: `PUBLIC_URL` env → display origin (if not localhost) → that origin's port on the first LAN address; sent in host views (R-9, AD-13)
 - [x] Spec trace check (`npm run check:spec`) and git hooks: pre-commit runs every check, commit-msg requires a `Spec:` trailer (T-1–T-4, AD-14)
 - [x] CI on GitHub Actions: checks on Ubuntu and Windows, plus the `Spec:` line on every new commit (T-5, AD-15)
-- [ ] Protect `main` on GitHub so the CI checks must pass before merging (T-5). This is a repository setting for the owner.
+- [ ] Protect `main` on GitHub so the CI checks (including **Browser tests**) must pass before merging (T-5). This is a repository setting for the owner.
 - [x] README: run locally, join from phones on the same Wi-Fi, expose via `cloudflared tunnel --url`, set `PUBLIC_URL`; tell players which address to use (N-7, N-9, AD-12, AD-13)
 
 ### Shared rules and protocol (`packages/shared`)
@@ -64,7 +64,8 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 - [x] Right/Wrong sounds (Web Audio) and screen flash on the display; audio unlocked on first tap (G-10, AD-10)
 - [x] Jeopardy-style theme: blue grid, gold values (N-8)
 - [x] Browser smoke test at phone and TV sizes: join by link, lobby, board, select, show, buzz, steal, controller hand-off; no console errors (N-1, N-8, G-3–G-9, R-3, R-9). Run by hand with Playwright + Edge on 2026-12-03.
-- [ ] Automate the browser smoke test as a committed Playwright suite (N-1, G-4, AD-11)
+- [x] Automate the browser smoke tests as a committed Playwright suite (`e2e/`, `npm run test:e2e`): 9 tests covering QR join, one steal, controller hand-off, reloads, the 15 s Close, import/export/delete, sub-category columns, bonuses, betting rounds, the #2 queue and passing; fails on any console error (N-1, N-5, R-3, R-9, G-3–G-16, C-4–C-11, W-1–W-13, AD-11)
+- [x] Browser tests job in CI (Ubuntu, Chromium), with the report uploaded on failure (T-5, AD-15)
 
 ### Content
 - [x] Starter question set: 6 categories × 5 values (C-3)
@@ -151,6 +152,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Automated browser tests (Playwright) locally and in CI | T-5 |
 | 2026-12-03 | Phase 3 merged to `main`; AD-18 Accepted | W-1–W-13, G-14–G-16 |
 | 2026-12-03 | Queue wording instead of "steal"; a 0 bet is a pass; Close only after 15 s with no buzz | G-15, G-16, W-3 |
 | 2026-12-03 | Phase 3 revised: one steal, betting waits for #2, bets final, judged questions can't be closed | G-9, G-15, G-16, W-1, W-2, W-7, W-13 |

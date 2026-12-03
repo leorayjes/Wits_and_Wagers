@@ -1,0 +1,145 @@
+// Shared harness for the browser tests (ARCHITECTURE AD-11).
+// `game` opens a display (single-device host) and any number of phones against the real
+// server, and fails the test if any page logs a console error.
+import { type Browser, type Locator, type Page, test as base, expect } from '@playwright/test';
+
+export { expect };
+
+const TV = { width: 1280, height: 800 };
+const PHONE = { width: 390, height: 844 };
+
+export class Table {
+  readonly phones: Record<string, Page> = {};
+  code = '';
+
+  constructor(
+    private readonly open: (
+      name: string,
+      viewport: { width: number; height: number },
+    ) => Promise<Page>,
+    readonly display: Page,
+  ) {}
+
+  /** Single-device host controls, shown beside the board (SPEC R-5). */
+  get panel(): Locator {
+    return this.display.locator('.display-controls');
+  }
+
+  /** Creates a game from the landing page; the display becomes the host. */
+  async create(): Promise<void> {
+    await this.display.goto('/');
+    await this.display.getByText('Hosting a game? Start here').click();
+    await this.display.getByRole('button', { name: 'Create game' }).click();
+    await expect(this.display.locator('.join-code')).toHaveText(/^\d{4}$/);
+    this.code = (await this.display.locator('.join-code').textContent())!.trim();
+  }
+
+  /** A phone opens the QR link (code pre-filled) and joins by name (SPEC R-9). */
+  async join(name: string): Promise<Page> {
+    const phone = await this.open(name, PHONE);
+    await phone.goto(`/?code=${this.code}`);
+    await expect(phone.getByPlaceholder('1234')).toHaveValue(this.code);
+    await phone.getByPlaceholder('Name').fill(name);
+    await phone.getByRole('button', { name: 'Join' }).click();
+    await expect(phone.getByText('Waiting for the host')).toBeVisible();
+    this.phones[name] = phone;
+    return phone;
+  }
+
+  /** Setup checkboxes reflect the server's state, so click and wait for it to agree. */
+  async setChecked(label: RegExp, checked: boolean): Promise<void> {
+    const box = this.panel.getByLabel(label);
+    if ((await box.isChecked()) !== checked) await box.click();
+    await expect(box).toBeChecked({ checked });
+  }
+
+  /** New games get one random bonus by default (C-6); turn it off where scores are exact. */
+  async noBonus(): Promise<void> {
+    const count = this.panel.locator('.stepper-value');
+    while ((await count.textContent())?.trim() !== '0') {
+      const before = (await count.textContent())!.trim();
+      await this.panel.getByRole('button', { name: 'Fewer bonus questions' }).click();
+      await expect(count).not.toHaveText(before);
+    }
+  }
+
+  async start(): Promise<void> {
+    await this.panel.getByRole('button', { name: 'Start game' }).click();
+    await expect(this.display.locator('.board-head').first()).toBeVisible();
+  }
+
+  /** Adds points through the host's manual score correction (SPEC G-12). */
+  async givePoints(points: Record<string, number>): Promise<void> {
+    const adjust = this.panel.locator('details.adjust');
+    if (!(await adjust.getAttribute('open'))) await adjust.locator('summary').click();
+    for (const [name, amount] of Object.entries(points)) {
+      const row = adjust.locator('li', { hasText: name });
+      for (let i = 0; i < amount / 100; i++) {
+        await row.getByRole('button', { name: '+100' }).click();
+        await expect(row.locator('strong')).toHaveText(String((i + 1) * 100));
+      }
+    }
+  }
+
+  /** Board cells in reading order: row 1 holds the 200s, row 2 the 400s, and so on. */
+  async pick(cell: number): Promise<void> {
+    await this.display.locator('button.board-cell').nth(cell).click();
+    await expect(this.panel.getByRole('button', { name: 'Show question' })).toBeVisible();
+  }
+
+  async show(): Promise<void> {
+    await this.panel.getByRole('button', { name: 'Show question' }).click();
+    await expect(this.display.locator('.question-prompt')).toBeVisible();
+  }
+
+  async buzz(name: string): Promise<void> {
+    const buzzer = this.phones[name]!.locator('.buzzer-live');
+    await expect(buzzer).toBeVisible();
+    await buzzer.dispatchEvent('pointerdown');
+  }
+
+  async judge(correct: boolean): Promise<void> {
+    await this.panel.getByRole('button', { name: correct ? 'Right' : 'Wrong' }).click();
+  }
+
+  async scores(): Promise<Record<string, number>> {
+    const chips = await this.display.locator('.score-chip').all();
+    const out: Record<string, number> = {};
+    for (const chip of chips) {
+      const name = (await chip.locator('.score-name').textContent())!.trim();
+      out[name] = Number((await chip.locator('.score-value').textContent())!.replace(/\D/g, ''));
+    }
+    return out;
+  }
+
+  async expectScores(expected: Record<string, number>): Promise<void> {
+    await expect.poll(() => this.scores()).toEqual(expected);
+  }
+}
+
+export const test = base.extend<{ game: Table }>({
+  game: async ({ browser }: { browser: Browser }, use) => {
+    const errors: string[] = [];
+    const contexts: Awaited<ReturnType<Browser['newContext']>>[] = [];
+    const open = async (name: string, viewport: { width: number; height: number }) => {
+      const context = await browser.newContext({
+        viewport,
+        hasTouch: viewport.width < 600,
+        acceptDownloads: true,
+      });
+      contexts.push(context);
+      const page = await context.newPage();
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(`${name}: ${m.text()}`);
+      });
+      page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+      page.on('dialog', (d) => void d.accept());
+      return page;
+    };
+    const table = new Table(open, await open('display', TV));
+    await table.create();
+    await use(table);
+    for (const context of contexts) await context.close();
+    expect(errors, 'console errors').toEqual([]);
+  },
+});
