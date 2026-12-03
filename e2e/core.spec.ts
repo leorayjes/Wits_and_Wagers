@@ -48,7 +48,9 @@ test('a second device becomes the controller; the shared screen loses the answer
   await controller.getByText('Hosting a game? Start here').click();
   await controller.getByPlaceholder('ABCD2345').fill(hostCode);
   await controller.getByRole('button', { name: 'Join as controller' }).click();
-  await expect(controller.getByText('Controller')).toBeVisible();
+  await expect(
+    controller.locator('.controller').getByText('Controller', { exact: true }),
+  ).toBeVisible();
   await expect(game.panel).toHaveCount(0); // display-only now
 
   await controller.getByRole('button', { name: 'Start game' }).click();

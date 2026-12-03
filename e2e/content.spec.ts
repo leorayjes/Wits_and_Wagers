@@ -44,7 +44,7 @@ test('imports, exports, mixes in a sub-category column, and reveals a bonus (C-4
   await game.setChecked(/^Birds \(/, true);
   const imported = game.panel.locator('details', { hasText: set.name });
   await imported.locator('summary').click();
-  await game.setChecked(/^Colors \(/, true);
+  await game.setChecked(/^Colors \(/, true, imported); // other runs' imports share the name
   await expect(game.panel.getByText('2 / 8')).toBeVisible();
 
   // Every question a bonus, worth 3× (C-6).

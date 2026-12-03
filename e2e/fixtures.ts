@@ -46,9 +46,12 @@ export class Table {
     return phone;
   }
 
-  /** Setup checkboxes reflect the server's state, so click and wait for it to agree. */
-  async setChecked(label: RegExp, checked: boolean): Promise<void> {
-    const box = this.panel.getByLabel(label);
+  /**
+   * Setup checkboxes reflect the server's state, so click and wait for it to agree. `within`
+   * narrows the search, e.g. to one question set, since sets can share category names.
+   */
+  async setChecked(label: RegExp, checked: boolean, within: Locator = this.panel): Promise<void> {
+    const box = within.getByLabel(label);
     if ((await box.isChecked()) !== checked) await box.click();
     await expect(box).toBeChecked({ checked });
   }
