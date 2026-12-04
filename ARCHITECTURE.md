@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-25 are Accepted; AD-26 is Proposed.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs and editor locks on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-26 are Accepted.
 
 ---
 
@@ -577,7 +577,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-26 — A set open in the editor is locked to one socket, and saves check a revision
 
-- **Status:** Proposed · **Serves:** C-14, C-13, C-12
+- **Status:** Accepted · **Serves:** C-14, C-13, C-12
 - **Context:** AD-22 saves a whole set at a time, so if two hosts (in one game after a hand-over, or in two games on one server) edit the same imported set, the second save silently replaces the first.
 - **Decision:**
   - **Opening (C-14):** **Edit** on an imported set sends `host:editSet { setId }` instead of `host:exportSet`. It goes through the `holder()` check (C-12), takes the set's lock and returns the set's JSON and its `revision`. If another socket holds the lock, it is refused. **Copy** of a built-in set still uses `host:exportSet`: the copy is a new set, so nothing is locked.

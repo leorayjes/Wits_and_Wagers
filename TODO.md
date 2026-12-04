@@ -227,7 +227,7 @@ Merged to `main` on 2026-12-03 from `feature/approve-handover` (AD-25).
 
 ### Protect editor saves
 
-On `feature/edit-lock` (AD-26).
+Merged to `main` on 2026-12-03 from `feature/edit-lock` (AD-26).
 
 - [x] `EditLocks`: one set per socket, server-wide; released on save, close, disconnect or losing the controls (C-14)
 - [x] `host:editSet` opens an imported set with its lock and revision; `host:closeEditor`; delete and save over a set locked by another socket are refused (C-14, C-12)
@@ -247,6 +247,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Editor locks merged to `main`; AD-26 Accepted | C-14 |
 | 2026-12-03 | Sets open in the editor are locked to one device; saves check the set hasn't changed, on `feature/edit-lock` | C-14 |
 | 2026-12-03 | Approved hand-overs merged to `main`; AD-25 Accepted | R-13 |
 | 2026-12-03 | Hand-overs need the holder's approval; the two-minute window is gone, on `feature/approve-handover` | R-13, R-11 |
