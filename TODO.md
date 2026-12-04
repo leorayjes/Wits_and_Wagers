@@ -247,6 +247,17 @@ Merged to `main` on 2026-12-04 from `feature/full-screen-editor` (AD-27).
 - [x] Tests: browser tests find the editor over the whole screen, Save in view after scrolling a long set, an error mark in the outline, and a hand-over request answered over the editor; 24/24 browser tests, the new ones 30/30 on repeat (C-15, R-13)
 - [x] README: the editor opens over the whole screen (C-15)
 
+### Fairer question reuse
+
+On `feature/play-history` (AD-28).
+
+- [ ] `PlayHistory`: question id → when last shown; loads and saves `played.json` in `DATA_DIR`, one write at a time via a temporary file; a missing or unreadable file starts empty (G-20)
+- [ ] Games record a question when it is shown; the per-lobby `playedBefore` set goes (G-20, G-19)
+- [ ] `buildBoard` reuses the question shown longest ago when a value runs out; `repeatColumns` reads the server's history (G-20, G-19)
+- [ ] Deleting a set forgets its questions' history (G-20, C-11)
+- [ ] Tests: board unit tests for oldest-first reuse; history tests for save, reload and a bad file; game and socket tests for recording on show, a new lobby avoiding questions from an earlier one, and forgetting on delete (G-20, G-19)
+- [ ] README and hosting guide: `DATA_DIR` also holds the play history (G-20)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -258,6 +269,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Fairer question reuse planned | G-20 |
 | 2026-12-04 | Full-screen editor merged to `main`; AD-27 Accepted | C-15 |
 | 2026-12-03 | The question editor opens over the whole screen, with a fixed bar, a category grid and an outline, on `feature/full-screen-editor` | C-15 |
 | 2026-12-03 | Full-screen editor planned | C-15 |

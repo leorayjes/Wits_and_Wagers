@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks and the full-screen editor on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-27 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks and the full-screen editor on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-27 are Accepted; AD-28 is Proposed.
 
 ---
 
@@ -471,8 +471,8 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Status:** Accepted · **Serves:** G-18, G-19
 - **Decision:**
   - **Restart:** the `restart` host action (**Play again** after game over, or **Restart** mid-game after a confirm) keeps players and setup and resets scores. It drops the board, the current question and any bets, and returns to `LOBBY`.
-  - **History:** before resetting, it adds every question played, plus a question that was on screen, to the game's `playedBefore` set, which lives as long as the lobby.
-  - **Picking:** `buildBoard(sources, setup, random, playedBefore)` picks, for each column and value, at random among unplayed candidates. Only when a value has none left does it pick among all of them.
+  - **History:** the server's play history (AD-28, which replaced a `playedBefore` set that lived as long as the lobby and was filled at restart).
+  - **Picking:** `buildBoard` picks, for each column and value, at random among unplayed candidates. Only when a value has none left does it reuse one: the one shown longest ago (AD-28; it used to be a random played one).
   - **Warning:** in the lobby, `repeatColumns()` (via `columnsThatRepeat`) names the setup columns that will repeat. Host views carry it, and setup shows "some questions will repeat in: …".
   - `lastJudgement` and `lastSettlement` keep counting across restarts, so effects don't replay on screens that are already open.
 - **Pros:**
@@ -480,8 +480,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - No change to the question-set format.
   - The host sees in advance where repeats will happen.
 - **Cons:**
-  - The history lives in memory, so it's lost with the lobby (AD-7). A new lobby can repeat questions.
-  - Reused questions are picked at random among played ones, not least-recently-played.
+  - The history lived in memory and was lost with the lobby, and reuse was random among played questions. AD-28 fixes both.
 
 ### AD-22 — The question editor edits a draft and saves through import validation
 
@@ -617,3 +616,27 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *A native `<dialog>` opened with `showModal()`:* the browser's top layer would cover the hand-over request and the reconnect banner too.
   - *A separate page or route:* the app has no router, and leaving the host view would drop its socket listeners and setup state.
   - *A wider side panel while editing:* still shares the screen with the board, and a phone controller gains nothing.
+
+### AD-28 — The server keeps a play history on disk, and reuse picks the question shown longest ago
+
+- **Status:** Proposed · **Serves:** G-20, G-19
+- **Context:** AD-21 kept played questions in a per-lobby set, filled at restart, and reused a random played question when a value ran out. A new lobby forgot everything, and reuse could pick the question played a minute ago over one from last week.
+- **Decision:**
+  - **History:** `PlayHistory` (`packages/server/src/history.ts`) maps a namespaced question id (`set/question`) to when it was last shown, in ms. It is server-wide, like the library (AD-16), and saved as `played.json` in `DATA_DIR`, next to `question-sets/`, so it outlives lobbies and restarts (AD-7 still holds for games).
+  - **Recording:** a game records a question when the host shows it (G-3), not at restart. A question picked and put back unseen isn't recorded; a game that ends without a restart still counts.
+  - **Picking:** `buildBoard(sources, setup, random, lastShown)` takes the history as a read-only map. For each column and value it picks at random among questions never shown. If there are none, it takes the one shown longest ago, with ties broken at random. It stays pure (AD-17).
+  - **Warning:** `repeatColumns()` reads the same history, so a new lobby also warns where questions will repeat.
+  - **Saving:** writes run one at a time, each to a temporary file that then replaces `played.json`, so a crash can't leave half a file. A missing file is an empty history. An unreadable one is logged and replaced at the next write: losing the history only makes repeats likelier.
+  - **Forgetting:** deleting a set (C-11) drops its questions' entries. Nothing else expires.
+- **Pros:**
+  - Fair reuse: every question comes round before any comes round twice.
+  - Survives the lobby and the server restarting, with no new storage beyond one small file on the existing volume (AD-23).
+  - Game code stays synchronous: recording updates memory at once and saves in the background.
+- **Cons:**
+  - The history belongs to the server, not to a group. Two groups sharing a server share it, so each also avoids what the other has seen. That only changes which questions come first.
+  - There is no reset in the app; deleting `played.json` resets it.
+  - Editing a question's text keeps its id, so it still counts as played.
+- **Alternatives:**
+  - *History per host device, in browser storage:* lost on a new device or after a hand-over, and the server would have to trust a list from the client.
+  - *Keep the per-lobby set, but order reuse by time:* fair within a lobby, but a new lobby would still start from nothing.
+  - *A full log of every game:* more than the board needs.

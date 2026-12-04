@@ -103,7 +103,8 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-16 | With steals on and wagering on, the buzz order is settled before betting. After the first buzz the queue for #2 is open; it closes at the second buzz, or when the queue window (G-17) runs out with nobody buzzing second. Betting opens when the queue closes, and no buzzes count after that. Screens describe this as the queue being open or closed, not as a steal, because #2 only answers if #1 is wrong. | Brief | 3 |
 | G-17 | In setup the host sets the queue window (default 5 s, from 2 to 15 s) and the close delay (default 15 s, from 5 to 60 s). | Brief (settings, defaults), Proposed (ranges) | 4 |
 | G-18 | The host can start again with the same players and settings: **Play again** on the final standings, and **Restart** during a game after a confirmation. Scores reset and the game goes back to the lobby. | Brief | 4 |
-| G-19 | A replay picks different questions. Questions already played in this lobby are avoided while unplayed ones remain. Where a column has run out, it reuses earlier questions, and the setup screen says so. | Brief (different questions), Proposed (reuse when out) | 4 |
+| G-19 | A replay picks different questions. Questions already played are avoided while unplayed ones remain (G-20). Where a column has run out, it reuses earlier questions, and the setup screen says so. | Brief (different questions), Proposed (reuse when out) | 4 |
+| G-20 | The server remembers when each question was last shown, across lobbies and server restarts, so a new lobby avoids questions played in earlier ones too. Where a point value in a column has no unplayed question left, the board reuses the one shown longest ago. Deleting a set forgets its questions. | Brief (fairer reuse; keep the history after the lobby ends) | 6 |
 
 ---
 
@@ -198,7 +199,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
-| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor | R-13, C-14, C-15 |
+| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse | R-13, C-14, C-15, G-20 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 
@@ -213,6 +214,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-04 | Whose play history decides which questions a replay avoids? | The server's, kept on disk with the question sets, so it outlives lobbies and restarts. When a value runs out, reuse the question shown longest ago. | G-20 |
 | 2026-12-03 | Where should the question editor live? | Over the whole screen while it is open, instead of in the setup panel, with Save and Cancel always in view. | C-15 |
 | 2026-12-03 | How should two hosts editing the same imported set be handled? | Lock the set to the device editing it; others can't open or delete it until it is saved or closed. A save also checks that the set hasn't changed, covering a lock lost to a disconnect. | C-14 |
 | 2026-12-03 | Should the holder approve each hand-over, instead of a two-minute window? | Yes, while the holder is connected. A holder that has dropped can still be replaced with the code alone, so a game can't get stuck. | R-11, R-13 |
