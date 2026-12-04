@@ -96,6 +96,8 @@ packages/
     src/project.ts    # per-role views — the privacy boundary (AD-5)
     src/app.ts        # HTTP + Socket.IO wiring
     src/joinUrl.ts    # join-QR addresses and the best guess (AD-13, AD-31)
+    src/stats.ts      # per-game stats tally (AD-32)
+    src/awards.ts     # end-of-game cards and awards (AD-32)
     build.mjs         # esbuild bundle -> dist/index.js
   client/   # React app: role router -> PlayerView | DisplayView | ControllerView
     src/wake.ts       # keeps screens awake during a game (AD-19)
@@ -705,3 +707,24 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *The host types any address:* covers every case, but a typo makes the QR useless, and it brings back the setup step AD-13 avoided.
   - *Remember the pick across lobbies, or on disk:* survives a new lobby, but adapter addresses change with the network and the DHCP lease, and lobbies on one server can be reached in different ways.
   - *Have a phone test which addresses work:* the phone has to reach the server before it can test anything, which is the problem being solved.
+
+### AD-32 — A per-game stats tally on the server, turned into cards and awards at the end
+
+- **Status:** Proposed · **Serves:** G-22, G-23, G-24, G-25, G-26, G-13
+- **Context:** The end-of-game cards and awards need to know what happened during the game: who buzzed first and how fast, who answered right in which category, who stole from whom, and who bet what on whom. The game only keeps scores and the current question; everything else is forgotten when the question ends.
+- **Decision:**
+  - **Tally:** each game keeps a `GameStats` tally per player, in memory with the game (AD-7). The game updates it as things happen: each buzz (its position, and milliseconds since the question appeared, on the game's clock), each judged answer (its category, the points it earned, and for a steal, whose miss it followed), each settled bet including passes, each host score correction, every player's place after each score change, and joins after the start. **Play again** and **Restart** clear it.
+  - **Cards and awards:** a pure function turns the tally, the players and the setup into cards. The awards are a list of definitions in the spec's order; each picks its winners from a figure, ties share, steal awards are skipped with steals off, and the per-player cap and the fallback (G-25, G-26) are applied as the list is walked. Results are built when views are sent at the end of a game, so a host correction to a final score updates them.
+  - **Views:** at the end of a game, views carry `results`. Host views (display, display-only, controller) get every card; a player's view gets only that player's card (P2).
+  - **Screens:** the display shows the cards in standing order, left to right, wrapping onto more rows. A phone shows its own card above the standings. The controller lists every card; the single-device side panel doesn't repeat what the display beside it shows.
+- **Pros:**
+  - Counters per player are small and fast, and they reset with the game.
+  - Awards are pure and table-driven, so each one is tested on its own and the list can change without touching the game.
+  - Phones never receive anyone else's bets or stats.
+- **Cons:**
+  - A stat that isn't tallied can't be worked out later; a new award may need a new counter.
+  - Points by category are counted as they are won; a host correction changes the score, not the category totals.
+- **Alternatives:**
+  - *Keep a full event log and work out stats at the end:* more flexible, but more memory and code for the same cards.
+  - *Send the raw stats to every device and build cards in the browser:* phones would receive everyone's bets.
+  - *Save stats across games:* needs a database, which is out of scope.

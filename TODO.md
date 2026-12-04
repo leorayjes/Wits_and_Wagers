@@ -292,7 +292,7 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 
 ### Stats cards and awards
 
-Planned; not started.
+On `feature/awards` (AD-32).
 
 - [ ] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, host corrections, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
 - [ ] Stats cards built when the game ends, with steal and betting stats only when those settings are on (G-22)
@@ -311,6 +311,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Stats tally and awards planned (AD-32) | G-22, G-25 |
 | 2026-12-04 | End-of-game stats cards and awards specified; CSV import and restart safety dropped | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Join address picker merged to `main`; AD-31 Accepted | R-14 |
 | 2026-12-04 | The lobby lists the server's addresses, labeled by adapter; the host's pick goes in every screen's QR, on `feature/join-address-picker` | R-14, R-9 |
