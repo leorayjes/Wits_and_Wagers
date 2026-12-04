@@ -2,6 +2,9 @@
 // Pure: randomness is passed in, so tests can fix it.
 import type { Question } from './questions';
 import {
+  DEFAULT_AWARDS_PER_PLAYER,
+  MAX_AWARDS_PER_PLAYER,
+  MIN_AWARDS_PER_PLAYER,
   DEFAULT_BONUS_COUNT,
   DEFAULT_CLOSE_SECONDS,
   DEFAULT_QUEUE_SECONDS,
@@ -33,6 +36,8 @@ export interface GameSetup {
   queueSeconds: number;
   /** SPEC G-15, G-17: how long an unbuzzed question waits before the host may close it. */
   closeSeconds: number;
+  /** SPEC G-25: the most end-of-game awards one player can get. */
+  awardsPerPlayer: number;
 }
 
 /** Everything in a new lobby's setup except the columns. */
@@ -44,6 +49,7 @@ export const DEFAULT_SETUP_OPTIONS = {
   wagerSeconds: DEFAULT_WAGER_SECONDS,
   queueSeconds: DEFAULT_QUEUE_SECONDS,
   closeSeconds: DEFAULT_CLOSE_SECONDS,
+  awardsPerPlayer: DEFAULT_AWARDS_PER_PLAYER,
 } as const;
 
 /** One column's candidate questions, already namespaced so ids are unique across sets. */
@@ -109,6 +115,9 @@ export function setupProblem(setup: GameSetup, forStart = false): string | null 
   }
   if (!inRange(setup.closeSeconds, MIN_CLOSE_SECONDS, MAX_CLOSE_SECONDS)) {
     return `The close delay must be ${MIN_CLOSE_SECONDS} to ${MAX_CLOSE_SECONDS} seconds.`;
+  }
+  if (!inRange(setup.awardsPerPlayer, MIN_AWARDS_PER_PLAYER, MAX_AWARDS_PER_PLAYER)) {
+    return `Awards per player must be ${MIN_AWARDS_PER_PLAYER} to ${MAX_AWARDS_PER_PLAYER}.`;
   }
   return null;
 }

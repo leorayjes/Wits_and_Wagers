@@ -1,7 +1,9 @@
 // Lobby setup: categories from any set, game rules, bonus rules, and the question library
-// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, G-17, W-9, W-12).
+// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, G-17, G-25, W-9, W-12).
 import type { CatalogSet, GameSetup as Setup, HostAction } from '@wits/shared';
 import {
+  MAX_AWARDS_PER_PLAYER,
+  MIN_AWARDS_PER_PLAYER,
   MAX_BOARD_COLUMNS,
   MAX_CLOSE_SECONDS,
   MAX_QUEUE_SECONDS,
@@ -277,6 +279,25 @@ export function GameSetup({
                 {n} seconds
               </option>
             ))}
+        </select>
+      </label>
+      <label className="row">
+        <span>
+          Awards per player <span className="muted">— at the end of the game</span>
+        </span>
+        <select
+          value={setup.awardsPerPlayer}
+          disabled={disabled}
+          onChange={(e) => save({ awardsPerPlayer: Number(e.target.value) })}
+        >
+          {Array.from(
+            { length: MAX_AWARDS_PER_PLAYER - MIN_AWARDS_PER_PLAYER + 1 },
+            (_, i) => MIN_AWARDS_PER_PLAYER + i,
+          ).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
         </select>
       </label>
 

@@ -10,6 +10,7 @@ import { GameSetup } from './GameSetup';
 import { JoinAddressPicker } from './JoinQr';
 import { AnswerReveal, BuzzOrder } from './QuestionParts';
 import { Standings } from './Standings';
+import { FinalResults } from './StatsCards';
 import { Countdown } from './Wagering';
 
 export function HostControls({ view, showBoard }: { view: GameView; showBoard: boolean }) {
@@ -192,6 +193,8 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
           <button className="primary big" disabled={busy} onClick={() => act({ type: 'restart' })}>
             Play again
           </button>
+          {/* The controller shows every card; beside the display they'd be shown twice (G-23). */}
+          {showBoard && view.results && <FinalResults cards={view.results.cards} />}
         </>
       );
       break;

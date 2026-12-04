@@ -241,6 +241,7 @@ describe('lobby setup (C-5, C-6, C-9, C-11)', () => {
       wagerSeconds: 20,
       queueSeconds: 5,
       closeSeconds: 15,
+      awardsPerPlayer: 3,
     }) as const;
 
   it('accepts known columns and bonus settings in the lobby', () => {
@@ -311,6 +312,7 @@ describe('empty setup (C-5)', () => {
         wagerSeconds: 20,
         queueSeconds: 5,
         closeSeconds: 15,
+        awardsPerPlayer: 3,
       }).ok,
     ).toBe(true);
     const r = game.hostAction({ type: 'start' });
@@ -363,6 +365,7 @@ describe('timing settings (G-15, G-16, G-17)', () => {
       wagerSeconds: 20,
       queueSeconds: 30,
       closeSeconds: 15,
+      awardsPerPlayer: 3,
     });
     expect(!r.ok && r.message).toMatch(/queue window/);
   });

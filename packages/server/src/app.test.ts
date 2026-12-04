@@ -121,6 +121,7 @@ describe('socket flow', () => {
       wagerSeconds: 20,
       queueSeconds: 5,
       closeSeconds: 15,
+      awardsPerPlayer: 3,
     });
     expect((await host.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(true);
     await host.socket.emitWithAck('host:action', { type: 'select', questionId: 'tiny/sci-400' });
@@ -152,6 +153,16 @@ describe('socket flow', () => {
       expect(v.current?.answer ?? null).toBeNull(); // structural, not a text search (T-6)
       expect(v.host).toBeNull();
     }
+
+    // At the end, a phone gets only its own card; the host gets every card (G-23).
+    await host.socket.emitWithAck('host:action', { type: 'end' });
+    const annEnd = await until(() => last(ann.views)?.results ?? undefined);
+    expect(annEnd.cards.map((c) => c.name)).toEqual(['Ann']);
+    const bobEnd = await until(() => last(bob.views)?.results ?? undefined);
+    expect(bobEnd.cards.map((c) => c.name)).toEqual(['Bob']);
+    const hostEnd = await until(() => last(host.views)?.results ?? undefined);
+    expect(hostEnd.cards.map((c) => c.name)).toEqual(['Ann', 'Bob']);
+    expect(hostEnd.cards[0]?.awards.map((a) => a.name)).toContain('Champion');
   });
 
   it('refuses a sixth player at the default limit (R-8)', async () => {
@@ -244,6 +255,7 @@ describe('socket flow', () => {
       wagerSeconds: 20,
       queueSeconds: 5,
       closeSeconds: 15,
+      awardsPerPlayer: 3,
     });
     expect((await host.socket.emitWithAck('host:deleteSet', { setId: 'extra' })).ok).toBe(true);
     await until(() =>
@@ -288,6 +300,7 @@ describe('socket flow', () => {
       wagerSeconds: 20,
       queueSeconds: 5,
       closeSeconds: 15,
+      awardsPerPlayer: 3,
     });
     await act({ type: 'start' });
     for (const id of ids) await act({ type: 'adjustScore', playerId: id, delta: 1000 });

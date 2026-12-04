@@ -558,6 +558,97 @@ button.board-cell:hover {
   outline: 3px solid var(--gold);
 }
 
+/* ---------- End-of-game cards (SPEC G-22 to G-24) ---------- */
+.final-results {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+}
+.final-results h2 {
+  margin: 0;
+  text-align: center;
+  font-family: var(--display-font);
+  color: var(--gold);
+}
+/* Standing order reads left to right, wrapping onto more rows (G-23). */
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+.stats-card {
+  background: var(--panel);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.stats-card.first {
+  border-color: var(--gold);
+}
+.stats-card-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.stats-place,
+.stats-score {
+  font-family: var(--display-font);
+  color: var(--gold);
+}
+.stats-name {
+  font-weight: 700;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.stats-score {
+  font-size: 1.2rem;
+}
+.stats-awards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.stats-awards li {
+  display: grid;
+  background: #030722;
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  padding: 0.35em 0.6em;
+}
+.stats-awards strong {
+  color: var(--gold);
+}
+.stats-awards span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.stats-list {
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+}
+.stats-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.stats-list dt {
+  color: var(--muted);
+}
+.stats-list dd {
+  margin: 0;
+  text-align: right;
+}
+
 /* ---------- Host controls ---------- */
 .controller {
   max-width: 40rem;

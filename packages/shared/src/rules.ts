@@ -16,6 +16,11 @@ export const DEFAULT_CLOSE_SECONDS = 15;
 export const MIN_CLOSE_SECONDS = 5;
 export const MAX_CLOSE_SECONDS = 60;
 
+/** The most awards one player can get at the end of a game (SPEC G-25). */
+export const DEFAULT_AWARDS_PER_PLAYER = 3;
+export const MIN_AWARDS_PER_PLAYER = 1;
+export const MAX_AWARDS_PER_PLAYER = 5;
+
 export const MAX_BOARD_COLUMNS = 8; // SPEC C-5
 export const DEFAULT_BONUS_COUNT = 1; // SPEC C-6
 export const MAX_BONUS_COUNT = 10;
@@ -61,6 +66,13 @@ export function normalizeName(raw: string): string | null {
   const name = raw.trim().replace(/\s+/g, ' ');
   if (name.length === 0 || name.length > MAX_NAME_LENGTH) return null;
   return name;
+}
+
+/** A place as people say it: 1st, 2nd, 3rd, 11th, 21st (SPEC G-22). */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 }
 
 export function isLobbyCode(code: string): boolean {

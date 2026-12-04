@@ -3,6 +3,7 @@
 import {
   type ColumnSource,
   type GameBoard,
+  type PlayerCard,
   type GameSetup,
   type HostAction,
   type Judgement,
@@ -28,7 +29,9 @@ import {
   stealAward,
   wagerCap,
 } from '@wits/shared';
+import { buildResults } from './awards';
 import { PlayHistory, type PlayRecord } from './history';
+import { GameStats } from './stats';
 
 export interface Player {
   id: string;
@@ -109,6 +112,8 @@ export class Game {
   lastJudgement: Judgement | null = null;
   /** Public once the first answer is judged (W-11). */
   lastSettlement: Settlement | null = null;
+  /** What each player has done this game, for the end-of-game cards (G-22; AD-32). */
+  readonly stats = new GameStats();
   /** The join address the host picked for this lobby; null means the best guess (R-14, AD-31). */
   joinUrl: string | null = null;
   readonly now: () => number;
@@ -148,6 +153,7 @@ export class Game {
     }
     const player: Player = { id: this.newId(), name, score: 0, connected: true };
     this.players.set(player.id, player);
+    this.stats.joined(player.id, this.phase !== 'LOBBY'); // Fashionably Late (G-24)
     return ok({ player, reclaimed: false });
   }
 
@@ -181,6 +187,9 @@ export class Game {
     if (already >= 0) return ok({ position: already + 1 });
     if (!this.buzzersOpen(cur)) return fail('NOT_ALLOWED', 'Too late: the buzz order is set.');
     cur.buzzes.push({ playerId, at });
+    // How fast, on the game's clock: the buzz stamp (AD-6) has no link to when it appeared.
+    const afterMs = cur.shownAt === null ? null : this.now() - cur.shownAt;
+    this.stats.buzzed(playerId, cur.buzzes.length, afterMs);
 
     if (cur.buzzes.length === 1) {
       cur.answeringPlayerId = playerId;
@@ -322,9 +331,14 @@ export class Game {
     const results: Settlement['results'] = [];
     for (const [playerId, wager] of round.wagers) {
       const bettor = this.players.get(playerId);
-      if (!bettor || wager.stake === 0) continue;
+      if (!bettor) continue;
+      if (wager.stake === 0) {
+        this.stats.bet(playerId, answererId, wager.side, 0, 0); // a pass (Safe Bet)
+        continue;
+      }
       const delta = settleWager(wager, correct, bettor.score);
       bettor.score += delta;
+      this.stats.bet(playerId, answererId, wager.side, wager.stake, delta);
       cur.gains.set(playerId, (cur.gains.get(playerId) ?? 0) + delta);
       results.push({ playerId, side: wager.side, stake: wager.stake, delta });
     }
@@ -375,6 +389,7 @@ export class Game {
           wagerSeconds: action.wagerSeconds,
           queueSeconds: action.queueSeconds,
           closeSeconds: action.closeSeconds,
+          awardsPerPlayer: action.awardsPerPlayer,
         });
     }
   }
@@ -470,12 +485,22 @@ export class Game {
     // Bets ride on the first answer only (W-1, W-8).
     if (!cur.settled) this.settle(cur, player.id, correct);
 
+    let points = 0;
     if (correct) {
       // A steal tops up to the question's value at most (W-10); bonuses count (C-6).
-      const award = isSteal ? stealAward(value, cur.gains.get(player.id) ?? 0) : value;
-      player.score += award;
-      cur.gains.set(player.id, (cur.gains.get(player.id) ?? 0) + award);
+      points = isSteal ? stealAward(value, cur.gains.get(player.id) ?? 0) : value;
+      player.score += points;
+      cur.gains.set(player.id, (cur.gains.get(player.id) ?? 0) + points);
     }
+    const found = findBoardQuestion(this.board, cur.questionId);
+    this.stats.answered(player.id, {
+      column: { key: found?.column.key ?? '', name: found?.column.name ?? '' },
+      correct,
+      points,
+      first: !isSteal,
+      stoleFrom: isSteal ? ([...cur.wrong][0] ?? null) : null,
+    });
+    this.recordStandings();
     this.lastJudgement = {
       seq: (this.lastJudgement?.seq ?? 0) + 1,
       playerId: player.id,
@@ -524,6 +549,8 @@ export class Game {
     const player = this.players.get(playerId);
     if (!player) return fail('NOT_FOUND', 'Unknown player.');
     player.score += delta;
+    this.stats.corrected(playerId, delta); // Teacher's Pet (G-24)
+    this.recordStandings();
     return ok(null);
   }
 
@@ -549,6 +576,7 @@ export class Game {
     this.current = null; // any open question and its bets are dropped
     this.board = null;
     for (const player of this.players.values()) player.score = 0;
+    this.stats.clear(); // a new game, new cards (G-22)
     this.phase = 'LOBBY';
     return ok(null);
   }
@@ -559,6 +587,17 @@ export class Game {
     if (this.phase !== 'LOBBY' || shown.size === 0) return [];
     const sources = this.columns.resolve(this.setup.columns);
     return sources.ok ? columnsThatRepeat(sources.data, shown) : [];
+  }
+
+  /** Every player's place, after each score change (Comeback Kid, Peaked Too Early). */
+  private recordStandings(): void {
+    this.stats.standings(new Map([...this.players.values()].map((p) => [p.id, p.score])));
+  }
+
+  /** The end-of-game cards, in standing order (SPEC G-22 to G-26); null before the end. */
+  results(): PlayerCard[] | null {
+    if (this.phase !== 'GAME_OVER') return null;
+    return buildResults([...this.players.values()], this.stats, this.setup);
   }
 
   /** SPEC G-13. */

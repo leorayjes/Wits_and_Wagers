@@ -67,6 +67,7 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     wagerSeconds: 20,
     queueSeconds: 5,
     closeSeconds: 15,
+    awardsPerPlayer: 3,
   };
   it('accepts a sensible setup', () => {
     expect(setupProblem(base)).toBeNull();
@@ -91,6 +92,13 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     expect(setupProblem({ ...base, closeSeconds: 61 })).not.toBeNull();
     expect(setupProblem({ ...base, closeSeconds: 60 })).toBeNull();
     expect(setupProblem({ ...base, closeSeconds: 7.5 })).not.toBeNull();
+  });
+  it('bounds the awards per player (G-25)', () => {
+    expect(setupProblem({ ...base, awardsPerPlayer: 0 })).not.toBeNull();
+    expect(setupProblem({ ...base, awardsPerPlayer: 6 })).not.toBeNull();
+    expect(setupProblem({ ...base, awardsPerPlayer: 1 })).toBeNull();
+    expect(setupProblem({ ...base, awardsPerPlayer: 5 })).toBeNull();
+    expect(setupProblem({ ...base, awardsPerPlayer: 2.5 })).not.toBeNull();
   });
   it('bounds the betting timer (W-12)', () => {
     expect(setupProblem({ ...base, wagerSeconds: 9 })).not.toBeNull();

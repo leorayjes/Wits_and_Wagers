@@ -69,6 +69,7 @@ export const hostActionSchema = z.discriminatedUnion('type', [
     wagerSeconds: z.number().int(),
     queueSeconds: z.number().int(),
     closeSeconds: z.number().int(),
+    awardsPerPlayer: z.number().int(),
   }),
   // SPEC W-7: close betting early.
   z.object({ type: z.literal('closeWagers') }),
@@ -288,4 +289,48 @@ export interface GameView {
   lastSettlement: Settlement | null;
   me: MyPlayerView | null;
   host: HostInfo | null;
+  /**
+   * At the end of a game only (SPEC G-22 to G-26; AD-32): every player's card for host
+   * views, and only the player's own card for a phone. Null before then.
+   */
+  results: ResultsView | null;
+}
+
+/** An award on a player's card: its name and what it was for, with the figure (G-24). */
+export interface AwardView {
+  name: string;
+  description: string;
+}
+
+/** One player's end-of-game card (SPEC G-22). Names are players' names; ties list everyone. */
+export interface PlayerCard {
+  playerId: string;
+  name: string;
+  /** 1 = first; tied players share a place. */
+  place: number;
+  score: number;
+  right: number;
+  wrong: number;
+  /** Milliseconds from a question appearing to this player's buzz; null if they never buzzed. */
+  quickestBuzzMs: number | null;
+  /** The categories where their answers earned the most points; null if they earned none. */
+  bestCategory: { names: string[]; points: number } | null;
+  /** Null when steals were off (G-14). */
+  steals: { count: number; nemesis: string[] } | null;
+  /** Null when wagering was off (W-9). */
+  wagering: {
+    staked: number;
+    betsWon: number;
+    betsLost: number;
+    pointsWon: number;
+    pointsLost: number;
+    doubters: string[];
+    faithful: string[];
+  } | null;
+  awards: AwardView[];
+}
+
+export interface ResultsView {
+  /** In standing order: first place first. */
+  cards: PlayerCard[];
 }

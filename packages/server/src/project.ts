@@ -3,6 +3,7 @@
 // controls (SPEC R-6); prompts reach nobody until the question is shown, except those views.
 // Bonus flags reach nobody until the question is picked (SPEC C-7). Bets reach only the
 // player who placed them until the first answer is judged (SPEC W-6, W-11).
+// End-of-game cards reach every host view; a phone gets only its own player's (SPEC G-23).
 import {
   type BoardColumn,
   type CatalogSet,
@@ -26,6 +27,7 @@ export function projectView(
   },
 ): GameView {
   const hasControls = session.role === 'host' && session.hostView !== 'display';
+  const results = game.results();
   const shown = game.phase === 'BUZZING' || game.phase === 'ANSWERING';
 
   // Face values only: the board never says which cells are bonuses (C-7).
@@ -115,6 +117,11 @@ export function projectView(
     lastJudgement: game.lastJudgement,
     lastSettlement: game.lastSettlement,
     me,
+    // Hosts see every card; a phone sees only its own player's (G-23, P2).
+    results: results && {
+      cards:
+        session.role === 'host' ? results : results.filter((c) => c.playerId === session.playerId),
+    },
     host:
       session.role === 'host' && session.hostView
         ? {

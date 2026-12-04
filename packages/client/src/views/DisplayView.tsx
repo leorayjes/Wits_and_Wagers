@@ -13,6 +13,7 @@ import { JudgementFx } from '../components/JudgementFx';
 import { BuzzOrder } from '../components/QuestionParts';
 import { Scoreboard } from '../components/Scores';
 import { Standings } from '../components/Standings';
+import { FinalResults } from '../components/StatsCards';
 import { Countdown, SettlementBoard } from '../components/Wagering';
 import { hostAction, socket } from '../socket';
 import { unlockAudio } from '../sounds';
@@ -150,7 +151,12 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
       break;
 
     case 'GAME_OVER':
-      main = <Standings players={view.players} />;
+      // Every card, in standing order (G-23).
+      main = view.results ? (
+        <FinalResults cards={view.results.cards} />
+      ) : (
+        <Standings players={view.players} />
+      );
       break;
   }
 

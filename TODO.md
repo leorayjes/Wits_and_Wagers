@@ -294,12 +294,12 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 
 On `feature/awards` (AD-32).
 
-- [ ] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, host corrections, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
-- [ ] Stats cards built when the game ends, with steal and betting stats only when those settings are on (G-22)
-- [ ] Awards handed out in the table's order, ties shared, steal awards only with steals on, with the per-player cap and a fallback so everyone gets one (G-24, G-25, G-26)
-- [ ] An awards-per-player setting in setup: default 3, from 1 to 5 (G-25)
-- [ ] Final results: each phone shows its own card; the display and the host controls show every card in standing order, with awards (G-23)
-- [ ] Tests: unit tests for each stat and award, ties, the cap and the fallback; a socket test that a phone gets only its own card; a browser test of the final results on a phone and on the display (G-22, G-23, G-24, G-25, G-26)
+- [x] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, host corrections, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
+- [x] Stats cards built when the game ends, with steal and betting stats only when those settings are on (G-22)
+- [x] Awards handed out in the table's order, ties shared, steal awards only with steals on, with the per-player cap and a fallback so everyone gets one (G-24, G-25, G-26)
+- [x] An awards-per-player setting in setup: default 3, from 1 to 5 (G-25)
+- [x] Final results: each phone shows its own card; the display and the host controls show every card in standing order, with awards (G-23)
+- [x] Tests: unit tests for each stat and award, ties, the cap and the fallback; a socket test that a phone gets only its own card; a browser test of the final results on a phone and on the display, with the cap set to 1 in setup; 237 unit and 30/30 browser tests (G-22, G-23, G-24, G-25, G-26)
 
 ## Backlog — ideas not yet in the spec
 
@@ -311,6 +311,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Each game tallies what players do; at the end, phones show their own stats card and the display every card with awards, on `feature/awards` | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Stats tally and awards planned (AD-32) | G-22, G-25 |
 | 2026-12-04 | End-of-game stats cards and awards specified; CSV import and restart safety dropped | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Join address picker merged to `main`; AD-31 Accepted | R-14 |

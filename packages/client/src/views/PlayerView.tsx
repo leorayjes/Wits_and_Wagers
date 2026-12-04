@@ -4,6 +4,7 @@ import type { GameView, WagerSide } from '@wits/shared';
 import { useState } from 'react';
 import { socket } from '../socket';
 import { Standings } from '../components/Standings';
+import { StatsCard } from '../components/StatsCards';
 import { Countdown, MyResult, WagerForm } from '../components/Wagering';
 
 export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => void }) {
@@ -65,7 +66,13 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
       <MyResult settlement={view.lastSettlement} playerId={me.playerId} />
 
       {view.phase === 'GAME_OVER' ? (
-        <Standings players={view.players} highlightId={me.playerId} />
+        <>
+          {/* This player's own card only (G-23). */}
+          {view.results?.cards.map((c) => (
+            <StatsCard key={c.playerId} card={c} />
+          ))}
+          <Standings players={view.players} highlightId={me.playerId} />
+        </>
       ) : betting && me.wager ? (
         <section className="player-betting">
           <div className="row">
