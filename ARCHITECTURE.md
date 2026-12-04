@@ -95,7 +95,7 @@ packages/
     src/library.ts    # built-in + imported question sets (AD-16)
     src/project.ts    # per-role views — the privacy boundary (AD-5)
     src/app.ts        # HTTP + Socket.IO wiring
-    src/joinUrl.ts    # join-QR address resolution (AD-13)
+    src/joinUrl.ts    # join-QR addresses and the best guess (AD-13, AD-31)
     build.mjs         # esbuild bundle -> dist/index.js
   client/   # React app: role router -> PlayerView | DisplayView | ControllerView
     src/wake.ts       # keeps screens awake during a game (AD-19)
@@ -268,7 +268,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - Everyone who scans lands on the same address, which nudges a mixed-location game toward one route (N-7).
   - The plain-text URL stays available for anyone who can't scan.
 - **Cons:**
-  - The server has to guess the LAN address. A machine with several network interfaces (VPN, Docker, Wi-Fi + Ethernet) may pick the wrong one; setting `PUBLIC_URL` fixes it.
+  - The server has to guess the LAN address. A machine with several network interfaces (VPN, Docker, Wi-Fi + Ethernet) may pick the wrong one; the host can pick another in the lobby (AD-31), or set `PUBLIC_URL`.
   - A quick tunnel's URL changes every run, so `PUBLIC_URL` must be set each time (or use a named tunnel).
 - **Alternatives:**
   - *QR from the display's own `window.location`:* simplest, but breaks whenever the display runs on `localhost`.
@@ -682,3 +682,25 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *Remember that sound was enabled and restore it after a reload:* the browser won't allow it; the tap has to happen on the page.
   - *A muted video or audio element:* muted autoplay is allowed, but unmuting needs the same tap.
   - *Play cues on the controller instead:* the controller is the host's phone, not the room's speakers (AD-10).
+
+### AD-31 — The host picks the join address from the addresses the server has
+
+- **Status:** Proposed · **Serves:** R-14, R-9, N-9
+- **Context:** AD-13 works out one join URL by guessing. On a machine with a VPN, Docker or WSL adapter, or with both Wi-Fi and Ethernet, the guess can be an address phones can't reach. `PUBLIC_URL` fixes it, but only after stopping the server, and only for someone who knows which address to set.
+- **Decision:**
+  - **The list:** the server lists every address the join QR could use, in AD-13's order: `PUBLIC_URL`, the screen's own address unless it is `localhost`, then the IPv4 address of each network adapter. Each comes with a label saying where it is from: `PUBLIC_URL`, "This screen's address", or the adapter's name. Physical adapters come before virtual ones (VPN, Docker, WSL, Hyper-V), which are now listed last instead of left out. Loopback and link-local (169.254.x.x) addresses are skipped, and an address is listed once. The adapters are read again whenever views are sent, so one that comes or goes shows up without a restart.
+  - **The pick:** host views carry the list (`joinOptions`) beside `joinUrl`. In the lobby, the host controls show a **Join address** list when it has more than one entry. Picking sends `host:setJoinUrl` from the device holding the controls; the server accepts only an address on that device's own list.
+  - **Scope:** the pick belongs to the lobby and is kept with its game. Every screen in the lobby (display, display-only screen, controller) then shows that address, whatever address each was opened at. Until the host picks, each screen uses AD-13's best guess, as before.
+  - **In a container:** the adapters are the container's own (AD-23), so only `PUBLIC_URL` and the screen's address are listed.
+- **Pros:**
+  - A wrong QR is fixed from the lobby, with no restart and no env var.
+  - Labels tell the adapters apart, so the host doesn't need to know their IP addresses.
+  - Nobody can put an arbitrary address in the QR.
+- **Cons:**
+  - A pick lasts for that lobby only; a new lobby starts from the best guess again.
+  - The list shows the addresses the server has, not the ones phones can reach, so the host may still have to try one.
+  - Virtual adapters are now listed, so the host can pick one that phones can't reach.
+- **Alternatives:**
+  - *The host types any address:* covers every case, but a typo makes the QR useless, and it brings back the setup step AD-13 avoided.
+  - *Remember the pick across lobbies, or on disk:* survives a new lobby, but adapter addresses change with the network and the DHCP lease, and lobbies on one server can be reached in different ways.
+  - *Have a phone test which addresses work:* the phone has to reach the server before it can test anything, which is the problem being solved.

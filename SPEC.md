@@ -57,6 +57,7 @@ All roles use the same web app. The role depends on the code the person joins wi
 | R-11 | One game has one host: exactly one device holds the host controls at a time, either the single-device display or the controller. While that device is connected, another device takes the controls only if the holder hands them over by approving it (R-13); this is how a controller joins a single-device game (R-3). When the holder leaves or disconnects, the host code can claim the spot again with no approval, and the holder can always rejoin with its own session unless someone has claimed the spot since. A device that hands over becomes display-only (if it was the display) or is signed out (if it was a controller). | Brief (one host; claim only when the holder leaves), Proposed (hand-over) | 4 |
 | R-12 | A game that has been idle for 30 minutes with no host device connected ends, and its code is freed. | Brief | 4 |
 | R-13 | While the device holding the host controls is connected, a host-code join, or a display-only screen asking for its controls back, is a request. The holder sees who is asking (a new device or the display) and approves or declines; there is no window in which the code alone is enough. The asking device shows that it is waiting and can cancel. A game has at most one open request; a second device is told to try again. If the holder leaves, disconnects or gives up its controls while a request is open, the request is granted, so a game never waits on a host that has gone (R-11). | Brief (approve each hand-over; not when the host drops), Proposed (one request at a time, waiting screen, granted on drop) | 6 |
+| R-14 | When phones could reach the server at more than one address (several network adapters such as a VPN or Docker, a tunnel set in `PUBLIC_URL`, or the address the screen was opened at), the host picks the one in the join QR from a list in the lobby controls. Each address is labeled with where it comes from. The best guess (R-9) is used until the host picks another; the pick holds for that lobby, and every screen in it shows the same address. Only listed addresses can be picked. With a single address there is nothing to pick. | Brief (a picker on the host screen), Proposed (labels, one pick per lobby) | 6 |
 
 ---
 
@@ -201,7 +202,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
-| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload | R-13, C-14, C-15, G-20, N-19, G-21 |
+| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload; a join-address picker | R-13, C-14, C-15, G-20, N-19, G-21, R-14 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 
@@ -216,6 +217,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-04 | How does a host fix a join QR that shows an address phones can't reach, without restarting with `PUBLIC_URL`? | A list of the addresses the server has, labeled by adapter, in the lobby controls. The host's pick holds for that lobby. | R-14 |
 | 2026-12-04 | How does a reloaded display get its sound back, given that browsers block audio until a tap? | It tries to start sound at once, which works where the browser allows autoplay; otherwise any tap or key on the display turns it on, not only the button. The README covers allowing autoplay for the game's address. | G-21 |
 | 2026-12-04 | How should countdowns stay in step with the server? | Views carry the server's deadline; each screen estimates the server's clock with a short ping, and counts down to that deadline. | N-19 |
 | 2026-12-04 | Whose play history decides which questions a replay avoids? | The server's, kept on disk with the question sets, so it outlives lobbies and restarts. When a value runs out, reuse the question shown longest ago. | G-20 |

@@ -278,6 +278,16 @@ Merged to `main` on 2026-12-04 from `feature/sound-after-reload` (AD-30).
 - [x] README: sound on the display, and allowing autoplay for the game's address or with a kiosk flag (G-21, N-3)
 - [x] Tests: browser tests for a reloaded display that turns sound back on at a tap or key anywhere (the browser's rule enforced by an init script, since headless browsers and Playwright's gestures let audio start), and one that has sound with no tap where autoplay is allowed; each fails with its half of the fix removed; 28/28 browser tests, the sound ones 30/30 on repeat (G-21)
 
+### Join address picker
+
+On `feature/join-address-picker` (AD-31).
+
+- [ ] The server lists the join addresses: `PUBLIC_URL`, the screen's own address, and each adapter's IPv4 address, labeled, physical adapters first (R-14, R-9)
+- [ ] Host views carry the list; `host:setJoinUrl` from the device holding the controls picks one of them for the lobby (R-14, R-11)
+- [ ] The lobby controls show a **Join address** list when there is more than one; every screen's QR and address follow the pick (R-14, R-9)
+- [ ] README and hosting guide: pick the join address in the lobby, or set `PUBLIC_URL` (R-14, N-9)
+- [ ] Tests: unit tests for the list and its order; socket tests for a pick, a refused address and a pick from a device without the controls; a browser test that picks an address and sees the QR change (R-14)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -289,6 +299,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Join address picker planned | R-14 |
 | 2026-12-04 | Sound after a reload merged to `main`; AD-30 Accepted | G-21 |
 | 2026-12-04 | The display starts audio on load and at any tap or key; README covers allowing autoplay, on `feature/sound-after-reload` | G-21, G-10 |
 | 2026-12-04 | Sound after a reload planned | G-21 |
