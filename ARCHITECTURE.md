@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history and countdowns in server time on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-29 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history and countdowns in server time on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-29 are Accepted; AD-30 is Proposed.
 
 ---
 
@@ -200,7 +200,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 ### AD-10 — Sound and effects play on host devices
 
 - **Status:** Accepted · **Serves:** G-10, N-3
-- **Decision:** Right/Wrong cues play on the display, which reaches the room's speakers or the call's screen-share audio, and optionally on the controller. Players' phones only vibrate (N-6). Audio is unlocked by the host's first tap, because browsers block autoplay.
+- **Decision:** Right/Wrong cues play on the display, which reaches the room's speakers or the call's screen-share audio, and optionally on the controller. Players' phones only vibrate (N-6). Audio is unlocked by the host's first tap, because browsers block autoplay. After a reload, see AD-30.
 - **Pros:** One audio source avoids a dozen phones playing out of sync.
 - **Cons:** Online players depend on the host sharing audio along with the screen.
 
@@ -660,3 +660,24 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Alternatives:**
   - *Keep `remainingMs` and subtract half the measured round trip:* fixes the delay, but resent views still restart the countdown, and a jump in a phone's clock between views isn't caught.
   - *The server pushes a tick every second:* simple on the client, but a constant stream to every screen, and each tick still arrives late.
+
+### AD-30 — The display starts its audio on load, and any tap turns it back on
+
+- **Status:** Proposed · **Serves:** G-21, G-10, N-3
+- **Context:** AD-10 unlocks audio with the tap that creates or joins the game. A reload loses that: browsers only let a page start audio after a tap on that page, so a reloaded display stayed silent until someone found and pressed **Enable sound**. The rule can't be worked around from the page, but the page can take every chance it is given.
+- **Decision:**
+  - **On load:** the display creates its `AudioContext` and asks it to start straight away. Where the browser allows autoplay for the game's address (a site setting, or a kiosk flag on a dedicated TV machine), sound works with no tap at all.
+  - **Any tap:** while audio is not running, the display listens for the first `pointerdown` or `keydown` anywhere on the page and starts audio then. In single-device mode, the host's next tap on the board or controls does it; on a display driven from a controller, one tap on the TV does.
+  - **What it shows:** whether sound is on follows the audio context's real state (`statechange`), not the last button press. While it is off, the header shows **Sound off: tap to turn on**. The same applies if the browser suspends audio later, for example on a phone or tablet in the background.
+  - **Docs:** the README explains allowing autoplay for the game's address in browsers that have a setting for it, and the kiosk flag for Chrome or Edge on a machine kept for the TV.
+- **Pros:**
+  - No new step: the tap that unlocks audio can be one the host was going to make anyway.
+  - Where autoplay is allowed, a reload is silent for no time at all.
+  - The indicator can't claim sound is on while the browser has it blocked.
+- **Cons:**
+  - A display driven only from a controller still needs one tap on its own screen after a reload, unless its browser allows autoplay.
+  - Creating audio before a tap makes Chrome and Edge log a console warning on load.
+- **Alternatives:**
+  - *Remember that sound was enabled and restore it after a reload:* the browser won't allow it; the tap has to happen on the page.
+  - *A muted video or audio element:* muted autoplay is allowed, but unmuting needs the same tap.
+  - *Play cues on the controller instead:* the controller is the host's phone, not the room's speakers (AD-10).

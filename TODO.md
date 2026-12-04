@@ -268,6 +268,16 @@ Merged to `main` on 2026-12-04 from `feature/countdown-sync` (AD-29).
 - [x] `Countdown` counts down to the deadline in server time, capped at the timer's length; no remount per view (N-19, W-12, G-16)
 - [x] Tests: unit tests for the offset estimate and the projected deadlines; a socket test for `time:sync`; a browser test with two phones whose clocks are 30 s fast and 45 s slow showing the same seconds as the display (fails with the sync turned off; 20/20 on repeat); 214 unit and 26/26 browser tests (N-19)
 
+### Sound after a reload
+
+On `feature/sound-after-reload` (AD-30).
+
+- [ ] The display starts its audio on load; it plays at once where the browser allows autoplay (G-21, G-10)
+- [ ] While audio isn't running, the first tap or key press anywhere on the display starts it (G-21)
+- [ ] Sound on/off follows the audio context's real state; while off, the header shows **Sound off: tap to turn on** (G-21)
+- [ ] README: sound on the display, and allowing autoplay for the game's address or with a kiosk flag (G-21, N-3)
+- [ ] Tests: browser tests for a reloaded display that turns sound back on at a tap anywhere, and one that has sound with no tap where autoplay is allowed (G-21)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -279,6 +289,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Sound after a reload planned | G-21 |
 | 2026-12-04 | Countdowns in server time merged to `main`; AD-29 Accepted | N-19 |
 | 2026-12-04 | Views carry server timers; screens estimate the server's clock, so countdowns agree and reach zero with the server, on `feature/countdown-sync` | N-19, W-12, G-16 |
 | 2026-12-04 | Countdowns in step with the server planned | N-19 |
