@@ -177,10 +177,11 @@ Merged to `main` on 2026-12-03 from `feature/replay` (AD-21).
 
 Branch: `feature/docker` (AD-23).
 
-- [ ] Multi-stage Dockerfile: build with dev tools, run with production dependencies only, as a non-root user, with a health check (N-14)
-- [ ] Imported sets on a `/data` volume; docker-compose file with an optional named Cloudflare tunnel service (N-14, N-15)
-- [ ] Hosting guide: Docker anywhere, home server, EC2, named tunnel; README links to it (N-15)
-- [ ] CI job: build the image, run it, smoke-test over HTTP and sockets, check that an imported set survives a restart (N-16)
+- [x] Multi-stage Dockerfile: build with dev tools, run with production dependencies only, as a non-root user, with a health check (N-14)
+- [x] Imported sets on a `/data` volume; docker-compose file with an optional named Cloudflare tunnel service (N-14, N-15)
+- [x] Hosting guide (`docs/HOSTING.md`): Docker anywhere, home server, EC2, named tunnel, settings and troubleshooting; README links to it; the server warns when it runs in a container without `PUBLIC_URL` (N-15, N-14)
+- [x] CI job: build the image, run it, smoke-test over HTTP and sockets (`scripts/smoke-docker.mjs`), check that an imported set survives a restart and a replaced container, non-root user, healthy status (N-16)
+- [ ] First successful run of the Docker image CI job (it only runs on `main` and pull requests) (N-16)
 
 ## Phase 5 — Authoring
 
@@ -204,6 +205,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Dockerfile, Compose with an optional named tunnel, hosting guide, image smoke test in CI, on `feature/docker` | N-14–N-16 |
 | 2026-12-03 | Container image and hosting guide added to the spec | N-14–N-16 |
 | 2026-12-03 | Deleted the nine merged branches on GitHub; `main` is the only branch | — |
 | 2026-12-03 | One host per game, the question editor, and restart/replay merged to `main`; AD-20–AD-22 Accepted | R-11, R-12, C-12, C-13, G-18, G-19 |

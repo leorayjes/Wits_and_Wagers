@@ -1,4 +1,5 @@
 // Entry point (ARCHITECTURE AD-12): reads env, starts one HTTP + Socket.IO server.
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createWitsServer } from './app';
@@ -22,7 +23,10 @@ const library = await QuestionLibrary.load({
   importDir: path.join(dataDir, 'question-sets'),
   warn: (message) => console.warn(message),
 });
-const lan = lanAddresses();
+// Inside a container, the network addresses are the container's own, not the machine's
+// (ARCHITECTURE AD-23), so they are no use in the join QR.
+const inContainer = existsSync('/.dockerenv') || process.env.container !== undefined;
+const lan = inContainer ? [] : lanAddresses();
 const { httpServer, manager } = createWitsServer({
   library,
   clientDist,
@@ -49,6 +53,13 @@ httpServer.listen(port, host, () => {
   console.log(`  Local:   http://localhost:${port}`);
   for (const ip of lan) console.log(`  Network: http://${ip}:${port}`);
   if (publicUrl) console.log(`  Public:  ${publicUrl}  (used in the join QR)`);
+  if (inContainer && !publicUrl) {
+    console.warn(
+      "  Running in a container without PUBLIC_URL: open the display through this machine's " +
+        'network address (not localhost), or set PUBLIC_URL so the join QR is right. ' +
+        'See docs/HOSTING.md.',
+    );
+  }
 });
 
 const shutdown = () => {

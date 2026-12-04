@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-22 are Accepted. AD-23 is a Proposed design not yet merged.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-22 are Accepted. AD-23 is Proposed (on `feature/docker`).
 
 ---
 
@@ -101,7 +101,9 @@ packages/
     src/wake.ts       # keeps screens awake during a game (AD-19)
 content/    # built-in question sets (JSON, read-only)
 data/       # imported question sets, git-ignored (AD-16)
-scripts/    # spec trace + commit-message checks (AD-14, AD-15)
+scripts/    # spec trace + commit-message checks (AD-14, AD-15); container smoke test (AD-23)
+docs/HOSTING.md  # run steps: Docker, home server, EC2, named tunnel (AD-23)
+Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 .githooks/  # pre-commit and commit-msg hooks (AD-14)
 .github/workflows/ci.yml  # CI (AD-15)
 ```
@@ -505,7 +507,7 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 
 ### AD-23 — One container image, configured by environment, with sets on a volume
 
-- **Status:** Proposed (not started; `feature/docker`) · **Serves:** N-14, N-15, N-16, N-9, N-10, AD-12
+- **Status:** Proposed (on `feature/docker`) · **Serves:** N-14, N-15, N-16, N-9, N-10, AD-12
 - **Decision:**
   - **Build:** a multi-stage `Dockerfile` on `node:22-bookworm-slim`. The build stage runs `npm ci` and `npm run build`. The runtime stage installs only the server's and shared package's production dependencies, then copies in the built server, the built client and `content/`.
   - **Runtime:** runs as the `node` user and listens on `PORT` (default 3000). Imported and edited sets go to `DATA_DIR=/data`, a volume, so they outlive the container. A `HEALTHCHECK` calls `/healthz`.

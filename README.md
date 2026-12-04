@@ -45,6 +45,15 @@ Wits and Wagers server on port 3000 (question set: Starter Set)
 
    A game has one host at a time (R-11). While the host's device is connected, the code alone won't let another device take over. The host has to tap **Host code** (or **Hand over** on the controller) first. If the host's device drops out, the code works again, so keep it private.
 
+### With Docker (home server, EC2, a stable tunnel address)
+
+```sh
+cp .env.example .env            # set PUBLIC_URL, the address in the join QR
+docker compose up -d --build
+```
+
+**[docs/HOSTING.md](docs/HOSTING.md)** has step-by-step guides for any machine with Docker, an always-on home server, EC2, and a named Cloudflare tunnel that keeps the same address between game nights (N-14, N-15).
+
 ### Remote players through Cloudflare Tunnel
 
 ```sh

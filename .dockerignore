@@ -1,0 +1,16 @@
+# Keep the build context small and free of local state (ARCHITECTURE AD-23).
+.git
+.github
+.githooks
+.vscode
+.claude
+**/node_modules
+**/dist
+data
+e2e
+test-results
+playwright-report
+*.log
+.env
+.env.*
+!.env.example

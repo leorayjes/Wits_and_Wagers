@@ -60,6 +60,52 @@ jobs:
             test-results/
           retention-days: 7
 
+  docker:
+    # The container image builds, serves the game, and keeps imported sets on its
+    # volume across a restart and a replaced container (SPEC N-14, N-16; AD-23).
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci # for the smoke script's Socket.IO client
+      - name: Build the image
+        run: docker build -t wits-and-wagers:ci .
+      - name: Start it with a data volume
+        run: >-
+          docker run -d --name wits -p 3000:3000 -v wits-data:/data
+          -e PUBLIC_URL=http://localhost:3000 wits-and-wagers:ci
+      - name: Smoke test, and import a set
+        run: |
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/healthz && break; sleep 1; done
+          node scripts/smoke-docker.mjs http://localhost:3000 import
+      - name: The set survives a restart
+        run: |
+          docker restart wits
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/healthz && break; sleep 1; done
+          node scripts/smoke-docker.mjs http://localhost:3000 persist
+      - name: The set survives a new container on the same volume
+        run: |
+          docker rm -f wits
+          docker run -d --name wits -p 3000:3000 -v wits-data:/data wits-and-wagers:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/healthz && break; sleep 1; done
+          node scripts/smoke-docker.mjs http://localhost:3000 persist
+      - name: Runs as a non-root user, and reports healthy
+        run: |
+          test "$(docker exec wits id -u)" != "0"
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' wits)
+            [ "$status" = healthy ] && exit 0
+            sleep 2
+          done
+          echo "health status: $status"; exit 1
+      - name: Container logs
+        if: always()
+        run: docker logs wits || true
+
   commit-messages:
     name: Spec trailers
     runs-on: ubuntu-latest
