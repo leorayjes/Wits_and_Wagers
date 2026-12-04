@@ -225,6 +225,17 @@ Merged to `main` on 2026-12-03 from `feature/approve-handover` (AD-25).
 - [x] Tests: manager unit tests for the request rules; socket tests for approve, decline, cancel, one-at-a-time and grant-on-drop; browser tests for a controller joining with approval, a decline then a hand-over between controllers, and the display asking back and cancelling; 21/21 browser tests, the hand-over ones 30/30 on repeat (R-13, R-11)
 - [x] README: hand-over needs the host's approval (R-13)
 
+### Protect editor saves
+
+On `feature/edit-lock` (AD-26).
+
+- [ ] `EditLocks`: one set per socket, server-wide; released on save, close, disconnect or losing the controls (C-14)
+- [ ] `host:editSet` opens an imported set with its lock and revision; `host:closeEditor`; delete and save over a set locked by another socket are refused (C-14, C-12)
+- [ ] Revision check in `QuestionLibrary.saveSet`, with the set updated in memory before the file write (C-14, C-13)
+- [ ] Catalog entries carry `editing`; setup shows "being edited" in place of Edit and Delete; hosts in every lobby see lock changes (C-14)
+- [ ] Editor: Cancel releases the lock; a refused save keeps the draft and says why (C-14)
+- [ ] Tests: lock and revision unit tests; socket tests across two games; a browser test with two hosts and one imported set (C-14)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.

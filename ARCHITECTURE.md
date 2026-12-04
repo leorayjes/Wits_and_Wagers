@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-25 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-25 are Accepted; AD-26 is Proposed.
 
 ---
 
@@ -507,7 +507,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - Built-in content stays untouched.
   - No new storage.
 - **Cons:**
-  - Whole-set saves are last-write-wins: if two hosts edit the same imported set at once, one overwrites the other.
+  - Whole-set saves were last-write-wins: if two hosts edited the same imported set at once, one overwrote the other. AD-26 adds an edit lock and a change check.
   - The editor fits a narrow side panel, so long sets mean scrolling.
 
 ### AD-23 — One container image, configured by environment, with sets on a volume
@@ -575,3 +575,24 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *Decline the request when the holder drops, and let the asker retry:* a page reload on the host wouldn't hand over, but the person trying to rescue a dead host has to ask twice.
   - *A queue of requests:* the host could approve the wrong one; one at a time is clearer.
 
+### AD-26 — A set open in the editor is locked to one socket, and saves check a revision
+
+- **Status:** Proposed · **Serves:** C-14, C-13, C-12
+- **Context:** AD-22 saves a whole set at a time, so if two hosts (in one game after a hand-over, or in two games on one server) edit the same imported set, the second save silently replaces the first.
+- **Decision:**
+  - **Opening (C-14):** **Edit** on an imported set sends `host:editSet { setId }` instead of `host:exportSet`. It goes through the `holder()` check (C-12), takes the set's lock and returns the set's JSON and its `revision`. If another socket holds the lock, it is refused. **Copy** of a built-in set still uses `host:exportSet`: the copy is a new set, so nothing is locked.
+  - **The lock:** `EditLocks` (`packages/server/src/editLocks.ts`) maps a set id to the socket id editing it, one set per socket. It is in memory, like games (AD-7), and server-wide, because the library is (AD-16).
+  - **Releasing:** a successful save over the set, `host:closeEditor` (the editor's Cancel), the socket disconnecting, or its session losing the controls (a hand-over or hiding them). The lock belongs to a socket rather than a session, so a closed tab or a reloaded page can't leave a set locked.
+  - **Others see it:** catalog entries carry `editing: true` while a set is locked. Setup shows "being edited" in place of **Edit** and **Delete**, and every lobby's hosts get a fresh view when a lock changes. `host:deleteSet` and `host:saveSet` over a set locked by another socket are refused on the server too.
+  - **Revision:** a set's revision is a hash of its stored JSON, so it needs no extra state and survives restarts. `host:saveSet` over an imported set carries the revision the editor opened. `QuestionLibrary.saveSet` refuses a mismatch, and updates the set in memory before awaiting the file write, so a second save that arrives during the write sees the new revision. This covers a lock that lapsed while the editor's device was disconnected.
+- **Pros:**
+  - The normal case is prevented, not detected: a second host can't start editing a set someone else is editing.
+  - The revision check makes "never silently overwritten" hold even when a lock lapses.
+  - No new storage and no timers: socket disconnects already end locks.
+- **Cons:**
+  - A host who reconnects mid-edit loses the lock until they save. Their save still goes through if nobody changed the set meanwhile; if somebody did, it is refused and they keep the draft to copy from.
+  - Two hosts can't work on one set at once. Each edits a copy or takes turns.
+- **Alternatives:**
+  - *Revision check only (optimistic concurrency):* simpler, but the second host learns of the clash only after doing the work.
+  - *Lock by session instead of socket:* survives a reconnect, but a tab closed mid-edit would leave the set locked until its game ends.
+  - *Merging edits per question:* the most flexible, but a large change to the editor and the save format for a rare case.
