@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-23 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-24 are Accepted.
 
 ---
 
@@ -529,4 +529,23 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *Plain Node on the host (`npm start`):* still supported, but needs Node and the repo on the server.
   - *A PaaS (Fly.io, Render):* less to run, but a paid third party and not "a machine in my house".
   - *Reverse proxy with certificates (Caddy):* fine on EC2, but a tunnel avoids opening ports and managing certificates at home.
+
+### AD-24 — The lockfile is checked for every platform's native packages
+
+- **Status:** Accepted · **Serves:** N-18, T-4, T-5
+- **Context:** Twice, adding a dependency with npm 11.5.2 silently removed every platform package of esbuild and rolldown from `package-lock.json` (npm/cli#4828). `npm ci` then broke on the next machine. Reproduced in a scratch copy:
+  - npm 11.5.2 loses 56 entries;
+  - npm 11.21.3 and npm 12.2.3 keep them all.
+  - npm 12 needs Node 22.22 or later, so 11.21.3 is the lowest fixed version that works everywhere we run.
+- **Decision:**
+  - `scripts/check-lockfile.mjs` (`npm run check:lockfile`, part of `npm run check`, so pre-commit and CI) fails if any locked package declares an optional dependency that has no entry of its own in the lockfile. Its message explains the fix.
+  - `package.json` records `"packageManager": "npm@11.21.3"`, and the README asks for npm 11.21.3 or newer. Nothing enforces the version: `npm ci` from a good lockfile works with any npm, including the npm 10 bundled with Node 22 in CI and Docker. Only lockfile-changing commands hit the bug, and the check catches those.
+- **Pros:**
+  - The bug can no longer reach `main`: the commit that would carry it fails the pre-commit check.
+  - It's generic, covering any package with per-platform optional dependencies, not only esbuild and rolldown.
+- **Cons:**
+  - A developer on an old npm still gets a broken lockfile locally, and only learns at commit time. The check's message says how to fix it.
+- **Alternatives:**
+  - *`engine-strict` with `engines.npm`:* blocks old npm outright, but also breaks `npm ci` on Node 22's bundled npm 10 in CI and Docker unless npm is upgraded there too.
+  - *Always regenerating the lockfile from scratch:* works, but churns every dependency's version.
 

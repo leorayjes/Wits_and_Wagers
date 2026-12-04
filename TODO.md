@@ -193,7 +193,8 @@ Merged to `main` on 2026-12-03 from `feature/docker` (AD-23).
 One branch per item, each merged and green on CI before the next starts.
 
 - [x] `chore/ws-override`: upstream `engine.io-client` 6.6.8 still pins `ws ~8.21.0` (vulnerable up to 8.22.2), so the override can't go yet. Add a check that it still applies, and that fails once upstream allows a patched `ws`, so it gets removed then. Done: `scripts/check-overrides.mjs` runs offline in `npm run check`; the CI Dependencies job also checks npm's latest version and runs `npm audit` (N-17, AD-2)
-- [ ] `chore/npm-lockfile`: stop adding a package from dropping other platforms' native packages from the lockfile, and add a check that fails if it happens (N-18)
+- [x] `chore/npm-lockfile`: stop adding a package from dropping other platforms' native packages from the lockfile, and add a check that fails if it happens. Done: reproduced with npm 11.5.2 (56 entries lost) and confirmed fixed in npm 11.21.3; `npm run check:lockfile` runs in pre-commit and CI; `packageManager` records npm 11.21.3 (N-18, AD-24)
+- [ ] Upgrade npm on the development machine (`npm install -g npm@11`); it is 11.5.2, which has the bug (N-18)
 - [ ] `chore/flaky-socket-test`: find and fix the cause of the one-off socket-test failure under the pre-commit hook (T-6, T-4)
 
 ## Phase 5 — Authoring
@@ -218,6 +219,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Lockfile check for platform packages; npm 11.21.3 recorded | N-18 |
 | 2026-12-03 | `ws` override kept (upstream unfixed) and now checked automatically; CI Dependencies job | N-17 |
 | 2026-12-03 | Reliability items added to the spec and TODO; Docker image CI job passed on `main` | N-16–N-18, T-6 |
 | 2026-12-03 | Container image and hosting guide merged to `main`; AD-23 Accepted | N-14–N-16 |

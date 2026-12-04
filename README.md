@@ -8,7 +8,7 @@ A browser-based trivia game in the style of Jeopardy, for game nights in one roo
 
 ## Requirements
 
-Node.js 22 or newer.
+Node.js 22 or newer, and npm 11.21.3 or newer if you add or update packages (`npm install -g npm@11`). Older npm can drop other platforms' packages from the lockfile; `npm run check:lockfile` catches that (AD-24).
 
 ```sh
 npm install   # also enables the git hooks (see "Contributing")
@@ -93,7 +93,7 @@ If the QR shows the wrong network address (VPN, Docker or several network adapte
 
 ## Troubleshooting
 
-- **`Cannot find native binding` (rolldown) or `@esbuild/win32-x64 could not be found`:** npm dropped the platform-specific packages from the lockfile, a known npm bug. Restore the committed lockfile (`git checkout package-lock.json`), delete `node_modules`, and run `npm ci`.
+- **`Cannot find native binding` (rolldown) or `@esbuild/win32-x64 could not be found`:** npm dropped the platform-specific packages from the lockfile. This was a bug in npm before 11.21.3, and `npm run check:lockfile` now catches it before commit. Restore the committed lockfile (`git checkout package-lock.json`), delete `node_modules`, and run `npm ci`. Upgrade npm before adding packages again.
 - **Avoid `npm audit fix --force`.** It may "fix" advisories by downgrading packages (for example `socket.io-client` to 4.2.0), and it can trigger the npm bug above. Known advisories are handled with `overrides` in `package.json`, and `npm run check:overrides` reports when one stops working or can be removed. See AD-2 in ARCHITECTURE.md.
 
 ## Contributing
