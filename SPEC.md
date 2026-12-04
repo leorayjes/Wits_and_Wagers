@@ -28,6 +28,7 @@ These keep the mapping from intent to change honest. They are checked by machine
 | T-3 | Every commit message names the requirements it serves in a `Spec:` line (for example `Spec: G-4, R-9`). A change with no product effect says `Spec: none (reason)`. | Proposed | 1 |
 | T-4 | The spec checks above, plus typecheck, lint, formatting and tests, run automatically before every commit. | Brief | 1 |
 | T-5 | CI re-runs the same checks, plus the `Spec:` line check on every new commit and the browser test suite, for every push and pull request to `main`. A change that fails them does not merge. | Brief, Proposed (browser tests in CI) | 1 |
+| T-6 | Tests are deterministic. A test that fails intermittently is investigated and fixed at the cause, not retried until it passes. | Proposed | 4 |
 
 ---
 
@@ -180,6 +181,8 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-14 | The game ships as a container image that runs with one command. Imported and edited question sets live on a mounted volume, so they survive restarts and upgrades. The container runs as a non-root user and reports its health. | Brief (container), Proposed (details) | 4 |
 | N-15 | Written run steps cover: a Docker run on any machine, an always-on home server, an EC2 instance, and a named Cloudflare tunnel that keeps the same join address between game nights. | Brief | 4 |
 | N-16 | CI builds the image and smoke-tests it, including that imported sets survive a container restart. | Proposed | 4 |
+| N-17 | Dependencies have no known high-severity advisories. A temporary override that patches one is checked automatically: the check fails if the override stops applying, and again once upstream ships the fix, so the override is removed promptly. | Proposed | 4 |
+| N-18 | A clean install (`npm ci`) on every supported OS gets every native package it needs. A check fails if the lockfile loses any platform's packages. | Proposed | 4 |
 
 ---
 
@@ -190,7 +193,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
 | 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-11 |
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
-| 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-16 |
+| 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.

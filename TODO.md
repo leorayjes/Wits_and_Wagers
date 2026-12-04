@@ -186,7 +186,15 @@ Merged to `main` on 2026-12-03 from `feature/docker` (AD-23).
     - the smoke test passes; an imported set survives a restart and a replaced container;
     - Compose works, with and without the tunnel profile;
     - all 20 browser tests pass against the running container.
-- [ ] First successful run of the Docker image CI job (it only runs on `main` and pull requests) (N-16)
+- [x] First successful run of the Docker image CI job, on the merge to `main` (N-16)
+
+### Reliability
+
+One branch per item, each merged and green on CI before the next starts.
+
+- [ ] `chore/ws-override`: upstream `engine.io-client` 6.6.8 still pins `ws ~8.21.0` (vulnerable up to 8.22.2), so the override can't go yet. Add a check that it still applies, and that fails once upstream allows a patched `ws`, so it gets removed then (N-17, AD-2)
+- [ ] `chore/npm-lockfile`: stop adding a package from dropping other platforms' native packages from the lockfile, and add a check that fails if it happens (N-18)
+- [ ] `chore/flaky-socket-test`: find and fix the cause of the one-off socket-test failure under the pre-commit hook (T-6, T-4)
 
 ## Phase 5 — Authoring
 
@@ -210,6 +218,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Reliability items added to the spec and TODO; Docker image CI job passed on `main` | N-16–N-18, T-6 |
 | 2026-12-03 | Container image and hosting guide merged to `main`; AD-23 Accepted | N-14–N-16 |
 | 2026-12-03 | Dockerfile, Compose with an optional named tunnel, hosting guide, image smoke test in CI, on `feature/docker` | N-14–N-16 |
 | 2026-12-03 | Container image and hosting guide added to the spec | N-14–N-16 |
