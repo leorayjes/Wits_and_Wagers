@@ -181,6 +181,11 @@ Branch: `feature/docker` (AD-23).
 - [x] Imported sets on a `/data` volume; docker-compose file with an optional named Cloudflare tunnel service (N-14, N-15)
 - [x] Hosting guide (`docs/HOSTING.md`): Docker anywhere, home server, EC2, named tunnel, settings and troubleshooting; README links to it; the server warns when it runs in a container without `PUBLIC_URL` (N-15, N-14)
 - [x] CI job: build the image, run it, smoke-test over HTTP and sockets (`scripts/smoke-docker.mjs`), check that an imported set survives a restart and a replaced container, non-root user, healthy status (N-16)
+- [x] Verified locally with Docker Desktop on 2026-12-03 (N-14, N-16):
+    - the image builds (86 MB) and runs as uid 1000 (`node`), and Docker reports it healthy;
+    - the smoke test passes; an imported set survives a restart and a replaced container;
+    - Compose works, with and without the tunnel profile;
+    - all 20 browser tests pass against the running container.
 - [ ] First successful run of the Docker image CI job (it only runs on `main` and pull requests) (N-16)
 
 ## Phase 5 — Authoring
