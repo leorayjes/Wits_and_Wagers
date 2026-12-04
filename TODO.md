@@ -260,7 +260,7 @@ Merged to `main` on 2026-12-04 from `feature/play-history` (AD-28).
 
 ### Countdowns in step with the server
 
-On `feature/countdown-sync` (AD-29).
+Merged to `main` on 2026-12-04 from `feature/countdown-sync` (AD-29).
 
 - [x] Views carry each timer as `{ endsAt, seconds }` (`wagering.timer`, `buzzWindow`), the server's deadline and its length, in place of the time left (N-19, W-12, G-16)
 - [x] `time:sync`: the server answers with its clock (N-19)
@@ -279,6 +279,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Countdowns in server time merged to `main`; AD-29 Accepted | N-19 |
 | 2026-12-04 | Views carry server timers; screens estimate the server's clock, so countdowns agree and reach zero with the server, on `feature/countdown-sync` | N-19, W-12, G-16 |
 | 2026-12-04 | Countdowns in step with the server planned | N-19 |
 | 2026-12-04 | Play history merged to `main`; AD-28 Accepted | G-20 |

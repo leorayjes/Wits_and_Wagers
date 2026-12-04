@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor and the server-wide play history on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-28 are Accepted; AD-29 is Proposed.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history and countdowns in server time on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-29 are Accepted.
 
 ---
 
@@ -643,7 +643,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-29 — Views carry deadlines in server time, and each screen estimates the server's clock
 
-- **Status:** Proposed · **Serves:** N-19, W-12, G-16
+- **Status:** Accepted · **Serves:** N-19, W-12, G-16
 - **Context:** AD-18 sent the time left (`remainingMs`) as of when a view was built. A screen counted down from when the view arrived, so it ran late by the network delay, and each resent view restarted the countdown from a slightly different figure.
 - **Decision:**
   - **Deadlines, not durations:** views carry each running timer as `{ endsAt, seconds }` (`wagering.timer` and `buzzWindow`): the server's own deadline in epoch ms, and the timer's full length. Neither changes between sends, so a resent view doesn't restart a countdown.
