@@ -160,6 +160,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | C-12 | Only the device holding a game's host controls (R-11) can import, export or delete question sets, or use the editor. Display-only screens and players can't. | Brief | 4 |
 | C-13 | The host can write question sets in the app: create a set and edit its categories, sub-categories, questions, answers and values. Imported sets can be edited the same way. Built-in sets stay read-only, but can be copied into a new editable set. Saved sets are checked like imports (C-4, C-11). | Brief (editor; copy built-ins) | 5 |
 | C-14 | While a host has an imported set open in the editor, the set is locked to that device: hosts on other devices (in any game on the server) can't open it in the editor or delete it, and their setup shows that it is being edited. The lock ends when that device saves, closes the editor, disconnects or loses the host controls. A save over an imported set is also refused if the set changed since the editor opened it, so no edit is ever silently overwritten; the editor keeps the draft and says why. | Brief (lock a set while it is edited), Proposed (lock ends on disconnect; change check on save) | 6 |
+| C-15 | The question editor fills the whole screen while it is open, on a controller and on a single-device screen, so a long set uses the screen's width instead of a narrow column. Save and Cancel, and the reason a save was refused, stay in view while scrolling. On wide screens categories sit side by side, with an outline to jump between them and to the ones with errors. A request for the host controls still shows on top of it (R-13). | Brief (full-screen editor) | 6 |
 
 ---
 
@@ -197,7 +198,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
-| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked | R-13, C-14 |
+| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor | R-13, C-14, C-15 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 
@@ -212,6 +213,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-03 | Where should the question editor live? | Over the whole screen while it is open, instead of in the setup panel, with Save and Cancel always in view. | C-15 |
 | 2026-12-03 | How should two hosts editing the same imported set be handled? | Lock the set to the device editing it; others can't open or delete it until it is saved or closed. A save also checks that the set hasn't changed, covering a lock lost to a disconnect. | C-14 |
 | 2026-12-03 | Should the holder approve each hand-over, instead of a two-minute window? | Yes, while the holder is connected. A holder that has dropped can still be replaced with the code alone, so a game can't get stuck. | R-11, R-13 |
 | 2026-12-03 | What does "only one host at a time" mean? | One game = one host: one device holds the controls; others can't claim the spot unless that device leaves. Library changes are limited to that device. | R-11, C-12 |

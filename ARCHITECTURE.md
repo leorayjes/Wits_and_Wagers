@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs and editor locks on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-26 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs and editor locks on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-26 are Accepted; AD-27 is Proposed.
 
 ---
 
@@ -508,7 +508,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - No new storage.
 - **Cons:**
   - Whole-set saves were last-write-wins: if two hosts edited the same imported set at once, one overwrote the other. AD-26 adds an edit lock and a change check.
-  - The editor fits a narrow side panel, so long sets mean scrolling.
+  - The editor fitted a narrow side panel, so long sets meant scrolling. AD-27 gives it the whole screen.
 
 ### AD-23 — One container image, configured by environment, with sets on a volume
 
@@ -596,3 +596,24 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *Revision check only (optimistic concurrency):* simpler, but the second host learns of the clash only after doing the work.
   - *Lock by session instead of socket:* survives a reconnect, but a tab closed mid-edit would leave the set locked until its game ends.
   - *Merging edits per question:* the most flexible, but a large change to the editor and the save format for a rare case.
+
+### AD-27 — The editor is a full-screen layer over the host's screen
+
+- **Status:** Proposed · **Serves:** C-15, C-13, R-13
+- **Context:** AD-22 put the editor where setup lives: the 18–24rem side panel on a single-device screen, a 40rem column on a controller. A set with a dozen categories is a long single column of cramped rows.
+- **Decision:**
+  - **Where it renders:** `QuestionEditor` still opens from setup (`GameSetup`), and its state stays there, but it renders through a React portal into `document.body` as a fixed layer over the whole viewport. A portal keeps it out of the side panel's scroll box, so no ancestor style can trap it in the panel.
+  - **Stacking:** the layer sits above the game's transient effects (flash, settlement, wake hint) and below the reconnect banner and the hand-over request (R-13), so the holder can still answer a device asking for the controls. Approving ends this device's controls; the editor closes with them and the lock is released (AD-26).
+  - **Layout:** a sticky top bar holds the title, the set name, the number of categories and questions, **Cancel**, **Save set**, the shared-screen warning (AD-22) and any reason a save was refused. Below it, categories are cards in a responsive grid, side by side when the screen is wide enough. On wide screens an outline lists categories and sub-categories with their question counts, marks the ones with errors and scrolls to them. On narrow screens a question row wraps the answer and points under the question.
+  - **Page behind:** the page under the layer doesn't scroll while the editor is open. It is a `dialog` (with `aria-modal`) named by its heading. Escape does nothing, so a stray key can't throw a draft away.
+- **Pros:**
+  - Long sets use the screen's width; Save is always one tap away.
+  - No router or new screen state: setup still decides when the editor is open, as before.
+  - The hand-over request and connection banner keep working over it.
+- **Cons:**
+  - On a single-device screen the lobby, including the join QR, is hidden while the editor is open. A host editing during a party has to close it for latecomers to scan in.
+  - A draft is still lost if the controls are handed over mid-edit (as before).
+- **Alternatives:**
+  - *A native `<dialog>` opened with `showModal()`:* the browser's top layer would cover the hand-over request and the reconnect banner too.
+  - *A separate page or route:* the app has no router, and leaving the host view would drop its socket listeners and setup state.
+  - *A wider side panel while editing:* still shares the screen with the board, and a phone controller gains nothing.
