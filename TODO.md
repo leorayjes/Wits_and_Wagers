@@ -326,6 +326,13 @@ Merged to `main` on 2026-12-04 from `chore/housekeeping` (AD-33).
 - [x] Plain messages when saving, importing or deleting a set fails on the server, with the details in the server log; a plain message when the connection drops mid-request; a socket test with an import folder that can't be written (fails with the raw text put back); 245 unit and 31/31 browser tests (N-22)
 - [x] Tests: a server test for the headers, the policy's host and the caching; a test that replays build fresh cards; the browser suite runs with the policy on and fails on a violation (checked by blocking the QR image); 244 unit and 31/31 browser tests (N-20, N-21, N-10)
 
+### TypeScript 7
+
+On `chore/typescript-7` (AD-34).
+
+- [ ] TypeScript 7 installed as `typescript7` and used by the `typecheck` step; TypeScript 6 kept as `typescript` for typescript-eslint (T-4)
+- [ ] Checks: all four projects type-check clean under 7, which still fails a deliberate type error; the lockfile lists every platform binary for 7; lint, unit and browser tests pass (T-4, N-18)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -336,6 +343,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | TypeScript 7 for type-checking planned (AD-34) | T-4 |
 | 2026-12-04 | Housekeeping merged to `main`; AD-33 Accepted | N-20, N-21, N-22 |
 | 2026-12-04 | Hosts see plain messages when the server can't store a set, with the details logged, on `chore/housekeeping` | N-22 |
 | 2026-12-04 | Plain error messages planned; unlimited games and sockets from any site accepted for now | N-22 |

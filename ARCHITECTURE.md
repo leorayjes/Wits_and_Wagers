@@ -746,3 +746,22 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Alternatives:**
   - *Helmet:* the same headers, plus a dependency to keep patched.
   - *Split the shared package so the client can't reach zod:* stronger, but a bigger change than one lint rule.
+
+### AD-34 — Type-check with TypeScript 7; keep TypeScript 6 only for ESLint
+
+- **Status:** Proposed · **Serves:** T-4, N-4
+- **Context:** TypeScript 7 is the native compiler, rewritten in Go: faster, and where new TypeScript work goes. But typescript-eslint 8 parses and lints through TypeScript's JavaScript API, which 7.0 replaces with a new one. It accepts TypeScript below 6.1, and plans to support 7 through a separate `@typescript/native` package from 7.1. Replacing 6 with 7 outright would stop the lint check working.
+- **Decision:**
+  - **Two versions side by side:** TypeScript 7 is installed under the npm alias `typescript7` and runs the `typecheck` step, so the pre-commit hook and CI judge types with 7. The `typescript` package stays at 6.0, only for typescript-eslint.
+  - **Nothing else uses tsc:** Vite, esbuild, tsx, Vitest and Playwright compile TypeScript themselves, so builds, tests and the dev server are unchanged. The tsconfig files were accepted by 7 as they are.
+  - **Exit:** once typescript-eslint supports TypeScript 7, remove 6 and the alias, and make `typescript` 7.
+- **Pros:**
+  - Type errors are judged by the current compiler, and the check is faster.
+  - Linting keeps working, with no rule changes.
+- **Cons:**
+  - Two TypeScript versions are installed, and `npm outdated` keeps listing 7 for `typescript`.
+  - An editor using the workspace's TypeScript runs 6, so in rare edge cases it could disagree with the check.
+- **Alternatives:**
+  - *Replace 6 with 7:* the lint check fails to load.
+  - *Drop typescript-eslint:* loses linting of the TypeScript code.
+  - *Wait for typescript-eslint:* nothing gained in the meantime.
