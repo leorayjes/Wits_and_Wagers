@@ -279,17 +279,20 @@ describe('bet privacy (W-6, W-11)', () => {
         open: true,
         placed: 1,
         eligible: 2,
-        remainingMs: 20_000,
+        timer: { endsAt: 21_000, seconds: 20 }, // opened at 1 s: a deadline, not time left (N-19)
       });
     }
   });
 
-  it('shows everyone how long is left to buzz second (G-16)', () => {
+  it('shows everyone when the queue for #2 closes, the same in every view (G-16, N-19)', () => {
     const { game, ann, advance } = setup({ steals: true });
-    game.buzz(ann, tick());
+    game.buzz(ann, tick()); // at 1 s, with a 5 s queue window
+    const display = () =>
+      projectView(game, session({ role: 'host', hostView: 'display' }), 'u', []);
+    expect(display().current!.buzzWindow).toEqual({ endsAt: 6_000, seconds: 5 });
+    // A view sent later carries the same deadline, so a countdown doesn't restart (N-19).
     advance(2_000);
-    const view = projectView(game, session({ role: 'host', hostView: 'display' }), 'u', []);
-    expect(view.current!.buzzWindowRemainingMs).toBe(3_000);
+    expect(display().current!.buzzWindow).toEqual({ endsAt: 6_000, seconds: 5 });
   });
 
   it('reveals every result once the first answer is judged', () => {

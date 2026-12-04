@@ -626,3 +626,13 @@ describe('play history (G-20)', () => {
     expect([...history.lastShown.keys()]).toEqual(['tiny/sci-200']);
   });
 });
+
+describe('clock sync (N-19)', () => {
+  it("answers with the server's clock, for countdowns in server time", async () => {
+    const { socket } = await client();
+    const before = Date.now();
+    const answer = unwrap2(await socket.emitWithAck('time:sync'));
+    expect(answer.now).toBeGreaterThanOrEqual(before);
+    expect(answer.now).toBeLessThanOrEqual(Date.now());
+  });
+});

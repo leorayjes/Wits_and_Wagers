@@ -114,13 +114,10 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
               <div className="answering-now">
                 {nameOf(cur.answeringPlayerId)} buzzed first. Bets are in: {cur.wagering.placed} /{' '}
                 {cur.wagering.eligible}
-                {cur.wagering.remainingMs != null && (
+                {cur.wagering.timer && (
                   <>
                     {' · '}
-                    <Countdown
-                      key={cur.wagering.remainingMs}
-                      remainingMs={cur.wagering.remainingMs}
-                    />
+                    <Countdown timer={cur.wagering.timer} />
                   </>
                 )}
               </div>
@@ -156,13 +153,10 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
             // Waiting for a possible stealer before betting opens (G-16).
             <div className="answering-now">
               {nameOf(cur.answeringPlayerId)} buzzed first. Queue open for #2
-              {cur.buzzWindowRemainingMs != null && (
+              {cur.buzzWindow && (
                 <>
                   {' · '}
-                  <Countdown
-                    key={cur.buzzWindowRemainingMs}
-                    remainingMs={cur.buzzWindowRemainingMs}
-                  />
+                  <Countdown timer={cur.buzzWindow} />
                 </>
               )}
             </div>

@@ -107,6 +107,8 @@ export interface ClientToServerEvents {
   'host:editSet': (req: { setId: string }, ack: Ack<{ json: string; revision: string }>) => void;
   // SPEC C-14: leave the editor without saving, releasing the lock.
   'host:closeEditor': (ack: Ack<null>) => void;
+  // SPEC N-19: the server's Date.now(), so a screen can count down to deadlines in server time.
+  'time:sync': (ack: Ack<{ now: number }>) => void;
 }
 
 export interface ServerToClientEvents {
@@ -160,10 +162,22 @@ export interface CurrentQuestionView {
   wrongPlayerIds: string[];
   /** The host may close this unjudged: nobody buzzed within 15 s of it being shown (G-15). */
   canClose: boolean;
-  /** Time left to buzz second before betting opens anyway (G-16); null when not waiting. */
-  buzzWindowRemainingMs: number | null;
+  /** The queue for #2 (G-16): betting opens when it runs out. Null when not waiting. */
+  buzzWindow: TimerView | null;
   /** The betting round on this question, if there is one. Counts only: bets are private (W-6). */
   wagering: WageringView | null;
+}
+
+/**
+ * A server timer (SPEC N-19; ARCHITECTURE AD-29). Screens count down to `endsAt` in the
+ * server's time, so a late or resent view can't shift them, and never show more than
+ * `seconds`, since a clock estimate can be a few milliseconds behind.
+ */
+export interface TimerView {
+  /** When it runs out, in server epoch ms. */
+  endsAt: number;
+  /** Its full length. */
+  seconds: number;
 }
 
 export interface WageringView {
@@ -171,8 +185,8 @@ export interface WageringView {
   /** Bets (or passes) in so far, out of `eligible`. */
   placed: number;
   eligible: number;
-  /** Time left when this view was sent; the client counts down from there (W-12). */
-  remainingMs: number | null;
+  /** The betting timer (W-12); null once betting has closed. */
+  timer: TimerView | null;
 }
 
 export interface MyWagerView {

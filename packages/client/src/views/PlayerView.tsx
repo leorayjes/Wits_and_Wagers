@@ -70,9 +70,7 @@ export function PlayerView({ view, onLeave }: { view: GameView; onLeave: () => v
         <section className="player-betting">
           <div className="row">
             <strong>{me.wager.placed ? 'Betting closes in' : 'Place your bet'}</strong>
-            {cur?.wagering?.remainingMs != null && (
-              <Countdown key={cur.wagering.remainingMs} remainingMs={cur.wagering.remainingMs} />
-            )}
+            {cur?.wagering?.timer && <Countdown timer={cur.wagering.timer} />}
           </div>
           {me.buzzPosition === 2 && (
             <p className="muted">

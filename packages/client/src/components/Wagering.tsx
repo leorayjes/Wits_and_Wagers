@@ -1,19 +1,21 @@
 // Wagering UI pieces (SPEC W-1 to W-13).
-import type { PlayerSummary, Settlement, Wager, WagerSide } from '@wits/shared';
+import type { PlayerSummary, Settlement, TimerView, Wager, WagerSide } from '@wits/shared';
 import { useEffect, useState } from 'react';
+import { serverNow } from '../clock';
 
 /**
- * Seconds left, counted down locally from the time left when the view arrived (W-12).
- * Re-mount it (key) with each new view so it restarts from the server's figure.
+ * Seconds left on a server timer (W-12, G-16), counted in the server's time, so every screen
+ * shows the same figure and reaches zero when the server closes the window (N-19).
  */
-export function Countdown({ remainingMs }: { remainingMs: number }) {
-  const [endAt] = useState(() => Date.now() + remainingMs);
-  const [now, setNow] = useState(() => Date.now());
+export function Countdown({ timer }: { timer: TimerView }) {
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 250);
+    const timer = setInterval(() => setNow(serverNow()), 250);
     return () => clearInterval(timer);
   }, []);
-  const seconds = Math.max(0, Math.ceil((endAt - now) / 1000));
+  // Capped at the timer's length: the clock estimate may be a few ms behind (AD-29).
+  const left = Math.ceil((timer.endsAt - now) / 1000);
+  const seconds = Math.max(0, Math.min(timer.seconds, left));
   return <span className={`countdown${seconds <= 5 ? ' urgent' : ''}`}>{seconds}s</span>;
 }
 

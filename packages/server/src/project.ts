@@ -57,9 +57,10 @@ export function projectView(
         answeringPlayerId: game.current.answeringPlayerId,
         wrongPlayerIds: [...game.current.wrong],
         canClose: game.canClose(),
-        buzzWindowRemainingMs:
+        // Deadlines, not time left, so a late or resent view can't shift a countdown (N-19).
+        buzzWindow:
           game.phase === 'BUZZING' && game.current.buzzWindowDeadline !== null
-            ? Math.max(0, game.current.buzzWindowDeadline - game.now())
+            ? { endsAt: game.current.buzzWindowDeadline, seconds: game.setup.queueSeconds }
             : null,
         // Counts only: who bet what stays on the server (W-6).
         wagering: round
@@ -67,9 +68,9 @@ export function projectView(
               open: game.phase === 'WAGERING',
               placed: [...round.eligible].filter((id) => round.wagers.has(id)).length,
               eligible: round.eligible.size,
-              remainingMs:
+              timer:
                 game.phase === 'WAGERING' && round.deadline !== null
-                  ? Math.max(0, round.deadline - game.now())
+                  ? { endsAt: round.deadline, seconds: game.setup.wagerSeconds }
                   : null,
             }
           : null,

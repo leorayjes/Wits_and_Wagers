@@ -496,6 +496,12 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       }
     });
 
+    // SPEC N-19, AD-29: lets each screen estimate the server's clock for countdowns.
+    socket.on('time:sync', (ack) => {
+      if (typeof ack !== 'function') return;
+      ack(ok({ now: Date.now() }));
+    });
+
     socket.on('disconnect', () => {
       // A device that leaves while asking for the controls withdraws its request (R-13).
       const request = manager.withdrawRequest(socket.id);

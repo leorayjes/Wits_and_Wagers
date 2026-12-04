@@ -262,11 +262,11 @@ Merged to `main` on 2026-12-04 from `feature/play-history` (AD-28).
 
 On `feature/countdown-sync` (AD-29).
 
-- [ ] Views carry `wagering.closesAt` and `buzzWindowClosesAt` (server epoch ms) in place of the time left (N-19, W-12, G-16)
-- [ ] `time:sync`: the server answers with its clock (N-19)
-- [ ] Client clock estimate: a few pings on connect, again every minute and when the page becomes visible; the sample with the shortest round trip sets the offset (N-19)
-- [ ] `Countdown` counts down to the deadline in server time; no remount per view (N-19, W-12, G-16)
-- [ ] Tests: unit tests for the offset estimate and the projected deadlines; a socket test for `time:sync`; a browser test with a phone whose clock is far off showing the same seconds as the display (N-19)
+- [x] Views carry each timer as `{ endsAt, seconds }` (`wagering.timer`, `buzzWindow`), the server's deadline and its length, in place of the time left (N-19, W-12, G-16)
+- [x] `time:sync`: the server answers with its clock (N-19)
+- [x] Client clock estimate: a few pings on connect, again every minute and when the page becomes visible; the sample with the shortest round trip sets the offset (N-19)
+- [x] `Countdown` counts down to the deadline in server time, capped at the timer's length; no remount per view (N-19, W-12, G-16)
+- [x] Tests: unit tests for the offset estimate and the projected deadlines; a socket test for `time:sync`; a browser test with two phones whose clocks are 30 s fast and 45 s slow showing the same seconds as the display (fails with the sync turned off; 20/20 on repeat); 214 unit and 26/26 browser tests (N-19)
 
 ## Backlog — ideas not yet in the spec
 
@@ -279,6 +279,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Views carry server timers; screens estimate the server's clock, so countdowns agree and reach zero with the server, on `feature/countdown-sync` | N-19, W-12, G-16 |
 | 2026-12-04 | Countdowns in step with the server planned | N-19 |
 | 2026-12-04 | Play history merged to `main`; AD-28 Accepted | G-20 |
 | 2026-12-04 | Play history kept server-wide in `played.json`; replays reuse the question shown longest ago, on `feature/play-history` | G-20, G-19 |

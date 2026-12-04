@@ -120,13 +120,10 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
             <div className="question-status wagering">
               {answeringName} buzzed first. Place your bets! {cur.wagering.placed} /{' '}
               {cur.wagering.eligible} in
-              {cur.wagering.remainingMs != null && (
+              {cur.wagering.timer && (
                 <>
                   {' · '}
-                  <Countdown
-                    key={cur.wagering.remainingMs}
-                    remainingMs={cur.wagering.remainingMs}
-                  />
+                  <Countdown timer={cur.wagering.timer} />
                 </>
               )}
             </div>
@@ -137,13 +134,10 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
                 : view.phase === 'BUZZING'
                   ? `${answeringName} buzzed first! Queue open for #2`
                   : `${answeringName} is answering`}
-              {view.phase === 'BUZZING' && cur.buzzWindowRemainingMs != null && (
+              {view.phase === 'BUZZING' && cur.buzzWindow && (
                 <>
                   {' · '}
-                  <Countdown
-                    key={cur.buzzWindowRemainingMs}
-                    remainingMs={cur.buzzWindowRemainingMs}
-                  />
+                  <Countdown timer={cur.buzzWindow} />
                 </>
               )}
             </div>

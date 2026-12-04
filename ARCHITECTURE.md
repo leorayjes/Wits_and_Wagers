@@ -646,9 +646,9 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Status:** Proposed · **Serves:** N-19, W-12, G-16
 - **Context:** AD-18 sent the time left (`remainingMs`) as of when a view was built. A screen counted down from when the view arrived, so it ran late by the network delay, and each resent view restarted the countdown from a slightly different figure.
 - **Decision:**
-  - **Deadlines, not durations:** views carry `wagering.closesAt` and `buzzWindowClosesAt`, the server's own deadlines in epoch ms. They don't change between sends, so a resent view doesn't restart a countdown.
+  - **Deadlines, not durations:** views carry each running timer as `{ endsAt, seconds }` (`wagering.timer` and `buzzWindow`): the server's own deadline in epoch ms, and the timer's full length. Neither changes between sends, so a resent view doesn't restart a countdown.
   - **Clock estimate:** `time:sync` answers with the server's `Date.now()`. The client (`packages/client/src/clock.ts`) sends a few pings when it connects, keeps recent samples, and uses the one with the shortest round trip: offset = server time − the midpoint of send and receive. It samples again every minute and when the page becomes visible, since a phone waking from sleep may have stayed connected.
-  - **Counting down:** `Countdown` shows `closesAt − (Date.now() + offset)`, rounded up to whole seconds. Before the first sample arrives, the offset is 0.
+  - **Counting down:** `Countdown` shows `endsAt − (Date.now() + offset)`, rounded up to whole seconds and capped at `seconds`: an estimate a few milliseconds behind would otherwise show 31 on a 30-second timer for an instant. Before the first sample arrives, the offset is 0.
   - **The rule stays on the server:** the server still closes the window with its own timer (AD-18). The countdown is only a display.
 - **Pros:**
   - Every screen reaches zero together, when the server closes the window, whatever its clock says and however late the view arrived.

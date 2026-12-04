@@ -1,4 +1,5 @@
-// Wagering in real browsers (SPEC W-1 to W-13, G-9, G-14 to G-16).
+// Wagering in real browsers (SPEC W-1 to W-13, G-9, G-14 to G-16, N-19).
+import type { Page } from '@playwright/test';
 import { expect, test, type Table } from './fixtures';
 
 /** Three players with 500 points each, wagering on with a 10 s timer. */
@@ -95,4 +96,50 @@ test('steals off: betting opens at the first buzz; a 0 bet and Pass both pass (G
   await game.judge(false); // steals off: the question ends
   await expect(game.display.locator('.board-head').first()).toBeVisible();
   await game.expectScores({ Ann: 500, Bob: 500, Cat: 500 });
+});
+
+/** Moves a page's clock by `ms`, as if the phone's time were set wrong. */
+const skewClock = (ms: number) => async (page: Page) => {
+  await page.addInitScript((by) => {
+    const realNow = Date.now.bind(Date);
+    Date.now = () => realNow() + by;
+  }, ms);
+};
+
+test('countdowns agree across screens even when a phone clock is far off (N-19, W-12)', async ({
+  game,
+}) => {
+  await game.setChecked(/^Steals/, false); // betting opens at the first buzz (W-1)
+  await game.setChecked(/^Wagering/, true);
+  await game.panel.getByLabel('Betting time').selectOption('30');
+  await expect(game.panel.getByLabel('Betting time')).toHaveValue('30');
+  await game.noBonus();
+  await game.join('Ann');
+  const bob = await game.join('Bob', { before: skewClock(30_000) }); // 30 s fast
+  const cat = await game.join('Cat', { before: skewClock(-45_000) }); // 45 s slow
+  await game.start();
+  await game.givePoints({ Bob: 500, Cat: 500 });
+  await game.pick(6);
+  await game.show();
+  await game.buzz('Ann');
+
+  // Each screen counts to the server's deadline in the server's time, so they all show about
+  // the same seconds left, from a full 30 s timer. Unsynced, Bob would show 0s and Cat 75s.
+  const secondsOn = async (page: Page, scope: string) => {
+    const text = await page.locator(`${scope} .countdown`).first().textContent();
+    return Number(text!.replace('s', ''));
+  };
+  await expect(bob.locator('.player-betting .countdown')).toBeVisible();
+  await expect(cat.locator('.player-betting .countdown')).toBeVisible();
+  await expect(game.display.locator('.question-status .countdown')).toBeVisible();
+  const shown = [
+    await secondsOn(game.display, '.question-status'),
+    await secondsOn(bob, '.player-betting'),
+    await secondsOn(cat, '.player-betting'),
+  ];
+  for (const seconds of shown) {
+    expect(seconds).toBeGreaterThanOrEqual(20);
+    expect(seconds).toBeLessThanOrEqual(30);
+  }
+  expect(Math.max(...shown) - Math.min(...shown)).toBeLessThanOrEqual(1);
 });
