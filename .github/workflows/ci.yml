@@ -1,7 +1,7 @@
 # Enforces the pre-commit checks on the server side (SPEC T-5; ARCHITECTURE AD-15).
 # Make it binding: GitHub → Settings → Branches → protect `main` → require the
-# "Checks (ubuntu-latest)", "Checks (windows-latest)", "Browser tests" and "Spec trailers"
-# status checks.
+# "Checks (ubuntu-latest)", "Checks (windows-latest)", "Browser tests", "Docker image",
+# "Dependencies" and "Spec trailers" status checks.
 name: CI
 
 on:
@@ -59,6 +59,23 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  dependencies:
+    # No known high-severity advisories, and temporary overrides are still needed and
+    # still working (SPEC N-17; AD-2). Asks the npm registry, so upstream fixes show up.
+    name: Dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Overrides still needed and applied (fails once upstream fixes land)
+        run: node scripts/check-overrides.mjs --upstream
+      - name: No high-severity advisories
+        run: npm audit --audit-level=high
 
   docker:
     # The container image builds, serves the game, and keeps imported sets on its

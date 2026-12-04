@@ -127,7 +127,8 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Decision:** Use Socket.IO for all real-time messaging, with one Socket.IO room per lobby.
 - **Pros:** Built-in rooms, automatic reconnection, acknowledgement callbacks (used to confirm a buzz on the phone right away), and an HTTP long-polling fallback for restrictive networks.
 - **Cons:** A larger client bundle than raw WebSockets. It uses its own protocol, so clients must also use Socket.IO.
-  - `socket.io-client` 4.8.x pins `ws` to `~8.21.0`, which has a high-severity advisory (GHSA-37g9-w4hg-h9qr). Browsers never load that `ws` copy (they use their built-in WebSocket); only Node clients, such as the server tests, do. The root `package.json` sets an npm `overrides` entry to `ws ^8.23.1`. Remove it once `socket.io-client` allows a patched `ws`.
+  - `socket.io-client` 4.8.x pins `ws` to `~8.21.0`, which has a high-severity advisory (GHSA-37g9-w4hg-h9qr, `ws` 8.0.0 to 8.22.2). Browsers never load that `ws` copy (they use their built-in WebSocket); only Node clients, such as the server tests, do. The root `package.json` sets an npm `overrides` entry to `ws ^8.23.1`.
+  - The override is checked rather than remembered (N-17). `scripts/check-overrides.mjs` fails if the installed `ws` is still vulnerable (the override stopped applying), and fails once `engine.io-client`'s own range starts at a patched version (time to remove it). It runs offline in `npm run check`. The CI **Dependencies** job also runs it against the npm registry's latest `engine.io-client`, alongside `npm audit --audit-level=high`. As of 2026-12-03, the latest `engine.io-client` (6.6.8) still pins `~8.21.0`, so the override stays.
 - **Alternatives:** *Raw `ws`:* lighter, but rooms, reconnection and acks would have to be hand-built. *Server-sent events + POST:* one-way only, so buzz latency is worse. *Hosted pub/sub (Ably, Pusher):* adds a paid third party, and the trusted server is still needed for privacy (P2).
 
 ### AD-3 — TypeScript monorepo with a shared package
@@ -305,6 +306,8 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Decision:** `.github/workflows/ci.yml` runs on every push and pull request to `main`:
   - **Checks**, on Ubuntu *and* Windows: `npm ci`, `npm run check` (spec trace, typecheck, lint, format, tests), `npm run build`.
   - **Browser tests**, on Ubuntu with Playwright's Chromium: `npm run test:e2e` (AD-11). The report and traces are uploaded when it fails.
+  - **Dependencies:** override check against the npm registry, plus `npm audit --audit-level=high` (N-17, AD-2).
+  - **Docker image:** build, run and smoke-test the container (N-16, AD-23).
   - **Spec trailers:** `scripts/check-commits.mjs` applies the commit-message rule to every new commit (the PR's commits, or the push's `before..after` range).
   - Branch protection on `main` must require these checks for them to block merges. That is a GitHub repository setting, not something the workflow can set.
 - **Pros:**
