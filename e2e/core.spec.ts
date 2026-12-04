@@ -75,12 +75,13 @@ test('Close appears only after the chosen delay with no buzz, and a buzz hides i
 
 test('a phone that reloads keeps its seat and score (N-5)', async ({ game }) => {
   const ann = await game.join('Ann');
+  await game.noBonus();
   await game.start();
-  await game.givePoints({ Ann: 300 });
+  await game.earn('Ann', 0); // a 200
   await ann.reload();
   await expect(ann.locator('.player-name')).toHaveText('Ann');
-  await expect(ann.locator('.player-score')).toHaveText('300');
-  await game.expectScores({ Ann: 300 }); // still one seat, not a second Ann
+  await expect(ann.locator('.player-score')).toHaveText('200');
+  await game.expectScores({ Ann: 200 }); // still one seat, not a second Ann
 });
 
 test('one host per game: another device gets the controls only if the host approves (R-11, R-13)', async ({

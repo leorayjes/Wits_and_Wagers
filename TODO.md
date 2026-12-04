@@ -299,11 +299,11 @@ On `feature/awards` (AD-32).
 - [x] Awards handed out in the table's order, ties shared, steal awards only with steals on, with the per-player cap and a fallback so everyone gets one (G-24, G-25, G-26)
 - [x] An awards-per-player setting in setup: default 3, from 1 to 5 (G-25)
 - [x] Final results: each phone shows its own card; the display and the host controls show every card in standing order, with awards (G-23)
-- [x] Tests: unit tests for each stat and award, ties, the cap and the fallback; a socket test that a phone gets only its own card; a browser test of the final results on a phone and on the display, with the cap set to 1 in setup; 237 unit and 30/30 browser tests (G-22, G-23, G-24, G-25, G-26)
+- [x] Tests: unit tests for each stat and award, ties, the cap and the fallback; a socket test that a phone gets only its own card; a browser test of the final results on a phone and on the display, with the cap set to 1 in setup; 238 unit and 30/30 browser tests (G-22, G-23, G-24, G-25, G-26)
 
-- [ ] Remove score correction by hand: the **Adjust scores** controls, the `adjustScore` action and the Teacher's Pet award; tests earn their points by answering instead (G-12, G-24)
-- [ ] Cards centered on wide screens; the last bet results don't cover the cards once the game is over (G-23)
-- [ ] Awards per player can be set to **No limit** (G-25)
+- [x] Remove score correction by hand: the **Adjust scores** controls, the `adjustScore` action and the Teacher's Pet award; tests earn their points by answering instead (G-12, G-24)
+- [x] Cards centered on wide screens; the last bet results don't cover the cards once the game is over (checked in the first wagering browser test) (G-23)
+- [x] Awards per player can be set to **No limit**; 239 unit and 30/30 browser tests (G-25)
 
 ## Backlog — ideas not yet in the spec
 
@@ -315,6 +315,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Score correction by hand removed (tests earn their points by answering); cards centered; no bet results over them; Awards per player has No limit, on `feature/awards` | G-12, G-23, G-24, G-25 |
 | 2026-12-04 | Score correction by hand withdrawn; centered cards, no bet results over them and uncapped awards planned | G-12, G-23, G-24, G-25 |
 | 2026-12-04 | Each game tallies what players do; at the end, phones show their own stats card and the display every card with awards, on `feature/awards` | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Stats tally and awards planned (AD-32) | G-22, G-25 |

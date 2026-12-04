@@ -284,15 +284,6 @@ export const AWARDS: readonly AwardDef[] = [
       ),
   },
   {
-    name: "Teacher's Pet",
-    pick: (ctx) =>
-      most(
-        ctx,
-        (id) => ctx.tally(id).corrections,
-        (n) => `Most points from the host's corrections: ${num(n)}`,
-      ),
-  },
-  {
     name: 'Fashionably Late',
     pick: (ctx) =>
       most(
@@ -341,6 +332,7 @@ export function buildResults(
   };
 
   // In the table's order; a player at the cap gets no more, and nothing passes down (G-25).
+  const cap = setup.awardsPerPlayer ?? Infinity; // null: no limit
   const awards = new Map<string, AwardView[]>(players.map((p) => [p.id, []]));
   for (const def of AWARDS) {
     if (def.steals && !setup.steals) continue;
@@ -348,7 +340,7 @@ export function buildResults(
     if (!win) continue;
     for (const id of win.winners) {
       const mine = awards.get(id)!;
-      if (mine.length >= setup.awardsPerPlayer) continue;
+      if (mine.length >= cap) continue;
       mine.push({ name: win.name?.(id) ?? def.name, description: win.describe(id) });
     }
   }

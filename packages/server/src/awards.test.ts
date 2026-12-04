@@ -15,10 +15,10 @@ const join = { joinUrl: 'u', joinOptions: [] };
  *   Ann misses; Bob steals for 100 (topped up to the value, W-10).
  * Q2 Geography 400: Cat buzzes at 1 s; nobody second. Ann bets Wrong 200, Bob passes.
  *   Cat is right.
- * Dee joins late, the host gives Dee 50, and the host ends the game.
- * Final: Cat 1350, Bob 1200, Ann 800, Dee 50.
+ * Dee joins late, and the host ends the game.
+ * Final: Cat 1350, Bob 1200, Ann 800, Dee 0.
  */
-function playedGame(awardsPerPlayer = 3) {
+function playedGame(awardsPerPlayer: number | null = 3) {
   let clock = 1_000;
   const advance = (ms: number) => (clock += ms);
   const game = newGame(5, { wagering: true, steals: true, awardsPerPlayer }, () => clock);
@@ -48,7 +48,6 @@ function playedGame(awardsPerPlayer = 3) {
   game.hostAction({ type: 'judge', correct: true });
 
   const [dee] = addPlayers(game, 'Dee') as [string];
-  game.hostAction({ type: 'adjustScore', playerId: dee, delta: 50 });
   expect(game.results()).toBeNull(); // not until the end (G-22)
   game.hostAction({ type: 'end' });
   return { game, ann, bob, cat, dee };
@@ -65,7 +64,7 @@ describe('a played game (G-22, G-24, G-25)', () => {
       ['Cat', 1, 1350],
       ['Bob', 2, 1200],
       ['Ann', 3, 800],
-      ['Dee', 4, 50],
+      ['Dee', 4, 0],
     ]);
     const [cat, bob, ann, dee] = cards as [
       (typeof cards)[0],
@@ -110,7 +109,7 @@ describe('a played game (G-22, G-24, G-25)', () => {
       Cat: ['Champion', 'Quick Draw McGraw', 'Know-It-All'],
       Bob: ['Know-It-All', 'The Vulture', 'The Bookie'],
       Ann: ['Quick Draw McGraw', 'Fastest Finger', 'High Roller'],
-      Dee: ['Personality Hire', "Teacher's Pet", 'Fashionably Late'],
+      Dee: ['Personality Hire', 'Fashionably Late', 'Just Happy to Be Here'],
     });
     // Ann at the cap misses Ol' Reliable; it doesn't go to anyone else.
     const all = game.results()!.flatMap((c) => c.awards.map((a) => a.name));
@@ -136,6 +135,20 @@ describe('a played game (G-22, G-24, G-25)', () => {
     expect(describe('Comeback Kid')).toBe('Climbed from 3rd to 1st');
     expect(describe('Peaked Too Early')).toBe('Led alone, then finished 2nd');
     expect(describe("Ol' Reliable")).toBe('Most Right bets from other players: 1');
+  });
+
+  it('gives every award a player earns with no limit (G-25)', () => {
+    const cards = playedGame(null).game.results()!;
+    expect(awardNames(cards).Ann).toEqual([
+      'Quick Draw McGraw',
+      'Fastest Finger',
+      'High Roller',
+      "Ol' Reliable",
+      'Trigger Happy',
+      'Generous Donor',
+      'Oh ye of Little Faith',
+    ]);
+    expect(awardNames(cards).Bob).toHaveLength(7);
   });
 
   it('sends a phone only its own card, and hosts every card (G-23)', () => {

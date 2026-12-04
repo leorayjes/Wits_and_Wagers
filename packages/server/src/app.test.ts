@@ -303,7 +303,9 @@ describe('socket flow', () => {
       awardsPerPlayer: 3,
     });
     await act({ type: 'start' });
-    for (const id of ids) await act({ type: 'adjustScore', playerId: id, delta: 1000 });
+    // Points to bet with, set on the game directly: nothing in the app hands them out (G-12).
+    const game = server.manager.getGame(lobbyCode)!;
+    for (const id of ids) game.players.get(id)!.score = 1000;
     await act({ type: 'select', questionId: 'tiny/sci-400' });
     await act({ type: 'show' });
     unwrap2(await ann.socket.emitWithAck('player:buzz'));

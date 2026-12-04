@@ -203,7 +203,10 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
         </header>
         <HandOverRequest host={host} />
         <main>{main}</main>
-        <SettlementBoard settlement={view.lastSettlement} players={view.players} />
+        {/* Once the game is over, the last bet results would only cover the cards (G-23). */}
+        {view.phase !== 'GAME_OVER' && (
+          <SettlementBoard settlement={view.lastSettlement} players={view.players} />
+        )}
         <footer className="display-foot">
           <Scoreboard players={view.players} answeringId={cur?.answeringPlayerId} />
           {/* Latecomers can still scan in while seats are free (R-10). */}

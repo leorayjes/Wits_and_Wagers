@@ -51,11 +51,6 @@ export const hostActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('show') }),
   z.object({ type: z.literal('judge'), correct: z.boolean() }),
   z.object({ type: z.literal('close') }),
-  z.object({
-    type: z.literal('adjustScore'),
-    playerId: z.string().min(1),
-    delta: z.number().int(),
-  }),
   z.object({ type: z.literal('setMaxPlayers'), maxPlayers: z.number().int() }),
   z.object({ type: z.literal('end') }),
   // SPEC C-5, C-6: lobby setup.
@@ -69,7 +64,7 @@ export const hostActionSchema = z.discriminatedUnion('type', [
     wagerSeconds: z.number().int(),
     queueSeconds: z.number().int(),
     closeSeconds: z.number().int(),
-    awardsPerPlayer: z.number().int(),
+    awardsPerPlayer: z.number().int().nullable(), // null: no limit (G-25)
   }),
   // SPEC W-7: close betting early.
   z.object({ type: z.literal('closeWagers') }),

@@ -286,9 +286,11 @@ export function GameSetup({
           Awards per player <span className="muted">— at the end of the game</span>
         </span>
         <select
-          value={setup.awardsPerPlayer}
+          value={setup.awardsPerPlayer ?? 'none'}
           disabled={disabled}
-          onChange={(e) => save({ awardsPerPlayer: Number(e.target.value) })}
+          onChange={(e) =>
+            save({ awardsPerPlayer: e.target.value === 'none' ? null : Number(e.target.value) })
+          }
         >
           {Array.from(
             { length: MAX_AWARDS_PER_PLAYER - MIN_AWARDS_PER_PLAYER + 1 },
@@ -298,6 +300,7 @@ export function GameSetup({
               {n}
             </option>
           ))}
+          <option value="none">No limit</option>
         </select>
       </label>
 

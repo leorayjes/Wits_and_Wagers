@@ -30,8 +30,6 @@ export interface Tally {
   doubtedBy: Map<string, number>;
   /** Who bet Right on this player's answers, and how often (their faithful). */
   backedBy: Map<string, number>;
-  /** Net points from the host's score corrections (Teacher's Pet). */
-  corrections: number;
   /** Lowest place after any score change; null before the first one (Comeback Kid). */
   lowestPlace: number | null;
   /** Was alone in first place after some score change (Peaked Too Early). */
@@ -60,7 +58,6 @@ function newTally(late: boolean): Tally {
     wrongBets: 0,
     doubtedBy: new Map(),
     backedBy: new Map(),
-    corrections: 0,
     lowestPlace: null,
     ledAlone: false,
   };
@@ -154,10 +151,6 @@ export class GameStats {
       t.wrongBets++;
       bump(answerer.doubtedBy, bettorId);
     }
-  }
-
-  corrected(playerId: string, delta: number): void {
-    this.of(playerId).corrections += delta;
   }
 
   /** Called after every score change, with every player's score. */

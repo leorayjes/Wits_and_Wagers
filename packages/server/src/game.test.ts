@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hostActionSchema } from '@wits/shared';
 import { PlayHistory } from './history';
 import { addPlayers, newGame, tick } from './testing';
 
@@ -214,11 +215,11 @@ describe('board and game flow (G-2, G-3, G-13)', () => {
 });
 
 describe('host tools (G-12, R-8)', () => {
-  it('adjusts a score by hand', () => {
+  it('has no way to change a score by hand (G-12 withdrawn)', () => {
     const { game, ann } = openQuestion();
-    game.hostAction({ type: 'adjustScore', playerId: ann, delta: 300 });
-    game.hostAction({ type: 'adjustScore', playerId: ann, delta: -100 });
-    expect(game.players.get(ann)!.score).toBe(200);
+    const action = { type: 'adjustScore', playerId: ann, delta: 300 };
+    expect(hostActionSchema.safeParse(action).success).toBe(false);
+    expect(game.players.get(ann)!.score).toBe(0);
   });
 
   it('will not lower the player limit below the players already joined', () => {

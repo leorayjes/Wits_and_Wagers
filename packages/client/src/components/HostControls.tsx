@@ -1,4 +1,4 @@
-// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12 to G-14, R-8, R-14, C-5, C-6,
+// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-13, G-14, R-8, R-14, C-5, C-6,
 // W-6, W-7).
 // Used full-screen on the controller and as a side panel in single-device mode.
 import type { CurrentQuestionView, GameView, HostAction } from '@wits/shared';
@@ -204,34 +204,6 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
     <section className="host-controls">
       {body}
       {error && <p className="error">{error}</p>}
-      {view.phase !== 'LOBBY' && view.players.length > 0 && (
-        <details className="adjust">
-          <summary>Adjust scores</summary>
-          <ul>
-            {view.players.map((p) => (
-              <li key={p.id} className="row">
-                <span>
-                  {p.name} <strong>{p.score.toLocaleString()}</strong>
-                </span>
-                <span className="stepper">
-                  <button
-                    disabled={busy}
-                    onClick={() => act({ type: 'adjustScore', playerId: p.id, delta: -100 })}
-                  >
-                    −100
-                  </button>
-                  <button
-                    disabled={busy}
-                    onClick={() => act({ type: 'adjustScore', playerId: p.id, delta: 100 })}
-                  >
-                    +100
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
       {view.phase !== 'LOBBY' && view.phase !== 'GAME_OVER' && (
         <div className="row">
           <button

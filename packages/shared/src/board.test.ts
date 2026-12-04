@@ -99,6 +99,7 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     expect(setupProblem({ ...base, awardsPerPlayer: 1 })).toBeNull();
     expect(setupProblem({ ...base, awardsPerPlayer: 5 })).toBeNull();
     expect(setupProblem({ ...base, awardsPerPlayer: 2.5 })).not.toBeNull();
+    expect(setupProblem({ ...base, awardsPerPlayer: null })).toBeNull(); // no limit
   });
   it('bounds the betting timer (W-12)', () => {
     expect(setupProblem({ ...base, wagerSeconds: 9 })).not.toBeNull();

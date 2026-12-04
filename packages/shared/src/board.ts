@@ -36,8 +36,8 @@ export interface GameSetup {
   queueSeconds: number;
   /** SPEC G-15, G-17: how long an unbuzzed question waits before the host may close it. */
   closeSeconds: number;
-  /** SPEC G-25: the most end-of-game awards one player can get. */
-  awardsPerPlayer: number;
+  /** SPEC G-25: the most end-of-game awards one player can get; null for no limit. */
+  awardsPerPlayer: number | null;
 }
 
 /** Everything in a new lobby's setup except the columns. */
@@ -116,8 +116,11 @@ export function setupProblem(setup: GameSetup, forStart = false): string | null 
   if (!inRange(setup.closeSeconds, MIN_CLOSE_SECONDS, MAX_CLOSE_SECONDS)) {
     return `The close delay must be ${MIN_CLOSE_SECONDS} to ${MAX_CLOSE_SECONDS} seconds.`;
   }
-  if (!inRange(setup.awardsPerPlayer, MIN_AWARDS_PER_PLAYER, MAX_AWARDS_PER_PLAYER)) {
-    return `Awards per player must be ${MIN_AWARDS_PER_PLAYER} to ${MAX_AWARDS_PER_PLAYER}.`;
+  if (
+    setup.awardsPerPlayer !== null &&
+    !inRange(setup.awardsPerPlayer, MIN_AWARDS_PER_PLAYER, MAX_AWARDS_PER_PLAYER)
+  ) {
+    return `Awards per player must be ${MIN_AWARDS_PER_PLAYER} to ${MAX_AWARDS_PER_PLAYER}, or no limit.`;
   }
   return null;
 }

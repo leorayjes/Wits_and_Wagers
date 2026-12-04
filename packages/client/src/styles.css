@@ -572,10 +572,12 @@ button.board-cell:hover {
   font-family: var(--display-font);
   color: var(--gold);
 }
-/* Standing order reads left to right, wrapping onto more rows (G-23). */
+/* Standing order reads left to right, wrapping onto more rows; centered when they don't
+   fill the width, at a readable size (G-23). */
 .stats-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 20rem));
+  justify-content: center;
   gap: 0.75rem;
   align-items: start;
 }
@@ -705,12 +707,6 @@ button.board-cell:hover {
 }
 .judge-buttons .wrong {
   background: var(--bad);
-}
-.adjust ul {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0.4rem;
 }
 
 /* ---------- Right/Wrong flash (SPEC G-10) ---------- */

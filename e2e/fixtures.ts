@@ -97,20 +97,31 @@ export class Table {
     await expect(this.display.locator('.board-head').first()).toBeVisible();
   }
 
-  /** Adds points through the host's manual score correction (SPEC G-12). */
-  async givePoints(points: Record<string, number>): Promise<void> {
-    const adjust = this.panel.locator('details.adjust');
-    if (!(await adjust.getAttribute('open'))) await adjust.locator('summary').click();
-    for (const [name, amount] of Object.entries(points)) {
-      const row = adjust.locator('li', { hasText: name });
-      for (let i = 0; i < amount / 100; i++) {
-        await row.getByRole('button', { name: '+100' }).click();
-        await expect(row.locator('strong')).toHaveText(String((i + 1) * 100));
+  /**
+   * A player earns points the only way there is (G-12 is withdrawn): by answering `cell`
+   * right. Anyone offered a bet on it passes, so the answer is judged as soon as it can be.
+   */
+  async earn(name: string, cell: number): Promise<void> {
+    await this.pick(cell);
+    await this.show();
+    await this.buzz(name);
+    const right = this.panel.getByRole('button', { name: 'Right' });
+    await expect(async () => {
+      for (const [other, phone] of Object.entries(this.phones)) {
+        if (other === name) continue;
+        const pass = phone.getByRole('button', { name: 'Pass' });
+        if (await pass.isVisible()) await pass.click();
       }
-    }
+      await expect(right).toBeVisible({ timeout: 250 });
+    }).toPass({ timeout: 20_000 });
+    await this.judge(true);
+    await expect(this.display.locator('.board-head').first()).toBeVisible();
   }
 
-  /** Board cells in reading order: row 1 holds the 200s, row 2 the 400s, and so on. */
+  /**
+   * Unused board cells in reading order: row 1 holds the 200s, row 2 the 400s, and so on. A
+   * used cell drops out, so the cells after it move up one.
+   */
   async pick(cell: number): Promise<void> {
     await this.display.locator('button.board-cell').nth(cell).click();
     await expect(this.panel.getByRole('button', { name: 'Show question' })).toBeVisible();

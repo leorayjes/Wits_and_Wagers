@@ -373,8 +373,6 @@ export class Game {
         if (this.phase !== 'WAGERING') return fail('WRONG_PHASE', 'Betting is not open.');
         this.closeWagering();
         return ok(null);
-      case 'adjustScore':
-        return this.adjustScore(action.playerId, action.delta);
       case 'setMaxPlayers':
         return this.setMaxPlayers(action.maxPlayers);
       case 'end':
@@ -541,16 +539,6 @@ export class Game {
     this.current = null;
     const total = this.board ? boardQuestionCount(this.board) : 0;
     this.phase = this.usedQuestionIds.size >= total ? 'GAME_OVER' : 'BOARD';
-    return ok(null);
-  }
-
-  /** SPEC G-12. */
-  private adjustScore(playerId: string, delta: number): Result<null> {
-    const player = this.players.get(playerId);
-    if (!player) return fail('NOT_FOUND', 'Unknown player.');
-    player.score += delta;
-    this.stats.corrected(playerId, delta); // Teacher's Pet (G-24)
-    this.recordStandings();
     return ok(null);
   }
 
