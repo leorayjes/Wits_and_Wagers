@@ -122,6 +122,7 @@ describe('socket flow', () => {
       queueSeconds: 5,
       closeSeconds: 15,
       awardsPerPlayer: 3,
+      startingBank: 0,
     });
     expect((await host.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(true);
     await host.socket.emitWithAck('host:action', { type: 'select', questionId: 'tiny/sci-400' });
@@ -256,6 +257,7 @@ describe('socket flow', () => {
       queueSeconds: 5,
       closeSeconds: 15,
       awardsPerPlayer: 3,
+      startingBank: 0,
     });
     expect((await host.socket.emitWithAck('host:deleteSet', { setId: 'extra' })).ok).toBe(true);
     await until(() =>
@@ -301,11 +303,9 @@ describe('socket flow', () => {
       queueSeconds: 5,
       closeSeconds: 15,
       awardsPerPlayer: 3,
+      startingBank: 1000, // points to bet with (G-27)
     });
     await act({ type: 'start' });
-    // Points to bet with, set on the game directly: nothing in the app hands them out (G-12).
-    const game = server.manager.getGame(lobbyCode)!;
-    for (const id of ids) game.players.get(id)!.score = 1000;
     await act({ type: 'select', questionId: 'tiny/sci-400' });
     await act({ type: 'show' });
     unwrap2(await ann.socket.emitWithAck('player:buzz'));

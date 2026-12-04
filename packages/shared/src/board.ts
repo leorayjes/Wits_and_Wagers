@@ -2,6 +2,8 @@
 // Pure: randomness is passed in, so tests can fix it.
 import type { Question } from './questions';
 import {
+  DEFAULT_STARTING_BANK,
+  MAX_STARTING_BANK,
   DEFAULT_AWARDS_PER_PLAYER,
   MAX_AWARDS_PER_PLAYER,
   MIN_AWARDS_PER_PLAYER,
@@ -38,6 +40,8 @@ export interface GameSetup {
   closeSeconds: number;
   /** SPEC G-25: the most end-of-game awards one player can get; null for no limit. */
   awardsPerPlayer: number | null;
+  /** SPEC G-27: the points every player starts with. */
+  startingBank: number;
 }
 
 /** Everything in a new lobby's setup except the columns. */
@@ -50,6 +54,7 @@ export const DEFAULT_SETUP_OPTIONS = {
   queueSeconds: DEFAULT_QUEUE_SECONDS,
   closeSeconds: DEFAULT_CLOSE_SECONDS,
   awardsPerPlayer: DEFAULT_AWARDS_PER_PLAYER,
+  startingBank: DEFAULT_STARTING_BANK,
 } as const;
 
 /** One column's candidate questions, already namespaced so ids are unique across sets. */
@@ -121,6 +126,9 @@ export function setupProblem(setup: GameSetup, forStart = false): string | null 
     !inRange(setup.awardsPerPlayer, MIN_AWARDS_PER_PLAYER, MAX_AWARDS_PER_PLAYER)
   ) {
     return `Awards per player must be ${MIN_AWARDS_PER_PLAYER} to ${MAX_AWARDS_PER_PLAYER}, or no limit.`;
+  }
+  if (!inRange(setup.startingBank, 0, MAX_STARTING_BANK)) {
+    return `The starting bank must be 0 to ${MAX_STARTING_BANK.toLocaleString('en-US')} points.`;
   }
   return null;
 }

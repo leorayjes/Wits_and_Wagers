@@ -28,7 +28,7 @@ test('players join by QR link and play a question with one steal (R-9, G-3 to G-
   await game.judge(false);
   await expect(game.panel.getByText('Ann is answering')).toBeVisible();
   await game.judge(true);
-  await game.expectScores({ Ann: 400, Bob: 0 });
+  await game.expectScores({ Ann: 900, Bob: 500 }); // on top of the 500 bank (G-27)
 });
 
 test('a second device becomes the controller; the shared screen loses the answer (R-3, R-6)', async ({
@@ -77,11 +77,24 @@ test('a phone that reloads keeps its seat and score (N-5)', async ({ game }) => 
   const ann = await game.join('Ann');
   await game.noBonus();
   await game.start();
-  await game.earn('Ann', 0); // a 200
+  await game.earn('Ann', 0); // a 200, on top of the 500 bank
   await ann.reload();
   await expect(ann.locator('.player-name')).toHaveText('Ann');
-  await expect(ann.locator('.player-score')).toHaveText('200');
-  await game.expectScores({ Ann: 200 }); // still one seat, not a second Ann
+  await expect(ann.locator('.player-score')).toHaveText('700');
+  await game.expectScores({ Ann: 700 }); // still one seat, not a second Ann
+});
+
+test('players start with the bank set in the lobby (G-27)', async ({ game }) => {
+  const ann = await game.join('Ann');
+  await expect(ann.locator('.player-score')).toHaveText('500'); // the default
+  const bank = game.panel.getByLabel(/Starting bank/);
+  await bank.selectOption('1000');
+  await expect(bank).toHaveValue('1000');
+  await expect(ann.locator('.player-score')).toHaveText('1,000');
+  await game.start();
+  await game.expectScores({ Ann: 1000 });
+  const bob = await game.join('Bob'); // joining late gets the bank too
+  await expect(bob.locator('.player-score')).toHaveText('1,000');
 });
 
 test('one host per game: another device gets the controls only if the host approves (R-11, R-13)', async ({

@@ -23,14 +23,14 @@ test('Play again keeps players and settings, resets scores, and picks new questi
   await game.join('Ann');
   await game.start();
   const first = await playFirst200(game);
-  await game.expectScores({ Ann: 200 });
+  await game.expectScores({ Ann: 700 }); // on top of the 500 bank
 
   await game.panel.getByRole('button', { name: 'End game' }).click(); // confirm accepted
   await game.panel.getByRole('button', { name: 'Play again' }).click();
   await expect(game.display.locator('.join-code')).toHaveText(game.code); // back in the lobby
   await expect(game.panel.locator('.repeat-warning')).toHaveCount(0); // new questions remain
   await expect(game.panel.getByLabel(/^Animals \(/)).toBeChecked(); // settings kept
-  await game.expectScores({ Ann: 0 });
+  await game.expectScores({ Ann: 500 }); // back to the bank (G-27)
 
   await game.start();
   const second = await playFirst200(game);

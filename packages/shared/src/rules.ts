@@ -16,6 +16,11 @@ export const DEFAULT_CLOSE_SECONDS = 15;
 export const MIN_CLOSE_SECONDS = 5;
 export const MAX_CLOSE_SECONDS = 60;
 
+/** The points every player starts with (SPEC G-27); the setup list offers these amounts. */
+export const DEFAULT_STARTING_BANK = 500;
+export const MAX_STARTING_BANK = 10_000;
+export const STARTING_BANK_CHOICES = [0, 100, 200, 300, 400, 500, 1000, 1500, 2000, 5000, 10_000];
+
 /** The most awards one player can get at the end of a game (SPEC G-25). */
 export const DEFAULT_AWARDS_PER_PLAYER = 3;
 export const MIN_AWARDS_PER_PLAYER = 1;

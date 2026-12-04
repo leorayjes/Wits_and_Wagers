@@ -1,7 +1,8 @@
 // Lobby setup: categories from any set, game rules, bonus rules, and the question library
-// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, G-17, G-25, W-9, W-12).
+// (SPEC C-4, C-5, C-6, C-8, C-9, C-11, G-14, G-17, G-25, G-27, W-9, W-12).
 import type { CatalogSet, GameSetup as Setup, HostAction } from '@wits/shared';
 import {
+  STARTING_BANK_CHOICES,
   MAX_AWARDS_PER_PLAYER,
   MIN_AWARDS_PER_PLAYER,
   MAX_BOARD_COLUMNS,
@@ -264,6 +265,22 @@ export function GameSetup({
         <span>
           Wagering <span className="muted">— players bet on each first answer</span>
         </span>
+      </label>
+      <label className="row">
+        <span>
+          Starting bank <span className="muted">— points each player starts with</span>
+        </span>
+        <select
+          value={setup.startingBank}
+          disabled={disabled}
+          onChange={(e) => save({ startingBank: Number(e.target.value) })}
+        >
+          {STARTING_BANK_CHOICES.map((n) => (
+            <option key={n} value={n}>
+              {n.toLocaleString()}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="row">
         <span>Betting time</span>

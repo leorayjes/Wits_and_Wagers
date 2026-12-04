@@ -309,9 +309,9 @@ On `feature/awards` (AD-32).
 
 On `feature/starting-bank`.
 
-- [ ] `startingBank` in setup: default 500, from 0 to 10,000, offered as a list of amounts in the Rules section (G-27)
-- [ ] Every player holds the bank in the lobby (and follows a change to it), after Play again and Restart, and on joining after the start; a rejoining player keeps their score (G-27, G-18, N-5)
-- [ ] Tests: unit tests for the lobby, a change, Play again, a late join and a rejoin; browser tests updated for the default bank, with betting from the first question (G-27)
+- [x] `startingBank` in setup: default 500, from 0 to 10,000, offered as a list of amounts in the Rules section (G-27)
+- [x] Every player holds the bank in the lobby (and follows a change to it), after Play again and Restart, and on joining after the start; a rejoining player keeps their score (G-27, G-18, N-5)
+- [x] Tests: unit tests for the lobby, a change, Play again, a late join and a rejoin; a browser test that changes the bank in the lobby and joins late; the other browser tests now start from the default 500 (the wagering ones no longer need points handed out); each bank rule fails a test when removed; 243 unit and 31/31 browser tests (G-27)
 
 ## Backlog — ideas not yet in the spec
 
@@ -323,6 +323,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Starting bank in the lobby settings, 500 by default, on `feature/starting-bank` | G-27 |
 | 2026-12-04 | Starting bank planned | G-27 |
 | 2026-12-04 | Score correction by hand removed (tests earn their points by answering); cards centered; no bet results over them; Awards per player has No limit, on `feature/awards` | G-12, G-23, G-24, G-25 |
 | 2026-12-04 | Score correction by hand withdrawn; centered cards, no bet results over them and uncapped awards planned | G-12, G-23, G-24, G-25 |

@@ -151,7 +151,13 @@ export class Game {
     if (this.players.size >= this.maxPlayers) {
       return fail('FULL', `This game is full (${this.maxPlayers} players).`);
     }
-    const player: Player = { id: this.newId(), name, score: 0, connected: true };
+    // Everyone starts with the bank, in the lobby or joining late (G-27).
+    const player: Player = {
+      id: this.newId(),
+      name,
+      score: this.setup.startingBank,
+      connected: true,
+    };
     this.players.set(player.id, player);
     this.stats.joined(player.id, this.phase !== 'LOBBY'); // Fashionably Late (G-24)
     return ok({ player, reclaimed: false });
@@ -388,6 +394,7 @@ export class Game {
           queueSeconds: action.queueSeconds,
           closeSeconds: action.closeSeconds,
           awardsPerPlayer: action.awardsPerPlayer,
+          startingBank: action.startingBank,
         });
     }
   }
@@ -400,6 +407,8 @@ export class Game {
     const resolved = this.columns.resolve(setup.columns);
     if (!resolved.ok) return resolved;
     this.setup = { ...setup, columns: [...setup.columns] };
+    // In the lobby, everyone holds the bank, so a new amount applies at once (G-27).
+    for (const player of this.players.values()) player.score = setup.startingBank;
     return ok(null);
   }
 
@@ -563,7 +572,7 @@ export class Game {
     this.usedQuestionIds.clear();
     this.current = null; // any open question and its bets are dropped
     this.board = null;
-    for (const player of this.players.values()) player.score = 0;
+    for (const player of this.players.values()) player.score = this.setup.startingBank; // G-27
     this.stats.clear(); // a new game, new cards (G-22)
     this.phase = 'LOBBY';
     return ok(null);

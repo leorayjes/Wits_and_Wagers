@@ -33,7 +33,7 @@ test('each phone shows its own card; the display shows every card in standing or
   await expect(cards.nth(0).locator('.stats-place')).toHaveText('1st');
   await expect(cards.nth(0).locator('.stats-awards li')).toHaveCount(1);
   await expect(cards.nth(0).locator('.stats-awards')).toContainText('Champion');
-  await expect(cards.nth(0).locator('.stats-awards')).toContainText('Highest score: 200');
+  await expect(cards.nth(0).locator('.stats-awards')).toContainText('Highest score: 700');
   await expect(cards.nth(0)).toContainText('Right / wrong1 / 0');
   for (const i of [1, 2]) await expect(cards.nth(i).locator('.stats-awards li')).toHaveCount(1);
   const bob = game.display.getByRole('article', { name: "Bob's card" });

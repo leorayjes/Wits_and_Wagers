@@ -2,10 +2,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test, type Table } from './fixtures';
 
-/**
- * Three players with 400 points each, earned on the 400s of the last three columns. A used
- * cell leaves the clickable cells, so cell 9 is the next unused 400 each time.
- */
+/** Three players with the default 500-point bank each (G-27), wagering on with a 10 s timer. */
 async function wageringGame(game: Table, steals: boolean) {
   await game.setChecked(/^Steals/, steals);
   await game.setChecked(/^Wagering/, true);
@@ -19,9 +16,6 @@ async function wageringGame(game: Table, steals: boolean) {
   await game.noBonus(); // exact caps and scores below
   for (const name of ['Ann', 'Bob', 'Cat']) await game.join(name);
   await game.start();
-  await game.earn('Ann', 9);
-  await game.earn('Bob', 9);
-  await game.earn('Cat', 9);
 }
 
 test('the queue settles #2, bets lock, the timer closes betting, and the steal is capped (G-16, W-1 to W-13)', async ({
@@ -60,7 +54,7 @@ test('the queue settles #2, bets lock, the timer closes betting, and the steal i
   await expect(bob.locator('.my-result')).toContainText('+200');
   await expect(game.panel.getByText('Bob is answering')).toBeVisible();
   await game.judge(true); // the one steal pays 400 − 200 (W-10)
-  await game.expectScores({ Ann: 400, Bob: 800, Cat: 400 });
+  await game.expectScores({ Ann: 500, Bob: 900, Cat: 500 });
 
   // Once the game is over, the last bet results no longer cover the cards (G-23).
   await expect(game.display.locator('.settlement')).toBeVisible();
@@ -82,7 +76,7 @@ test('with no second buzz, betting opens after 5 s and a miss ends the question 
   await game.phones.Bob!.getByRole('button', { name: 'Pass' }).click();
   await game.judge(false);
   await expect(game.display.locator('.board-head').first()).toBeVisible();
-  await game.expectScores({ Ann: 400, Bob: 400, Cat: 400 });
+  await game.expectScores({ Ann: 500, Bob: 500, Cat: 500 });
 });
 
 test('steals off: betting opens at the first buzz; a 0 bet and Pass both pass (G-14, W-3, W-7)', async ({
@@ -106,7 +100,7 @@ test('steals off: betting opens at the first buzz; a 0 bet and Pass both pass (G
   await expect(game.panel.getByRole('button', { name: 'Right' })).toBeVisible();
   await game.judge(false); // steals off: the question ends
   await expect(game.display.locator('.board-head').first()).toBeVisible();
-  await game.expectScores({ Ann: 400, Bob: 400, Cat: 400 });
+  await game.expectScores({ Ann: 500, Bob: 500, Cat: 500 });
 });
 
 /** Moves a page's clock by `ms`, as if the phone's time were set wrong. */
@@ -128,9 +122,7 @@ test('countdowns agree across screens even when a phone clock is far off (N-19, 
   await game.join('Ann');
   const bob = await game.join('Bob', { before: skewClock(30_000) }); // 30 s fast
   const cat = await game.join('Cat', { before: skewClock(-45_000) }); // 45 s slow
-  await game.start();
-  await game.earn('Bob', 9); // cell 9 is the next unused 400 each time
-  await game.earn('Cat', 9);
+  await game.start(); // everyone holds the 500 bank (G-27)
   await game.pick(6);
   await game.show();
   await game.buzz('Ann');

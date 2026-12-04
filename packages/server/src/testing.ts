@@ -44,6 +44,7 @@ export const tinySetup: GameSetup = {
   queueSeconds: 5,
   closeSeconds: 15,
   awardsPerPlayer: 3,
+  startingBank: 0,
 };
 
 export function newGame(

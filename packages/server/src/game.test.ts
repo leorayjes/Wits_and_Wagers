@@ -214,6 +214,36 @@ describe('board and game flow (G-2, G-3, G-13)', () => {
   });
 });
 
+describe('starting bank (G-27)', () => {
+  it('gives every player the bank: in the lobby, after a change, a replay and a late join', () => {
+    const game = newGame(5, { startingBank: 500 });
+    const [ann, bob] = addPlayers(game, 'Ann', 'Bob') as [string, string];
+    expect(game.players.get(ann)!.score).toBe(500);
+
+    // A new amount applies to everyone in the lobby at once.
+    expect(game.hostAction({ type: 'configure', ...game.setup, startingBank: 300 }).ok).toBe(true);
+    expect([...game.players.values()].map((p) => p.score)).toEqual([300, 300]);
+
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'show' });
+    game.buzz(ann, tick());
+    game.hostAction({ type: 'judge', correct: true });
+    expect(game.players.get(ann)!.score).toBe(500);
+
+    const [cat] = addPlayers(game, 'Cat') as [string];
+    expect(game.players.get(cat)!.score).toBe(300); // joining late
+
+    // Someone who drops and rejoins keeps their score (N-5).
+    game.players.get(ann)!.connected = false;
+    const back = game.join('Ann');
+    expect(back.ok && back.data).toMatchObject({ reclaimed: true, player: { score: 500 } });
+
+    game.hostAction({ type: 'restart' });
+    expect([ann, bob, cat].map((id) => game.players.get(id)!.score)).toEqual([300, 300, 300]);
+  });
+});
+
 describe('host tools (G-12, R-8)', () => {
   it('has no way to change a score by hand (G-12 withdrawn)', () => {
     const { game, ann } = openQuestion();
@@ -243,6 +273,7 @@ describe('lobby setup (C-5, C-6, C-9, C-11)', () => {
       queueSeconds: 5,
       closeSeconds: 15,
       awardsPerPlayer: 3,
+      startingBank: 0,
     }) as const;
 
   it('accepts known columns and bonus settings in the lobby', () => {
@@ -314,6 +345,7 @@ describe('empty setup (C-5)', () => {
         queueSeconds: 5,
         closeSeconds: 15,
         awardsPerPlayer: 3,
+        startingBank: 0,
       }).ok,
     ).toBe(true);
     const r = game.hostAction({ type: 'start' });
@@ -367,6 +399,7 @@ describe('timing settings (G-15, G-16, G-17)', () => {
       queueSeconds: 30,
       closeSeconds: 15,
       awardsPerPlayer: 3,
+      startingBank: 0,
     });
     expect(!r.ok && r.message).toMatch(/queue window/);
   });

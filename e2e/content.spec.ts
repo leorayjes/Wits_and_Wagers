@@ -70,7 +70,7 @@ test('imports, exports, mixes in a sub-category column, and reveals a bonus (C-4
   await game.show();
   await game.buzz('Ann');
   await game.judge(true);
-  await game.expectScores({ Ann: 600 });
+  await game.expectScores({ Ann: 1100 }); // 600 on top of the 500 bank
 });
 
 test('shows why a bad file was rejected, and deletes an imported set (C-4, C-11)', async ({

@@ -68,6 +68,7 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     queueSeconds: 5,
     closeSeconds: 15,
     awardsPerPlayer: 3,
+    startingBank: 0,
   };
   it('accepts a sensible setup', () => {
     expect(setupProblem(base)).toBeNull();
@@ -92,6 +93,13 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
     expect(setupProblem({ ...base, closeSeconds: 61 })).not.toBeNull();
     expect(setupProblem({ ...base, closeSeconds: 60 })).toBeNull();
     expect(setupProblem({ ...base, closeSeconds: 7.5 })).not.toBeNull();
+  });
+  it('bounds the starting bank (G-27)', () => {
+    expect(setupProblem({ ...base, startingBank: -100 })).not.toBeNull();
+    expect(setupProblem({ ...base, startingBank: 10_001 })).not.toBeNull();
+    expect(setupProblem({ ...base, startingBank: 0 })).toBeNull();
+    expect(setupProblem({ ...base, startingBank: 10_000 })).toBeNull();
+    expect(setupProblem({ ...base, startingBank: 250.5 })).not.toBeNull();
   });
   it('bounds the awards per player (G-25)', () => {
     expect(setupProblem({ ...base, awardsPerPlayer: 0 })).not.toBeNull();

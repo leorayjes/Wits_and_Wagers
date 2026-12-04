@@ -48,7 +48,7 @@ export class Table {
     await expect(phone.getByPlaceholder('1234')).toHaveValue(this.code);
     await phone.getByPlaceholder('Name').fill(name);
     await phone.getByRole('button', { name: 'Join' }).click();
-    await expect(phone.getByText('Waiting for the host')).toBeVisible();
+    await expect(phone.locator('.player-name')).toHaveText(name); // in the lobby or joining late
     this.phones[name] = phone;
     return phone;
   }
