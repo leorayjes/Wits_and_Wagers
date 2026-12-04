@@ -54,8 +54,9 @@ All roles use the same web app. The role depends on the code the person joins wi
 | R-8 | The host sets the maximum number of players when creating a lobby (default 5). A join beyond the limit is refused with a clear message. A disconnected player keeps their place. | Brief (limit, default 5), Proposed (refusal, keeping a disconnected player's place) | 1 |
 | R-9 | The display shows a QR code next to the join address and lobby code. Scanning it opens the join page with the lobby code already filled in, so the player only types a name. Typing the address by hand still works. | Brief | 1 |
 | R-10 | The QR code is large on the lobby screen. While seats are free, a small one stays in a corner of the board so latecomers can join. | Proposed | 1 |
-| R-11 | One game has one host: exactly one device holds the host controls at a time, either the single-device display or the controller. While that device is connected, nobody else can claim the host spot with the host code, unless it hands the controls over: showing the host code on the controlling screen opens a two-minute window in which one other device may claim them (this is how a controller joins a single-device game, R-3). When the holder leaves or disconnects, the host code can claim the spot again, and the holder can always rejoin with its own session unless someone has claimed the spot since. A device that hands over becomes display-only (if it was the display) or is signed out (if it was a controller). | Brief (one host; claim only when the holder leaves), Proposed (hand-over window) | 4 |
+| R-11 | One game has one host: exactly one device holds the host controls at a time, either the single-device display or the controller. While that device is connected, another device takes the controls only if the holder hands them over by approving it (R-13); this is how a controller joins a single-device game (R-3). When the holder leaves or disconnects, the host code can claim the spot again with no approval, and the holder can always rejoin with its own session unless someone has claimed the spot since. A device that hands over becomes display-only (if it was the display) or is signed out (if it was a controller). | Brief (one host; claim only when the holder leaves), Proposed (hand-over) | 4 |
 | R-12 | A game that has been idle for 30 minutes with no host device connected ends, and its code is freed. | Brief | 4 |
+| R-13 | While the device holding the host controls is connected, a host-code join, or a display-only screen asking for its controls back, is a request. The holder sees who is asking (a new device or the display) and approves or declines; there is no window in which the code alone is enough. The asking device shows that it is waiting and can cancel. A game has at most one open request; a second device is told to try again. If the holder leaves, disconnects or gives up its controls while a request is open, the request is granted, so a game never waits on a host that has gone (R-11). | Brief (approve each hand-over; not when the host drops), Proposed (one request at a time, waiting screen, granted on drop) | 6 |
 
 ---
 
@@ -195,6 +196,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
+| 6 — Host experience | Hand-overs need the holder's approval | R-13 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 
@@ -209,6 +211,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-03 | Should the holder approve each hand-over, instead of a two-minute window? | Yes, while the holder is connected. A holder that has dropped can still be replaced with the code alone, so a game can't get stuck. | R-11, R-13 |
 | 2026-12-03 | What does "only one host at a time" mean? | One game = one host: one device holds the controls; others can't claim the spot unless that device leaves. Library changes are limited to that device. | R-11, C-12 |
 | 2026-12-03 | When does an abandoned game end? | After 30 minutes idle with no host device connected. | R-12 |
 | 2026-12-03 | Restart, replay and the editor | Play again after game over and Restart mid-game (with a confirm), with new questions; the editor covers new and imported sets, and built-ins can be copied. | G-18, G-19, C-13 |

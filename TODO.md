@@ -159,7 +159,7 @@ Merged to `main` on 2026-12-03.
 Merged to `main` on 2026-12-03 from `feature/single-host` (AD-20).
 
 - [x] Track which session holds the host controls; refuse host-code joins while that device is connected; free the spot when it leaves; let it reclaim with its own session (R-11)
-- [x] Hand-over: showing the host code on the controlling screen opens a two-minute claim window; the old holder becomes display-only or is signed out (R-11, R-3)
+- [x] Hand-over: showing the host code on the controlling screen opens a two-minute claim window; the old holder becomes display-only or is signed out (R-11, R-3). The window is replaced by approval in Phase 6 (R-13)
 - [x] The display can't switch its controls back on while a controller holds them; it shows "Controls are on another device" instead (R-11)
 - [x] Host actions, import, export and delete only from the device holding the controls, enforced on the server; display-only screens show no controls (C-12)
 - [x] End games idle for 30 minutes with no host device connected (R-12)
@@ -210,6 +210,20 @@ Merged to `main` on 2026-12-03 from `feature/question-editor` (AD-22).
 - [x] Create new sets, edit imported sets, copy a built-in set into a new editable one (C-13)
 - [x] Save through the server with the same validation as imports; outline the fields the errors point to (C-13, C-4, C-11)
 - [x] Tests: library and socket tests for save rules and permissions; browser tests for writing and playing a set, a field error, copying a built-in, and adding questions to an existing set (C-13)
+
+## Phase 6 — Host experience
+
+### Approve hand-overs
+
+On `feature/approve-handover` (AD-25).
+
+- [ ] Server: a host-code join, or a display asking for its controls back, opens a request while the holder is connected; one per game; the asker's ack is held until the holder approves or declines, the asker cancels or disconnects (R-13, R-11)
+- [ ] Grant the open request when the holder disconnects, leaves or hides its controls; a host-code join with no connected holder still claims at once (R-13, R-11)
+- [ ] Remove the two-minute window: **Host code** / **Hand over** only shows the code (R-13)
+- [ ] Holder's screen: who is asking, what approving does to this device, Approve / Decline (R-13)
+- [ ] Asking screens: the landing page and the display-only screen say they're waiting and offer Cancel; a decline says so (R-13, R-3)
+- [ ] Tests: manager unit tests for the request rules; socket tests for approve, decline, cancel, one-at-a-time and grant-on-drop; browser tests for a controller joining with approval and a hand-over between controllers (R-13, R-11)
+- [ ] README: hand-over needs the host's approval (R-13)
 
 ## Backlog — ideas not yet in the spec
 

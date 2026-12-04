@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-24 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-24 are Accepted; AD-25 is Proposed.
 
 ---
 
@@ -448,12 +448,12 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - **Claiming (R-11):** `claimControls()` applies the rules for a host-code join, and for a display asking to show its controls again. It is allowed when:
     - nobody holds the controls;
     - the holder has no connected socket; or
-    - the holder opened a hand-over (`host:offerControls`, sets `offerUntil` to now + 2 min) by showing the host code.
+    - the holder approves the claim (AD-25, which replaced the two-minute hand-over window that showing the host code used to open).
   - **After a claim:**
     - A display holder becomes display-only.
     - A controller holder is deleted and its sockets get `session:ended`, so its device returns to the start screen and its token can't resume. There is never a second host.
     - A holder resuming its own token keeps the spot unless someone claimed it since.
-  - **Views:** host views carry `controlsElsewhere` (this screen is display-only while another device holds the controls) and `handoffOpen`.
+  - **Views:** host views carry `controlsElsewhere` (this screen is display-only while another device holds the controls) and, for the holder, `controlsRequest` (AD-25).
   - **Abandoned games (R-12):** `sweepIdle()` also removes games idle for 30 minutes with no connected host socket. The 2-hour sweep stays as the backstop (AD-7).
 - **Pros:**
   - One check guards every host power.
@@ -461,11 +461,10 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - A dropped host can be replaced with the code.
 - **Cons:**
   - Anyone with the host code can take over a host whose device has dropped. That's intended (R-11), but it means the code should stay private.
-  - The hand-over window is two minutes for anyone holding the code.
 - **Alternatives:**
   - *One game per server:* simpler permissions, but stops two groups from using one server.
   - *Host passwords:* more setup than a game night needs.
-  - *Asking the holder to approve each claim:* safer, but needs both devices at hand.
+  - *Asking the holder to approve each claim:* first rejected as needing both devices at hand; adopted later as AD-25, since a hand-over always has both devices at hand.
 
 ### AD-21 — Replays prefer questions the lobby hasn't seen
 
@@ -551,4 +550,28 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Alternatives:**
   - *`engine-strict` with `engines.npm`:* blocks old npm outright, but also breaks `npm ci` on Node 22's bundled npm 10 in CI and Docker unless npm is upgraded there too.
   - *Always regenerating the lockfile from scratch:* works, but churns every dependency's version.
+
+### AD-25 — A hand-over is a request the holder approves
+
+- **Status:** Proposed · **Serves:** R-13, R-11, R-3
+- **Context:** AD-20 let showing the host code open a two-minute window in which anyone with the code could take the controls. The holder had no say over who did.
+- **Decision:**
+  - **Requests (R-13):** while a connected device holds the controls, a host-code join (`host:join`) or a display-only screen asking for its controls back (`host:setView` with `both`) opens a request instead of being refused. `GameManager` keeps at most one request per game: the asking socket, and the display session if it is a display asking. A second asker is refused with "try again".
+  - **Held acks:** the socket layer keeps the asker's ack and answers it only when the request ends. It tells the asker `host:awaitingApproval` right away, so the screen can say it's waiting. A granted host-code join gets its `SessionInfo` in that ack, as a direct claim would.
+  - **Answers:** the holder's view carries `controlsRequest` (`device` or `display`); nobody else's does. The holder sends `host:answerRequest`. Approving runs the AD-20 claim (the holder becomes display-only or is signed out); declining refuses the asker.
+  - **Ending without an answer:** the asker can send `host:cancelRequest`, and a request ends when its socket disconnects. When the holder disconnects, leaves or hides its controls, `settleRequest()` grants the open request, so nobody waits on a host that has gone (R-11).
+  - **No window:** `host:offerControls`, `offerUntil` and `handoffOpen` are removed. **Host code** / **Hand over** only shows the code.
+  - **Unchanged:** with no connected holder, the code claims at once, exactly as in AD-20.
+- **Pros:**
+  - Knowing the code is no longer enough to take a connected host's controls; the host decides each time.
+  - Hand-over is one step for the host (approve) instead of two (open the window, then hope the right device claims it).
+  - The rules stay in `GameManager`, testable without sockets; the socket layer only parks and answers acks.
+- **Cons:**
+  - A hand-over needs both devices at hand: the new one to ask, the old one to approve.
+  - Someone with the code can put a request on the host's screen. The host declines it, and only one can be open at a time.
+  - A request is granted if the holder drops while it's open, even if the holder would have declined. That's the same power the code already has over a dropped host.
+- **Alternatives:**
+  - *Keep the window and add approval inside it:* two steps for every hand-over, and no extra safety, because approval is already the gate.
+  - *Decline the request when the holder drops, and let the asker retry:* a page reload on the host wouldn't hand over, but the person trying to rescue a dead host has to ask twice.
+  - *A queue of requests:* the host could approve the wrong one; one at a time is clearer.
 
