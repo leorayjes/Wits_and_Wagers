@@ -109,6 +109,8 @@ export class Game {
   lastJudgement: Judgement | null = null;
   /** Public once the first answer is judged (W-11). */
   lastSettlement: Settlement | null = null;
+  /** The join address the host picked for this lobby; null means the best guess (R-14, AD-31). */
+  joinUrl: string | null = null;
   readonly now: () => number;
   private readonly newId: () => string;
   private readonly columns: ColumnResolver;

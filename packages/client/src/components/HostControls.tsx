@@ -1,4 +1,5 @@
-// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12 to G-14, R-8, C-5, C-6, W-6, W-7).
+// The host's controls (SPEC R-3, R-5, G-3, G-4, G-6 to G-9, G-12 to G-14, R-8, R-14, C-5, C-6,
+// W-6, W-7).
 // Used full-screen on the controller and as a side panel in single-device mode.
 import type { CurrentQuestionView, GameView, HostAction } from '@wits/shared';
 import { MAX_MAX_PLAYERS, MIN_MAX_PLAYERS } from '@wits/shared/rules';
@@ -6,6 +7,7 @@ import { useState } from 'react';
 import { hostAction } from '../socket';
 import { Board } from './Board';
 import { GameSetup } from './GameSetup';
+import { JoinAddressPicker } from './JoinQr';
 import { AnswerReveal, BuzzOrder } from './QuestionParts';
 import { Standings } from './Standings';
 import { Countdown } from './Wagering';
@@ -51,6 +53,7 @@ export function HostControls({ view, showBoard }: { view: GameView; showBoard: b
               </button>
             </span>
           </div>
+          {view.host && <JoinAddressPicker host={view.host} />}
           {view.host && (
             <GameSetup
               setup={view.host.setup}

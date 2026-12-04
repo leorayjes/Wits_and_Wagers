@@ -30,7 +30,7 @@ function setup() {
   };
 }
 
-const url = 'http://192.168.1.5:3000';
+const url = { joinUrl: 'http://192.168.1.5:3000', joinOptions: [] };
 
 describe('projectView privacy', () => {
   it('never sends the answer to players or a display-only screen', () => {
@@ -77,7 +77,7 @@ describe('projectView privacy', () => {
     expect(projectView(game, display, url, []).host).toMatchObject({
       view: 'display',
       hostCode: game.hostCode,
-      joinUrl: url,
+      joinUrl: url.joinUrl,
     });
   });
 

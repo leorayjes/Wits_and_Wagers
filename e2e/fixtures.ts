@@ -34,11 +34,17 @@ export class Table {
     this.code = (await this.display.locator('.join-code').textContent())!.trim();
   }
 
-  /** A phone opens the QR link (code pre-filled) and joins by name (SPEC R-9). */
-  async join(name: string, opts: { before?: (phone: Page) => Promise<void> } = {}): Promise<Page> {
+  /**
+   * A phone opens the QR link (code pre-filled) and joins by name (SPEC R-9); `at` is the
+   * join address in the QR, if not the test server's own.
+   */
+  async join(
+    name: string,
+    opts: { before?: (phone: Page) => Promise<void>; at?: string } = {},
+  ): Promise<Page> {
     const phone = await this.open(name, PHONE);
     await opts.before?.(phone);
-    await phone.goto(`/?code=${this.code}`);
+    await phone.goto(`${opts.at ?? ''}/?code=${this.code}`);
     await expect(phone.getByPlaceholder('1234')).toHaveValue(this.code);
     await phone.getByPlaceholder('Name').fill(name);
     await phone.getByRole('button', { name: 'Join' }).click();

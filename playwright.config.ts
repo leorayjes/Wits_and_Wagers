@@ -30,7 +30,9 @@ export default defineConfig({
   webServer: {
     command: 'node packages/server/dist/index.js',
     url: `http://localhost:${PORT}/healthz`,
-    env: { PORT: String(PORT), DATA_DIR: dataDir },
+    // PUBLIC_URL plus this machine's own adapters gives the join-address picker (R-14) at
+    // least two addresses to choose from; 127.0.0.1 keeps it one every test browser can open.
+    env: { PORT: String(PORT), DATA_DIR: dataDir, PUBLIC_URL: `http://127.0.0.1:${PORT}` },
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

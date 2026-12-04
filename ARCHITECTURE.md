@@ -690,8 +690,9 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Decision:**
   - **The list:** the server lists every address the join QR could use, in AD-13's order: `PUBLIC_URL`, the screen's own address unless it is `localhost`, then the IPv4 address of each network adapter. Each comes with a label saying where it is from: `PUBLIC_URL`, "This screen's address", or the adapter's name. Physical adapters come before virtual ones (VPN, Docker, WSL, Hyper-V), which are now listed last instead of left out. Loopback and link-local (169.254.x.x) addresses are skipped, and an address is listed once. The adapters are read again whenever views are sent, so one that comes or goes shows up without a restart.
   - **The pick:** host views carry the list (`joinOptions`) beside `joinUrl`. In the lobby, the host controls show a **Join address** list when it has more than one entry. Picking sends `host:setJoinUrl` from the device holding the controls; the server accepts only an address on that device's own list.
-  - **Scope:** the pick belongs to the lobby and is kept with its game. Every screen in the lobby (display, display-only screen, controller) then shows that address, whatever address each was opened at. Until the host picks, each screen uses AD-13's best guess, as before.
+  - **Scope:** the pick belongs to the lobby and is kept with its game. Every screen in the lobby (display, display-only screen, controller) then shows that address, whatever address each was opened at. Until the host picks, each screen uses AD-13's best guess, as before. A pick made on another screen, which may not be on this screen's list, stays listed as **Picked earlier**.
   - **In a container:** the adapters are the container's own (AD-23), so only `PUBLIC_URL` and the screen's address are listed.
+  - **Testing:** the browser tests' server sets `PUBLIC_URL` to its own loopback address, so the list always has it and at least one adapter, on any machine.
 - **Pros:**
   - A wrong QR is fixed from the lobby, with no restart and no env var.
   - Labels tell the adapters apart, so the host doesn't need to know their IP addresses.

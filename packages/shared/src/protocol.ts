@@ -93,6 +93,8 @@ export interface ClientToServerEvents {
   'host:answerRequest': (req: { approve: boolean }, ack: Ack<null>) => void;
   // SPEC R-13: the asking device gives up waiting.
   'host:cancelRequest': (ack: Ack<null>) => void;
+  // SPEC R-14: the holder picks the lobby's join address from its own `joinOptions`.
+  'host:setJoinUrl': (req: { url: string }, ack: Ack<null>) => void;
   // SPEC C-4, C-11: the question library. Host sessions only.
   'host:importSet': (req: { json: string }, ack: Ack<{ setId: string; name: string }>) => void;
   'host:exportSet': (req: { setId: string }, ack: Ack<{ fileName: string; json: string }>) => void;
@@ -225,11 +227,19 @@ export interface MyPlayerView {
 
 export type ControlsRequestFrom = 'device' | 'display';
 
+/** An address phones could open, and where it comes from: an adapter's name, PUBLIC_URL or this screen (R-14). */
+export interface JoinOption {
+  url: string;
+  label: string;
+}
+
 export interface HostInfo {
   view: HostView;
   hostCode: string;
-  /** Address phones should open; encoded in the join QR (SPEC R-9, AD-13). */
+  /** Address phones should open; encoded in the join QR (SPEC R-9, R-14, AD-13). */
   joinUrl: string;
+  /** Addresses the host can pick for the join QR, best guess first (SPEC R-14, AD-31). */
+  joinOptions: JoinOption[];
   /** Another connected device holds the controls; this screen is display-only (R-11). */
   controlsElsewhere: boolean;
   /**

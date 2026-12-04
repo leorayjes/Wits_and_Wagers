@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createWitsServer } from './app';
 import { PlayHistory } from './history';
 import { QuestionLibrary } from './library';
-import { lanAddresses } from './joinUrl';
+import { networkAddresses } from './joinUrl';
 
 // Works from both src/ (dev, via tsx) and dist/ (built): each is two levels below the repo's packages/.
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +27,8 @@ const library = await QuestionLibrary.load({
 // Inside a container, the network addresses are the container's own, not the machine's
 // (ARCHITECTURE AD-23), so they are no use in the join QR.
 const inContainer = existsSync('/.dockerenv') || process.env.container !== undefined;
-const lan = inContainer ? [] : lanAddresses();
+// Read again whenever views are sent, so a host can pick an adapter that came up later (AD-31).
+const network = () => (inContainer ? [] : networkAddresses());
 // When each question was last shown, across lobbies and restarts (SPEC G-20, AD-28).
 const history = await PlayHistory.load({
   file: path.join(dataDir, 'played.json'),
@@ -38,7 +39,7 @@ const { httpServer, manager } = createWitsServer({
   history,
   clientDist,
   publicUrl,
-  lanAddress: lan[0] ?? null,
+  network,
   port,
 });
 
@@ -58,7 +59,7 @@ httpServer.listen(port, host, () => {
     `  Question sets: ${sets.length} (${sets.filter((s) => !s.builtIn).length} imported)`,
   );
   console.log(`  Local:   http://localhost:${port}`);
-  for (const ip of lan) console.log(`  Network: http://${ip}:${port}`);
+  for (const a of network()) console.log(`  Network: http://${a.address}:${port}  (${a.name})`);
   if (publicUrl) console.log(`  Public:  ${publicUrl}  (used in the join QR)`);
   if (inContainer && !publicUrl) {
     console.warn(

@@ -5,6 +5,8 @@ import type { Session } from './manager';
 import { projectView } from './project';
 import { addPlayers, newGame, tick } from './testing';
 
+const join = { joinUrl: 'u', joinOptions: [] };
+
 /**
  * Ann, Bob and Cat with 1000 points each. tiny/sci-400 is worth 400, so the cap is 200.
  * Steals are off unless a test turns them on, so betting opens at the first buzz (W-1).
@@ -260,11 +262,11 @@ describe('bet privacy (W-6, W-11)', () => {
     game.buzz(ann, tick());
     game.placeWager(bob, 'wrong', 137);
     const views = {
-      bob: projectView(game, session({ playerId: bob }), 'u', []),
-      cat: projectView(game, session({ playerId: cat }), 'u', []),
-      ann: projectView(game, session({ playerId: ann }), 'u', []),
-      display: projectView(game, session({ role: 'host', hostView: 'display' }), 'u', []),
-      controller: projectView(game, session({ role: 'host', hostView: 'controller' }), 'u', []),
+      bob: projectView(game, session({ playerId: bob }), join, []),
+      cat: projectView(game, session({ playerId: cat }), join, []),
+      ann: projectView(game, session({ playerId: ann }), join, []),
+      display: projectView(game, session({ role: 'host', hostView: 'display' }), join, []),
+      controller: projectView(game, session({ role: 'host', hostView: 'controller' }), join, []),
     };
     expect(views.bob.me!.wager).toEqual({
       eligible: true,
@@ -288,7 +290,7 @@ describe('bet privacy (W-6, W-11)', () => {
     const { game, ann, advance } = setup({ steals: true });
     game.buzz(ann, tick()); // at 1 s, with a 5 s queue window
     const display = () =>
-      projectView(game, session({ role: 'host', hostView: 'display' }), 'u', []);
+      projectView(game, session({ role: 'host', hostView: 'display' }), join, []);
     expect(display().current!.buzzWindow).toEqual({ endsAt: 6_000, seconds: 5 });
     // A view sent later carries the same deadline, so a countdown doesn't restart (N-19).
     advance(2_000);
@@ -301,7 +303,7 @@ describe('bet privacy (W-6, W-11)', () => {
     game.placeWager(bob, 'wrong', 137);
     game.placeWager(cat, 'right', 0);
     game.hostAction({ type: 'judge', correct: true });
-    const view = projectView(game, session({ playerId: cat }), 'u', []);
+    const view = projectView(game, session({ playerId: cat }), join, []);
     expect(view.lastSettlement?.results).toEqual([
       { playerId: bob, side: 'wrong', stake: 137, delta: -137 },
     ]);

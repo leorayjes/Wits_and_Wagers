@@ -703,6 +703,26 @@ button.board-cell:hover {
   display: flex;
   justify-content: flex-end;
 }
+.join-address,
+.join-address label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.join-address p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.join-address select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+  padding: 0.45em 0.6em;
+  border-radius: 8px;
+  border: 1px solid #3a46a8;
+  background: #030722;
+  color: var(--text);
+}
 .setup select {
   padding: 0.45em 0.6em;
   border-radius: 8px;

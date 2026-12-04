@@ -19,7 +19,9 @@ The join QR on the display must point at an address phones can open. Inside a co
   - Find the IP with `ipconfig` (Windows) or `ip addr` (Linux), and reserve it in your router so it doesn't change.
 - **Through a tunnel:** the tunnel's `https://` address.
 
-Without `PUBLIC_URL`, opening the display at the LAN address (not `localhost`) also gives the right QR. The server prints a warning at start-up as a reminder.
+Without `PUBLIC_URL`, opening the display at the LAN address (not `localhost`) also gives the right QR, and the lobby's **Join address** list offers that address. The server prints a warning at start-up as a reminder.
+
+Outside a container, the lobby's **Join address** list also shows each of the machine's network adapters, so the host can pick the right one without setting anything (R-14).
 
 **Mixing locations:** buzz order is decided by when the server *receives* each buzz. If some players use your Wi-Fi and others a tunnel, tell everyone to join through the same address (N-7).
 
@@ -120,7 +122,7 @@ All settings are environment variables. With Compose, put them in `.env`.
 
 ## Troubleshooting
 
-- **The QR opens an address phones can't reach:** set `PUBLIC_URL`, or open the display through the LAN address rather than `localhost`.
+- **The QR opens an address phones can't reach:** pick another under **Join address** in the lobby, set `PUBLIC_URL`, or open the display through the LAN address rather than `localhost`.
 - **Phones can't reach the server on Wi-Fi:** the computer's firewall may block port 3000. Allow it for private networks, or use the tunnel.
 - **The `tunnel` container keeps restarting:** `TUNNEL_TOKEN` is missing or wrong. Check `docker compose logs tunnel`, fix `.env`, then run `docker compose --profile tunnel up -d`.
 - **Imported sets disappeared after an update:** use `docker compose up -d --build` without `down -v`. `-v` deletes the volume.

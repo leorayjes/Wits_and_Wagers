@@ -282,11 +282,11 @@ Merged to `main` on 2026-12-04 from `feature/sound-after-reload` (AD-30).
 
 On `feature/join-address-picker` (AD-31).
 
-- [ ] The server lists the join addresses: `PUBLIC_URL`, the screen's own address, and each adapter's IPv4 address, labeled, physical adapters first (R-14, R-9)
-- [ ] Host views carry the list; `host:setJoinUrl` from the device holding the controls picks one of them for the lobby (R-14, R-11)
-- [ ] The lobby controls show a **Join address** list when there is more than one; every screen's QR and address follow the pick (R-14, R-9)
-- [ ] README and hosting guide: pick the join address in the lobby, or set `PUBLIC_URL` (R-14, N-9)
-- [ ] Tests: unit tests for the list and its order; socket tests for a pick, a refused address and a pick from a device without the controls; a browser test that picks an address and sees the QR change (R-14)
+- [x] The server lists the join addresses: `PUBLIC_URL`, the screen's own address, and each adapter's IPv4 address, labeled, physical adapters first (R-14, R-9)
+- [x] Host views carry the list; `host:setJoinUrl` from the device holding the controls picks one of them for the lobby (R-14, R-11)
+- [x] The lobby controls show a **Join address** list when there is more than one; every screen's QR and address follow the pick (R-14, R-9)
+- [x] README and hosting guide: pick the join address in the lobby, or set `PUBLIC_URL` (R-14, N-9)
+- [x] Tests: unit tests for the list and its order; socket tests for a pick, a refused address and a pick from a device without the controls; a browser test that picks an adapter's address, sees the QR follow it after a reload, and joins a phone at it (the browser tests now set `PUBLIC_URL`, so there are always two addresses); the socket tests fail with the pick ignored or with any address accepted; 223 unit and 29/29 browser tests (R-14)
 
 ## Backlog — ideas not yet in the spec
 
@@ -299,6 +299,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | The lobby lists the server's addresses, labeled by adapter; the host's pick goes in every screen's QR, on `feature/join-address-picker` | R-14, R-9 |
 | 2026-12-04 | Join address picker planned | R-14 |
 | 2026-12-04 | Sound after a reload merged to `main`; AD-30 Accepted | G-21 |
 | 2026-12-04 | The display starts audio on load and at any tap or key; README covers allowing autoplay, on `feature/sound-after-reload` | G-21, G-10 |

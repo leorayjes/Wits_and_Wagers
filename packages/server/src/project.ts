@@ -8,6 +8,7 @@ import {
   type CatalogSet,
   type ControlsRequestFrom,
   type GameView,
+  type JoinOption,
   effectiveValue,
   findBoardQuestion,
 } from '@wits/shared';
@@ -17,7 +18,7 @@ import type { Session } from './manager';
 export function projectView(
   game: Game,
   session: Session,
-  joinUrl: string,
+  join: { joinUrl: string; joinOptions: JoinOption[] },
   catalog: CatalogSet[],
   hosting: { controlsElsewhere: boolean; controlsRequest: ControlsRequestFrom | null } = {
     controlsElsewhere: false,
@@ -119,7 +120,8 @@ export function projectView(
         ? {
             view: session.hostView,
             hostCode: game.hostCode,
-            joinUrl,
+            joinUrl: join.joinUrl,
+            joinOptions: join.joinOptions,
             controlsElsewhere: hosting.controlsElsewhere,
             // Only the holder is asked to hand over (R-13).
             controlsRequest: hasControls ? hosting.controlsRequest : null,

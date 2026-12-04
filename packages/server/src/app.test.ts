@@ -14,6 +14,7 @@ import type {
 } from '@wits/shared';
 import { createWitsServer, type WitsServer } from './app';
 import { PlayHistory } from './history';
+import type { NetworkAddress } from './joinUrl';
 import { QuestionLibrary } from './library';
 import { tinySet } from './testing';
 
@@ -21,17 +22,20 @@ type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 let server: WitsServer;
 let history: PlayHistory;
+/** This machine's adapters, as the server will read them (AD-31). */
+let network: NetworkAddress[];
 let url: string;
 const clients: Client[] = [];
 
 beforeEach(async () => {
   const importDir = mkdtempSync(path.join(tmpdir(), 'wits-app-'));
   history = PlayHistory.inMemory();
+  network = [{ name: 'Wi-Fi', address: '192.168.1.5' }];
   server = createWitsServer({
     library: QuestionLibrary.fromSets([tinySet], importDir),
     history,
     port: 0,
-    lanAddress: '192.168.1.5',
+    network: () => network,
   });
   await new Promise<void>((resolve) => server.httpServer.listen(0, '127.0.0.1', resolve));
   url = `http://127.0.0.1:${(server.httpServer.address() as AddressInfo).port}`;
@@ -634,5 +638,76 @@ describe('clock sync (N-19)', () => {
     const answer = unwrap2(await socket.emitWithAck('time:sync'));
     expect(answer.now).toBeGreaterThanOrEqual(before);
     expect(answer.now).toBeLessThanOrEqual(Date.now());
+  });
+});
+
+describe('join address (R-14)', () => {
+  const wsl = { name: 'vEthernet (WSL)', address: '172.22.96.1' };
+
+  it("lists the server's addresses, and the host's pick goes to every screen in the lobby", async () => {
+    network.push(wsl);
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const view = await until(() => last(display.views)?.host ?? undefined);
+    expect(view.joinOptions).toEqual([
+      { url: 'http://192.168.1.5:0', label: 'Wi-Fi' },
+      { url: 'http://172.22.96.1:0', label: 'vEthernet (WSL)' },
+    ]);
+    expect(view.joinUrl).toBe('http://192.168.1.5:0'); // the best guess until a pick (R-9)
+
+    const picked = await display.socket.emitWithAck('host:setJoinUrl', {
+      url: 'http://172.22.96.1:0',
+    });
+    expect(picked.ok).toBe(true);
+    await until(() =>
+      last(display.views)?.host?.joinUrl === 'http://172.22.96.1:0' ? true : undefined,
+    );
+
+    // A controller that joins later shows the lobby's pick too.
+    const { asker: ctl, answer } = await ask(display, view.hostCode);
+    await display.socket.emitWithAck('host:answerRequest', { approve: true });
+    unwrap(await answer);
+    const ctlView = await until(() => last(ctl.views)?.host ?? undefined);
+    expect(ctlView.joinUrl).toBe('http://172.22.96.1:0');
+    expect(last(display.views)?.host?.joinUrl).toBe('http://172.22.96.1:0');
+  });
+
+  it('accepts only a listed address, from the device holding the controls', async () => {
+    const display = await client();
+    const info = unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+
+    const other = await display.socket.emitWithAck('host:setJoinUrl', {
+      url: 'https://elsewhere.example',
+    });
+    expect(!other.ok && other.message).toMatch(/isn't one of this server's/);
+
+    const phone = await client();
+    unwrap(await phone.socket.emitWithAck('game:join', { lobbyCode: info.lobbyCode, name: 'Ann' }));
+    const byPlayer = await phone.socket.emitWithAck('host:setJoinUrl', {
+      url: 'http://192.168.1.5:0',
+    });
+    expect(byPlayer.ok).toBe(false);
+
+    // Once a controller holds the controls, the display-only screen can't pick.
+    const { answer } = await ask(display, hostCode);
+    await display.socket.emitWithAck('host:answerRequest', { approve: true });
+    unwrap(await answer);
+    const byDisplay = await display.socket.emitWithAck('host:setJoinUrl', {
+      url: 'http://192.168.1.5:0',
+    });
+    expect(byDisplay.ok).toBe(false);
+  });
+
+  it('lists an adapter that comes up after the server started', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    await until(() => last(display.views)?.host ?? undefined);
+    network.push(wsl);
+    await display.socket.emitWithAck('host:action', { type: 'setMaxPlayers', maxPlayers: 6 });
+    await until(() => (last(display.views)?.host?.joinOptions.length === 2 ? true : undefined));
+    expect(
+      (await display.socket.emitWithAck('host:setJoinUrl', { url: 'http://172.22.96.1:0' })).ok,
+    ).toBe(true);
   });
 });

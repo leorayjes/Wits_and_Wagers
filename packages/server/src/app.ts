@@ -14,7 +14,7 @@ import {
 } from '@wits/shared';
 import type { Game } from './game';
 import { EditLocks } from './editLocks';
-import { resolveJoinUrl } from './joinUrl';
+import { bestJoinUrl, joinOptions, type NetworkAddress } from './joinUrl';
 import { PlayHistory } from './history';
 import type { QuestionLibrary } from './library';
 import {
@@ -47,7 +47,8 @@ export interface WitsServerOptions {
   /** Folder with the built client; skipped if missing (e.g. in dev, where Vite serves it). */
   clientDist?: string;
   publicUrl?: string;
-  lanAddress?: string | null;
+  /** This machine's adapter addresses, read when views are sent (AD-31); none when left out. */
+  network?: () => NetworkAddress[];
   port: number;
 }
 
@@ -80,17 +81,30 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
   /** Imported sets open in the editor, server-wide (SPEC C-14, AD-26). */
   const locks = new EditLocks();
 
-  const joinUrlFor = (socket: WitsSocket) =>
-    resolveJoinUrl({
+  const readNetwork = opts.network ?? (() => []);
+
+  /**
+   * The join addresses this socket's host can pick from, and the one in its QR: the lobby's
+   * pick if the host made one, else the best guess for this screen (R-9, R-14, AD-31).
+   */
+  const joinFor = (socket: WitsSocket, game: Game, network: readonly NetworkAddress[]) => {
+    const options = joinOptions({
       publicUrl: opts.publicUrl,
       displayOrigin: socket.data.origin,
-      lanAddress: opts.lanAddress,
+      network,
       fallbackPort: opts.port,
     });
+    // A pick made on another screen may not be on this one's list; it stays listed.
+    if (game.joinUrl && !options.some((o) => o.url === game.joinUrl)) {
+      options.unshift({ url: game.joinUrl, label: 'Picked earlier' });
+    }
+    return { joinUrl: game.joinUrl ?? bestJoinUrl(options, opts.port), joinOptions: options };
+  };
 
   /** Sends every device in the lobby its own filtered view (AD-5). */
   const broadcast = (game: Game) => {
     syncTimer(game);
+    let network: NetworkAddress[] | null = null; // read once, and only if a host is connected
     for (const session of manager.sessionsFor(game.lobbyCode)) {
       for (const socketId of session.sockets) {
         const socket = io.sockets.sockets.get(socketId);
@@ -102,10 +116,11 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
             controlsElsewhere: manager.controlsElsewhere(session),
             controlsRequest: request ? (request.claimant ? 'display' : 'device') : null,
           } as const;
-          socket.emit(
-            'game:view',
-            projectView(game, session, joinUrlFor(socket), catalog, hosting),
-          );
+          const join =
+            session.role === 'host'
+              ? joinFor(socket, game, (network ??= readNetwork()))
+              : { joinUrl: '', joinOptions: [] };
+          socket.emit('game:view', projectView(game, session, join, catalog, hosting));
         }
       }
     }
@@ -350,6 +365,21 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         manager.touch(ctx.game.lobbyCode);
         broadcast(ctx.game);
       }
+    });
+
+    socket.on('host:setJoinUrl', (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = holder(socket); // R-11
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
+      // Only an address on this screen's own list: nobody can put any address in the QR (R-14).
+      const { joinOptions: options } = joinFor(socket, ctx.game, readNetwork());
+      if (typeof req?.url !== 'string' || !options.some((o) => o.url === req.url)) {
+        return ack(fail('BAD_REQUEST', "That address isn't one of this server's."));
+      }
+      ctx.game.joinUrl = req.url;
+      ack(ok(null));
+      manager.touch(ctx.game.lobbyCode);
+      broadcast(ctx.game);
     });
 
     socket.on('host:setView', (req, ack) => {

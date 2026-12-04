@@ -98,7 +98,7 @@ In the lobby, the host's setup panel has **New set**, plus **Edit** on imported 
 | `DATA_DIR` | `data` | Where imported question sets are saved (`data/question-sets/`), and the play history that replays use to avoid repeats (`data/played.json`; G-20) |
 | `CLIENT_DIST` | `packages/client/dist` | Built client to serve |
 
-If the QR shows the wrong network address (VPN, Docker or several network adapters), set `PUBLIC_URL`.
+If the QR shows the wrong network address (VPN, Docker or several network adapters), pick another under **Join address** in the lobby. Each address is labeled with its network adapter, and every screen in the lobby follows the pick (R-14). The list only appears when there is more than one address. To fix the address for every game instead, set `PUBLIC_URL`; it then comes first in the list.
 
 ## Troubleshooting
 
