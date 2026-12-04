@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-32 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client and plain error messages. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-33 are Accepted.
 
 ---
 
@@ -730,7 +730,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-33 — The server sends browser security headers; the client bundle stays browser-only
 
-- **Status:** Proposed · **Serves:** N-20, N-21, N-10
+- **Status:** Accepted · **Serves:** N-20, N-21, N-10
 - **Context:** A housekeeping scan found that the server sent no security headers, so another site could frame the host controls, and nothing limited where the page loads scripts from. It also found the validation library (zod) in the phone bundle: one client file imported a helper from the shared package's main entry, which brings the server's schemas with it.
 - **Decision:**
   - **Headers:** a small middleware adds, to every response, a Content Security Policy (`default-src 'self'`; images and media also from `data:` and `blob:` URLs, for the QR code and the screen-wake video; styles from the game itself plus inline styles; no plugins, no frames, no other origins for scripts or connections), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. No new dependency.

@@ -317,7 +317,7 @@ Merged to `main` on 2026-12-04 from `feature/starting-bank`.
 
 ### Security headers and a lighter client
 
-On `chore/housekeeping` (AD-33).
+Merged to `main` on 2026-12-04 from `chore/housekeeping` (AD-33).
 
 - [x] Security headers on every response: a Content Security Policy, no framing, no type sniffing, no referrer (N-20)
 - [x] The stats cards import their helper from `@wits/shared/rules`, taking zod out of the phone bundle (433 KB → 344 KB, 109 KB gzipped); a lint rule refuses runtime imports of `@wits/shared` in the client (N-21)
@@ -336,6 +336,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Housekeeping merged to `main`; AD-33 Accepted | N-20, N-21, N-22 |
 | 2026-12-04 | Hosts see plain messages when the server can't store a set, with the details logged, on `chore/housekeeping` | N-22 |
 | 2026-12-04 | Plain error messages planned; unlimited games and sockets from any site accepted for now | N-22 |
 | 2026-12-04 | Security headers on every response, zod out of the phone bundle, hashed files cached, broadcasts and results built once, on `chore/housekeeping` | N-20, N-21, N-10 |
