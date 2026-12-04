@@ -994,13 +994,97 @@ button.board-cell:hover {
   text-align: center;
 }
 
-/* ---------- Question editor (SPEC C-13) ---------- */
-.editor {
-  display: grid;
-  gap: 0.6rem;
+/* ---------- Question editor (SPEC C-13, C-15; AD-27) ---------- */
+/* A layer over the whole screen: above game effects (10â€“15), below the reconnect banner (20)
+   and the hand-over request (25), so the holder can still answer it (R-13). */
+.editor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: var(--bg);
 }
-.editor h3 {
+.editor {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  outline: none;
+}
+.editor-bar {
+  background: var(--panel);
+  border-bottom: 1px solid #3a46a8;
+  padding: 0.6rem 1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.editor-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.editor-bar h2 {
   margin: 0;
+  font-size: 1.3rem;
+}
+.editor-name {
+  flex: 1 1 16rem;
+  max-width: 32rem;
+  font-size: 1.1rem;
+}
+.editor-bar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+.editor-bar p {
+  margin: 0;
+}
+.editor-problem {
+  max-height: 25vh;
+  overflow-y: auto;
+}
+.editor-body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+}
+.editor-outline {
+  overflow-y: auto;
+  border-right: 1px solid #3a46a8;
+  padding: 0.75rem 0.5rem;
+}
+.editor-outline ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.editor-outline ol ol {
+  padding-left: 1rem;
+}
+.editor-outline button {
+  width: 100%;
+  text-align: left;
+  padding: 0.3rem 0.4rem;
+}
+.editor-error-mark {
+  display: inline-block;
+  margin-left: 0.4rem;
+  min-width: 1.2em;
+  border-radius: 999px;
+  background: var(--bad);
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+}
+.editor-categories {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
 }
 .editor-category,
 .editor-sub {
@@ -1008,28 +1092,78 @@ button.board-cell:hover {
   border-radius: 8px;
   padding: 0.6rem;
   margin: 0;
+  min-width: 0;
   display: grid;
   gap: 0.4rem;
+}
+.editor-category > .row input {
+  flex: 1;
+  font-weight: 700;
 }
 .editor-sub {
   border-style: dashed;
 }
+.editor-sub > .row input {
+  flex: 1;
+}
+.editor-add-category {
+  min-height: 4rem;
+  border-style: dashed;
+}
 .editor-questions {
+  list-style: none;
   margin: 0;
-  padding-left: 1.2rem;
+  padding: 0;
   display: grid;
   gap: 0.4rem;
 }
 .editor-question {
   display: grid;
-  grid-template-columns: 1fr 1fr 4.5rem auto;
+  grid-template-columns: 1.6rem minmax(0, 3fr) minmax(0, 2fr) 5rem auto;
   gap: 0.3rem;
   align-items: center;
+}
+.editor-question-number {
+  color: var(--muted);
+  text-align: right;
 }
 .editor input.invalid,
 .editor .invalid {
   border-color: var(--bad);
   outline: 2px solid var(--bad);
+}
+@media (max-width: 800px) {
+  .editor-body {
+    grid-template-columns: 1fr;
+  }
+  .editor-outline {
+    display: none;
+  }
+  .editor-categories {
+    padding: 0.5rem;
+  }
+  /* The question gets its own line; answer, points and remove share the next. */
+  .editor-question {
+    grid-template-columns: 1.6rem minmax(0, 1fr) 5.5rem auto;
+    grid-template-areas:
+      'n prompt prompt prompt'
+      '. answer value remove';
+  }
+  .editor-question-number {
+    grid-area: n;
+  }
+  .editor-prompt {
+    grid-area: prompt;
+  }
+  .editor-answer {
+    grid-area: answer;
+  }
+  .editor-value {
+    grid-area: value;
+  }
+  .editor-remove {
+    grid-area: remove;
+  }
 }
 
 /* ---------- Replays (SPEC G-19) ---------- */

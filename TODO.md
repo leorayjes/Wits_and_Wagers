@@ -240,11 +240,12 @@ Merged to `main` on 2026-12-03 from `feature/edit-lock` (AD-26).
 
 On `feature/full-screen-editor` (AD-27).
 
-- [ ] Editor renders in a portal as a full-screen layer, below the reconnect banner and the hand-over request; the page behind doesn't scroll (C-15, R-13)
-- [ ] Sticky top bar: title, set name, counts, Cancel, Save, the shared-screen warning and any save error (C-15, C-13)
-- [ ] Categories as cards in a responsive grid; question rows wrap on narrow screens (C-15)
-- [ ] Outline on wide screens: categories and sub-categories with counts, error marks, jump to each (C-15)
-- [ ] Tests: browser tests find the editor over the whole screen, Save in view after scrolling a long set, an error mark in the outline, and a hand-over request answered over the editor (C-15, R-13)
+- [x] Editor renders in a portal as a full-screen layer, below the reconnect banner and the hand-over request; the page behind doesn't scroll (C-15, R-13)
+- [x] A top bar that stays in view: title, set name, counts, Cancel, Save, the shared-screen warning and any save error (C-15, C-13)
+- [x] Categories as cards in a responsive grid; question rows wrap on narrow screens (C-15)
+- [x] Outline on wide screens: categories and sub-categories with counts, error marks, jump to each (C-15)
+- [x] Tests: browser tests find the editor over the whole screen, Save in view after scrolling a long set, an error mark in the outline, and a hand-over request answered over the editor; 24/24 browser tests, the new ones 30/30 on repeat (C-15, R-13)
+- [x] README: the editor opens over the whole screen (C-15)
 
 ## Backlog — ideas not yet in the spec
 
@@ -257,6 +258,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | The question editor opens over the whole screen, with a fixed bar, a category grid and an outline, on `feature/full-screen-editor` | C-15 |
 | 2026-12-03 | Full-screen editor planned | C-15 |
 | 2026-12-03 | Editor locks merged to `main`; AD-26 Accepted | C-14 |
 | 2026-12-03 | Sets open in the editor are locked to one device; saves check the set hasn't changed, on `feature/edit-lock` | C-14 |

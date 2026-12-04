@@ -1,6 +1,5 @@
 // Core game in real browsers (SPEC R-3 to R-9, R-11, R-13, G-1 to G-15, N-5, N-6).
-import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { approve, expect, showHostCode, test, tryHostCode } from './fixtures';
 
 test('players join by QR link and play a question with one steal (R-9, G-3 to G-9)', async ({
   game,
@@ -83,33 +82,6 @@ test('a phone that reloads keeps its seat and score (N-5)', async ({ game }) => 
   await expect(ann.locator('.player-score')).toHaveText('300');
   await game.expectScores({ Ann: 300 }); // still one seat, not a second Ann
 });
-
-/** The holder reveals the host code (R-13: this no longer opens a window by itself). */
-async function showHostCode(holder: Page, label: string): Promise<string> {
-  await holder.getByRole('button', { name: label }).click();
-  await expect(holder.getByText('then approve here')).toBeVisible();
-  return (await holder.getByText(/Host code: /).textContent())!.replace('Host code: ', '').trim();
-}
-
-/** The holder answers the request on its screen (R-13). */
-async function approve(holder: Page, asking: RegExp, answer: 'Approve' | 'Decline' = 'Approve') {
-  const prompt = holder.getByRole('alertdialog');
-  await expect(prompt).toContainText(asking);
-  await prompt.getByRole('button', { name: answer }).click();
-  await expect(prompt).toHaveCount(0);
-}
-
-/** Opens a fresh device and tries to join with the host code. */
-async function tryHostCode(browser: import('@playwright/test').Browser, hostCode: string) {
-  const page = await (
-    await browser.newContext({ viewport: { width: 390, height: 844 } })
-  ).newPage();
-  await page.goto('/');
-  await page.getByText('Hosting a game? Start here').click();
-  await page.getByPlaceholder('ABCD2345').fill(hostCode);
-  await page.getByRole('button', { name: 'Join as controller' }).click();
-  return page;
-}
 
 test('one host per game: another device gets the controls only if the host approves (R-11, R-13)', async ({
   game,

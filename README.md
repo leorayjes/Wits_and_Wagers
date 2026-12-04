@@ -76,7 +76,7 @@ A quick tunnel's address changes every run. Use a named tunnel for a stable host
 
 ### Writing questions
 
-In the lobby, the host's setup panel has **New set**, plus **Edit** on imported sets and **Copy** on built-in ones (C-13). Saved sets are checked like imports and kept on the server for future games. If the board is on a shared screen, write questions on a controller device, so nobody sees the answers.
+In the lobby, the host's setup panel has **New set**, plus **Edit** on imported sets and **Copy** on built-in ones (C-13). The editor opens over the whole screen, with **Save set** and **Cancel** always at the top (C-15). Saved sets are checked like imports and kept on the server for future games. If the board is on a shared screen, write questions on a controller device, so nobody sees the answers.
 
 ### Configuration
 

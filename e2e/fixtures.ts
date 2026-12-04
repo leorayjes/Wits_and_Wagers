@@ -166,3 +166,34 @@ export const test = base.extend<{ game: Table }>({
     expect(errors, 'console errors').toEqual([]);
   },
 });
+
+// ---- Hand-overs (SPEC R-13) ----
+
+/** The holder reveals the host code (R-13: this no longer opens a window by itself). */
+export async function showHostCode(holder: Page, label: string): Promise<string> {
+  await holder.getByRole('button', { name: label }).click();
+  await expect(holder.getByText('then approve here')).toBeVisible();
+  return (await holder.getByText(/Host code: /).textContent())!.replace('Host code: ', '').trim();
+}
+
+/** The holder answers the request on its screen (R-13). */
+export async function approve(
+  holder: Page,
+  asking: RegExp,
+  answer: 'Approve' | 'Decline' = 'Approve',
+) {
+  const prompt = holder.getByRole('alertdialog');
+  await expect(prompt).toContainText(asking);
+  await prompt.getByRole('button', { name: answer }).click();
+  await expect(prompt).toHaveCount(0);
+}
+
+/** Opens a fresh device and tries to join with the host code. */
+export async function tryHostCode(browser: Browser, hostCode: string) {
+  const page = await (await browser.newContext({ viewport: PHONE })).newPage();
+  await page.goto('/');
+  await page.getByText('Hosting a game? Start here').click();
+  await page.getByPlaceholder('ABCD2345').fill(hostCode);
+  await page.getByRole('button', { name: 'Join as controller' }).click();
+  return page;
+}
