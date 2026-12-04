@@ -232,6 +232,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-19 | Countdowns (betting, W-12; the queue for #2, G-16) agree across screens and with the server's timer: each screen corrects for its own clock and for network delay, so a countdown reaches zero when the server closes the window, not one network trip later, and doesn't jump back when a view is resent. | Brief (fix countdown drift) | 6 |
 | N-20 | Every page and file the server sends tells the browser to run only the game's own scripts and connect only to the game's own server, not to let other sites show the game inside a frame, and not to guess a file's type. The game still works with these rules on, with no browser warnings. | Proposed | 8 |
 | N-21 | Phones download only browser code: server-only libraries, such as the question-set validator, stay out of the client bundle, and a check keeps them out. Files whose names change with every build are cached by the browser, so a reload doesn't fetch them again. | Proposed | 8 |
+| N-22 | When the server can't save, import or delete a question set, the host sees a plain message saying what failed and what to try, never the server's own error text (which can name files and folders). The details go to the server's log. Losing the connection mid-request also gets a plain message. | Brief (plain messages), Proposed (server log, connection) | 8 |
 
 ---
 
@@ -246,7 +247,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 5 — Authoring | In-app question editor | C-13 |
 | 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload; a join-address picker | R-13, C-14, C-15, G-20, N-19, G-21, R-14 |
 | 7 — End-of-game awards | Stats cards on every phone and the display; awards, with a per-player cap and one for everyone; a starting bank | G-22–G-27 |
-| 8 — Housekeeping | Browser security headers; a lighter, cached phone download | N-20, N-21 |
+| 8 — Housekeeping | Browser security headers; a lighter, cached phone download; plain error messages | N-20, N-21, N-22 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking, importing question sets from CSV, and keeping games running across a server restart (that needs a database).
 
@@ -261,7 +262,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
-| 2026-12-04 | What did the housekeeping scan find? | No dependency advisories. Missing browser security headers and a client bundle carrying the server's validator are fixed (N-20, N-21). An unlimited number of games, socket connections from any origin and raw error text shown to hosts are noted for a later decision. | N-20, N-21, N-10 |
+| 2026-12-04 | What did the housekeeping scan find? | No dependency advisories. Missing browser security headers and a client bundle carrying the server's validator are fixed (N-20, N-21), and so is raw error text shown to hosts (N-22). An unlimited number of games, and socket connections from any site, are accepted for now: idle games are swept, and there are no cookies or logins for another site to use. | N-20, N-21, N-22, N-10 |
 | 2026-12-04 | Do players start with points? | Yes: a starting bank set in the lobby, 500 by default, so betting can start on the first question. Play again resets to it, and late joiners get it. | G-27 |
 | 2026-12-04 | Should the host be able to correct scores by hand? | No: there's no use case for it. The score controls go, and so does the Teacher's Pet award that counted them. | G-12, G-24 |
 | 2026-12-04 | How should the cards look on a wide display, and can the award cap be turned off? | The cards are centered, and the last bet results no longer cover them at the end. Awards per player has a **No limit** option. | G-23, G-25 |
