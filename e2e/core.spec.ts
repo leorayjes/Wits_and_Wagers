@@ -1,4 +1,5 @@
-// Core game in real browsers (SPEC R-3 to R-9, G-1 to G-15, N-5, N-6).
+// Core game in real browsers (SPEC R-3 to R-9, R-11, R-13, G-1 to G-15, N-5, N-6).
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 test('players join by QR link and play a question with one steal (R-9, G-3 to G-9)', async ({
@@ -36,20 +37,11 @@ test('a second device becomes the controller; the shared screen loses the answer
   browser,
 }) => {
   await game.join('Ann');
-  // Showing the host code opens the hand-over (R-11).
-  await game.display.getByRole('button', { name: 'Host code' }).click();
-  await expect(game.display.getByText('another device can take the controls')).toBeVisible();
-  const hostCode = (await game.display.getByText(/Host code: /).textContent())!
-    .replace('Host code: ', '')
-    .trim();
-
-  const controller = await (
-    await browser.newContext({ viewport: { width: 390, height: 844 } })
-  ).newPage();
-  await controller.goto('/');
-  await controller.getByText('Hosting a game? Start here').click();
-  await controller.getByPlaceholder('ABCD2345').fill(hostCode);
-  await controller.getByRole('button', { name: 'Join as controller' }).click();
+  const hostCode = await showHostCode(game.display, 'Host code');
+  // The display is connected, so the new device asks and the display approves (R-13).
+  const controller = await tryHostCode(browser, hostCode);
+  await expect(controller.getByText('Waiting for the host to approve')).toBeVisible();
+  await approve(game.display, /Another device is asking/);
   await expect(
     controller.locator('.controller').getByText('Controller', { exact: true }),
   ).toBeVisible();
@@ -92,6 +84,21 @@ test('a phone that reloads keeps its seat and score (N-5)', async ({ game }) => 
   await game.expectScores({ Ann: 300 }); // still one seat, not a second Ann
 });
 
+/** The holder reveals the host code (R-13: this no longer opens a window by itself). */
+async function showHostCode(holder: Page, label: string): Promise<string> {
+  await holder.getByRole('button', { name: label }).click();
+  await expect(holder.getByText('then approve here')).toBeVisible();
+  return (await holder.getByText(/Host code: /).textContent())!.replace('Host code: ', '').trim();
+}
+
+/** The holder answers the request on its screen (R-13). */
+async function approve(holder: Page, asking: RegExp, answer: 'Approve' | 'Decline' = 'Approve') {
+  const prompt = holder.getByRole('alertdialog');
+  await expect(prompt).toContainText(asking);
+  await prompt.getByRole('button', { name: answer }).click();
+  await expect(prompt).toHaveCount(0);
+}
+
 /** Opens a fresh device and tries to join with the host code. */
 async function tryHostCode(browser: import('@playwright/test').Browser, hostCode: string) {
   const page = await (
@@ -104,29 +111,52 @@ async function tryHostCode(browser: import('@playwright/test').Browser, hostCode
   return page;
 }
 
-test('one host per game: a second device is refused until the host hands over (R-11)', async ({
+test('one host per game: another device gets the controls only if the host approves (R-11, R-13)', async ({
   game,
   browser,
 }) => {
-  await game.display.getByRole('button', { name: 'Host code' }).click();
-  await expect(game.display.getByText('another device can take the controls')).toBeVisible();
-  const hostCode = (await game.display.getByText(/Host code: /).textContent())!
-    .replace('Host code: ', '')
-    .trim();
+  const hostCode = await showHostCode(game.display, 'Host code');
   const first = await tryHostCode(browser, hostCode);
+  await approve(game.display, /Another device is asking/);
   await expect(first.locator('.controller')).toBeVisible();
   await expect(game.display.getByText('Controls are on another device')).toBeVisible();
 
-  // While the controller is connected, the code alone isn't enough.
+  // While the controller is connected, the code alone isn't enough: it declines.
   const second = await tryHostCode(browser, hostCode);
-  await expect(second.getByText(/already has a host/)).toBeVisible();
+  await expect(second.getByText('Waiting for the host to approve')).toBeVisible();
+  await approve(first, /Another device is asking/, 'Decline');
+  await expect(second.getByText('The host declined.')).toBeVisible();
 
-  // The controller hands over; the second device takes the controls, and the first is signed out.
-  await first.getByRole('button', { name: 'Hand over' }).click();
-  await expect(first.getByText('another device can take the controls')).toBeVisible();
+  // The second device asks again and the controller approves: the first is signed out.
   await second.getByRole('button', { name: 'Join as controller' }).click();
+  await approve(first, /this device leaves it/);
   await expect(second.locator('.controller')).toBeVisible();
   await expect(first.getByText('Another device took over hosting this game.')).toBeVisible();
   await first.context().close();
   await second.context().close();
+});
+
+test('the display asks the controller for its controls back; asking can be cancelled (R-13)', async ({
+  game,
+  browser,
+}) => {
+  const hostCode = await showHostCode(game.display, 'Host code');
+  const ctl = await tryHostCode(browser, hostCode);
+  await approve(game.display, /Another device is asking/);
+  await expect(ctl.locator('.controller')).toBeVisible();
+
+  // Asking, then cancelling, clears the controller's prompt.
+  await game.display.getByRole('button', { name: 'Ask for them' }).click();
+  await expect(game.display.getByText('Waiting for the controller to approve')).toBeVisible();
+  await expect(ctl.getByRole('alertdialog')).toContainText('The display is asking');
+  await game.display.getByRole('button', { name: 'Cancel' }).click();
+  await expect(ctl.getByRole('alertdialog')).toHaveCount(0);
+  await expect(game.display.getByText('Controls are on another device')).toBeVisible();
+
+  // Asking again, and approving, puts the controls back on the display.
+  await game.display.getByRole('button', { name: 'Ask for them' }).click();
+  await approve(ctl, /The display is asking/);
+  await expect(game.panel).toBeVisible();
+  await expect(ctl.getByText('Another device took over hosting this game.')).toBeVisible();
+  await ctl.context().close();
 });

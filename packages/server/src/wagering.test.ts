@@ -252,7 +252,6 @@ describe('bet privacy (W-6, W-11)', () => {
     playerId: null,
     hostView: null,
     sockets: new Set(),
-    offerUntil: null,
     ...over,
   });
 

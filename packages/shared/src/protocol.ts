@@ -80,15 +80,19 @@ export type HostAction = z.infer<typeof hostActionSchema>;
 export interface ClientToServerEvents {
   'game:create': (req: { maxPlayers?: number }, ack: Ack<SessionInfo>) => void;
   'game:join': (req: { lobbyCode: string; name: string }, ack: Ack<SessionInfo>) => void;
+  // SPEC R-11, R-13: while the holder is connected, the ack waits for its answer.
   'host:join': (req: { hostCode: string }, ack: Ack<SessionInfo>) => void;
   'session:resume': (req: { token: string }, ack: Ack<SessionInfo>) => void;
   'player:buzz': (ack: Ack<{ position: number }>) => void;
   // SPEC W-2 to W-5, W-13. A stake of 0 is a pass.
   'player:wager': (req: { side: WagerSide; stake: number }, ack: Ack<null>) => void;
   'host:action': (action: HostAction, ack: Ack<null>) => void;
+  // A display-only screen asking for `both` waits for the holder's answer (SPEC R-13).
   'host:setView': (req: { view: HostView }, ack: Ack<null>) => void;
-  // SPEC R-11: the host opens a two-minute window for another device to take the controls.
-  'host:offerControls': (ack: Ack<{ until: number }>) => void;
+  // SPEC R-13: the holder approves or declines the open request for its controls.
+  'host:answerRequest': (req: { approve: boolean }, ack: Ack<null>) => void;
+  // SPEC R-13: the asking device gives up waiting.
+  'host:cancelRequest': (ack: Ack<null>) => void;
   // SPEC C-4, C-11: the question library. Host sessions only.
   'host:importSet': (req: { json: string }, ack: Ack<{ setId: string; name: string }>) => void;
   'host:exportSet': (req: { setId: string }, ack: Ack<{ fileName: string; json: string }>) => void;
@@ -104,6 +108,8 @@ export interface ServerToClientEvents {
   'game:view': (view: GameView) => void;
   /** This device's session ended, e.g. another device took over hosting (SPEC R-11). */
   'session:ended': (reason: string) => void;
+  /** This device's claim on the host controls waits for the holder's answer (SPEC R-13). */
+  'host:awaitingApproval': () => void;
 }
 
 // ---- Views (built per device by the server's view projector) ----
@@ -198,6 +204,8 @@ export interface MyPlayerView {
   wager: MyWagerView | null;
 }
 
+export type ControlsRequestFrom = 'device' | 'display';
+
 export interface HostInfo {
   view: HostView;
   hostCode: string;
@@ -205,8 +213,11 @@ export interface HostInfo {
   joinUrl: string;
   /** Another connected device holds the controls; this screen is display-only (R-11). */
   controlsElsewhere: boolean;
-  /** This device has opened a hand-over that another device may claim (R-11). */
-  handoffOpen: boolean;
+  /**
+   * Who is asking this device, the holder, for the controls: a new device with the host code,
+   * or the display-only screen. Null when nobody is, and always null on other devices (R-13).
+   */
+  controlsRequest: ControlsRequestFrom | null;
   /** Setup columns with no unplayed question left at some value; a replay repeats them (G-19). */
   repeatColumns: string[];
   /** Lobby setup (SPEC C-5, C-6). */

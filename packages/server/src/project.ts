@@ -6,6 +6,7 @@
 import {
   type BoardColumn,
   type CatalogSet,
+  type ControlsRequestFrom,
   type GameView,
   effectiveValue,
   findBoardQuestion,
@@ -18,9 +19,9 @@ export function projectView(
   session: Session,
   joinUrl: string,
   catalog: CatalogSet[],
-  hosting: { controlsElsewhere: boolean; handoffOpen: boolean } = {
+  hosting: { controlsElsewhere: boolean; controlsRequest: ControlsRequestFrom | null } = {
     controlsElsewhere: false,
-    handoffOpen: false,
+    controlsRequest: null,
   },
 ): GameView {
   const hasControls = session.role === 'host' && session.hostView !== 'display';
@@ -118,7 +119,9 @@ export function projectView(
             view: session.hostView,
             hostCode: game.hostCode,
             joinUrl,
-            ...hosting,
+            controlsElsewhere: hosting.controlsElsewhere,
+            // Only the holder is asked to hand over (R-13).
+            controlsRequest: hasControls ? hosting.controlsRequest : null,
             repeatColumns: game.repeatColumns(),
             setup: { ...game.setup, columns: [...game.setup.columns] },
             catalog,

@@ -4,7 +4,7 @@
 import type { GameView } from '@wits/shared';
 import { useState } from 'react';
 import { Board } from '../components/Board';
-import { HandOver } from '../components/HandOver';
+import { HandOver, HandOverRequest, useAskForControls } from '../components/HandOver';
 import { BonusFx } from '../components/BonusFx';
 import { columnLabels } from '../components/GameSetup';
 import { HostControls } from '../components/HostControls';
@@ -27,8 +27,20 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
   const title = cur ? `${cur.parentName ? `${cur.parentName}: ` : ''}${cur.categoryName}` : '';
   const labels = columnLabels(host.catalog);
 
+  const asking = useAskForControls();
+  const [askError, setAskError] = useState<string | null>(null);
+
   const toggleControls = () => {
     void socket.emitWithAck('host:setView', { view: withControls ? 'display' : 'both' });
+  };
+
+  /** While a connected controller holds the controls, getting them back needs its approval (R-13). */
+  const askBack = async () => {
+    setAskError(null);
+    const result = await asking
+      .ask(() => socket.emitWithAck('host:setView', { view: 'both' }))
+      .catch(() => null);
+    if (result && !result.ok) setAskError(result.message);
   };
 
   let main;
@@ -167,18 +179,32 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
             )}
             {/* Only the device holding the controls can hand them over (R-11). */}
             {withControls && <HandOver host={host} label="Host code" />}
-            {host.controlsElsewhere ? (
-              <span className="muted">Controls are on another device</span>
+            {host.controlsElsewhere && asking.waiting ? (
+              <span className="handover-waiting" role="status">
+                Waiting for the controller to approve…
+                <button className="link" onClick={asking.cancel}>
+                  Cancel
+                </button>
+              </span>
+            ) : host.controlsElsewhere ? (
+              <span className="handover">
+                <span className="muted">Controls are on another device</span>
+                <button className="link" onClick={() => void askBack()}>
+                  Ask for them
+                </button>
+              </span>
             ) : (
               <button className="link" onClick={toggleControls}>
                 {withControls ? 'Hide controls' : 'Show controls'}
               </button>
             )}
+            {askError && <span className="error">{askError}</span>}
             <button className="link" onClick={onLeave}>
               Leave
             </button>
           </span>
         </header>
+        <HandOverRequest host={host} />
         <main>{main}</main>
         <SettlementBoard settlement={view.lastSettlement} players={view.players} />
         <footer className="display-foot">

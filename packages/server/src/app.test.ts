@@ -67,6 +67,21 @@ function hasKey(value: unknown, key: string): boolean {
   return Object.entries(value).some(([k, v]) => k === key || hasKey(v, key));
 }
 
+type Device = Awaited<ReturnType<typeof client>>;
+
+/**
+ * A new device asks for the host controls while `holder` is connected (R-13). Resolves once the
+ * holder sees the request; `answer` is the asker's held ack.
+ */
+async function ask(holder: Device, hostCode: string) {
+  const asker = await client();
+  const told = new Promise<void>((resolve) => asker.socket.once('host:awaitingApproval', resolve));
+  const answer = asker.socket.emitWithAck('host:join', { hostCode });
+  await told;
+  await until(() => (last(holder.views)?.host?.controlsRequest === 'device' ? true : undefined));
+  return { asker, answer };
+}
+
 function unwrap(r: { ok: true; data: SessionInfo } | { ok: false; message: string }): SessionInfo {
   if (!r.ok) throw new Error(r.message);
   return r.data;
@@ -170,12 +185,14 @@ describe('socket flow', () => {
     const display = await client();
     unwrap(await display.socket.emitWithAck('game:create', {}));
     const hostCode = await until(() => last(display.views)?.host?.hostCode);
-    const ctl = await client();
-    // Not without a hand-over while the display holds the controls (R-11).
-    expect((await ctl.socket.emitWithAck('host:join', { hostCode })).ok).toBe(false);
-    expect((await display.socket.emitWithAck('host:offerControls')).ok).toBe(true);
-    unwrap(await ctl.socket.emitWithAck('host:join', { hostCode }));
+    // The display is connected, so the controller waits for its approval (R-13).
+    const { asker: ctl, answer } = await ask(display, hostCode);
+    expect((await display.socket.emitWithAck('host:answerRequest', { approve: true })).ok).toBe(
+      true,
+    );
+    unwrap(await answer);
     await until(() => (last(display.views)?.host?.view === 'display' ? true : undefined));
+    expect(last(display.views)?.host?.controlsRequest).toBeNull();
     await until(() => (last(ctl.views)?.host?.view === 'controller' ? true : undefined));
   });
 
@@ -302,28 +319,100 @@ describe('socket flow', () => {
     const display = await client();
     unwrap(await display.socket.emitWithAck('game:create', {}));
     const hostCode = await until(() => last(display.views)?.host?.hostCode);
-    await display.socket.emitWithAck('host:offerControls');
-    const ctl = await client();
-    unwrap(await ctl.socket.emitWithAck('host:join', { hostCode }));
+    const first = await ask(display, hostCode);
+    await display.socket.emitWithAck('host:answerRequest', { approve: true });
+    unwrap(await first.answer);
+    const ctl = first.asker;
     await until(() => (last(display.views)?.host?.controlsElsewhere ? true : undefined));
 
-    // A second device can't claim while the controller is connected and hasn't offered.
-    const intruder = await client();
-    const refused = await intruder.socket.emitWithAck('host:join', { hostCode });
-    expect(!refused.ok && refused.message).toMatch(/already has a host/);
+    // A second device only asks; the controller declines, and nothing changes (R-13).
+    const intruder = await ask(ctl, hostCode);
+    expect(last(display.views)?.host?.controlsRequest).toBeNull(); // only the holder is asked
+    expect((await display.socket.emitWithAck('host:answerRequest', { approve: true })).ok).toBe(
+      false,
+    );
+    await ctl.socket.emitWithAck('host:answerRequest', { approve: false });
+    const refused = await intruder.answer;
+    expect(!refused.ok && refused.message).toMatch(/declined/);
 
-    // The display-only screen has no host powers, and can't take the controls back.
+    // The display-only screen has no host powers.
     expect((await display.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(false);
     expect((await display.socket.emitWithAck('host:exportSet', { setId: 'tiny' })).ok).toBe(false);
-    expect((await display.socket.emitWithAck('host:setView', { view: 'both' })).ok).toBe(false);
     expect((await ctl.socket.emitWithAck('host:exportSet', { setId: 'tiny' })).ok).toBe(true);
 
-    // The controller hands over: the new device takes it, and the old one is signed out.
+    // The controller approves the next ask: the new device takes over; the old is signed out.
     const ended = new Promise<string>((resolve) => ctl.socket.once('session:ended', resolve));
-    await ctl.socket.emitWithAck('host:offerControls');
-    unwrap(await intruder.socket.emitWithAck('host:join', { hostCode }));
+    const again = await ask(ctl, hostCode);
+    await ctl.socket.emitWithAck('host:answerRequest', { approve: true });
+    unwrap(await again.answer);
     expect(await ended).toMatch(/took over/);
     expect((await ctl.socket.emitWithAck('host:action', { type: 'start' })).ok).toBe(false);
+    const exported = await again.asker.socket.emitWithAck('host:exportSet', { setId: 'tiny' });
+    expect(exported.ok).toBe(true);
+  });
+
+  it('lets the display ask the controller for its controls back (R-13)', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+    const first = await ask(display, hostCode);
+    await display.socket.emitWithAck('host:answerRequest', { approve: true });
+    unwrap(await first.answer);
+    const ctl = first.asker;
+    await until(() => (last(display.views)?.host?.controlsElsewhere ? true : undefined));
+
+    const told = new Promise<void>((r) => display.socket.once('host:awaitingApproval', r));
+    const back = display.socket.emitWithAck('host:setView', { view: 'both' });
+    await told;
+    await until(() => (last(ctl.views)?.host?.controlsRequest === 'display' ? true : undefined));
+    const ended = new Promise<string>((resolve) => ctl.socket.once('session:ended', resolve));
+    await ctl.socket.emitWithAck('host:answerRequest', { approve: true });
+    expect((await back).ok).toBe(true);
+    await ended;
+    await until(() => (last(display.views)?.host?.view === 'both' ? true : undefined));
+  });
+
+  it('keeps one request at a time, and ends it when the asker cancels or leaves (R-13)', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+    const first = await ask(display, hostCode);
+
+    const other = await client();
+    const busy = await other.socket.emitWithAck('host:join', { hostCode });
+    expect(!busy.ok && busy.message).toMatch(/already asking/);
+
+    // Cancelling answers the held join and clears the holder's prompt.
+    expect((await first.asker.socket.emitWithAck('host:cancelRequest')).ok).toBe(true);
+    expect((await first.answer).ok).toBe(false);
+    await until(() => (last(display.views)?.host?.controlsRequest === null ? true : undefined));
+
+    // An asker that disconnects withdraws its request too.
+    const second = await ask(display, hostCode);
+    second.answer.catch(() => undefined); // a disconnect rejects the pending ack
+    second.asker.socket.disconnect();
+    await until(() => (last(display.views)?.host?.controlsRequest === null ? true : undefined));
+    expect(last(display.views)?.host?.view).toBe('both');
+  });
+
+  it('grants an open request when the holder drops, so nobody waits on it (R-11, R-13)', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+    const { asker, answer } = await ask(display, hostCode);
+    display.socket.disconnect();
+    unwrap(await answer);
+    await until(() => (last(asker.views)?.host?.view === 'controller' ? true : undefined));
+  });
+
+  it('grants an open request when the holder hides its controls (R-13)', async () => {
+    const display = await client();
+    unwrap(await display.socket.emitWithAck('game:create', {}));
+    const hostCode = await until(() => last(display.views)?.host?.hostCode);
+    const { answer } = await ask(display, hostCode);
+    expect((await display.socket.emitWithAck('host:setView', { view: 'display' })).ok).toBe(true);
+    unwrap(await answer);
+    await until(() => (last(display.views)?.host?.controlsElsewhere ? true : undefined));
   });
 
   it('lets the host code claim the spot once the holder has left (R-11)', async () => {

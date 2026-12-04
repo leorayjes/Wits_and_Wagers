@@ -2,6 +2,7 @@
 import type { SessionInfo } from '@wits/shared';
 import { DEFAULT_MAX_PLAYERS, MAX_MAX_PLAYERS, MIN_MAX_PLAYERS } from '@wits/shared/rules';
 import { type FormEvent, useState } from 'react';
+import { useAskForControls } from '../components/HandOver';
 import { socket } from '../socket';
 import { unlockAudio } from '../sounds';
 
@@ -17,13 +18,17 @@ export function Landing({ onEnter }: { onEnter: (info: SessionInfo) => void }) {
   const [busy, setBusy] = useState(false);
   const fromQr = code.length === 4;
 
+  const asking = useAskForControls();
+
+  /** Runs a create or join; a null result means the user cancelled it. */
   const run = async (
-    call: () => Promise<{ ok: true; data: SessionInfo } | { ok: false; message: string }>,
+    call: () => Promise<{ ok: true; data: SessionInfo } | { ok: false; message: string } | null>,
   ) => {
     setBusy(true);
     setError(null);
     try {
       const result = await call();
+      if (!result) return;
       if (result.ok) onEnter(result.data);
       else setError(result.message);
     } catch {
@@ -46,7 +51,8 @@ export function Landing({ onEnter }: { onEnter: (info: SessionInfo) => void }) {
 
   const joinAsHost = (e: FormEvent) => {
     e.preventDefault();
-    void run(() => socket.emitWithAck('host:join', { hostCode }));
+    // While the host's device is connected, this waits for its approval (R-13).
+    void run(() => asking.ask(() => socket.emitWithAck('host:join', { hostCode })));
   };
 
   return (
@@ -120,7 +126,16 @@ export function Landing({ onEnter }: { onEnter: (info: SessionInfo) => void }) {
               required
             />
           </label>
-          <button disabled={busy}>Join as controller</button>
+          {asking.waiting ? (
+            <p className="handover-waiting" role="status">
+              Waiting for the host to approve on their screen…{' '}
+              <button type="button" className="link" onClick={asking.cancel}>
+                Cancel
+              </button>
+            </p>
+          ) : (
+            <button disabled={busy}>Join as controller</button>
+          )}
         </form>
       </details>
     </main>

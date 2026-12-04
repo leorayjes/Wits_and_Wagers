@@ -11,7 +11,6 @@ const session = (over: Partial<Session>): Session => ({
   playerId: null,
   hostView: null,
   sockets: new Set(),
-  offerUntil: null,
   ...over,
 });
 
@@ -51,6 +50,14 @@ describe('projectView privacy', () => {
     const { game, controller, both } = setup();
     expect(projectView(game, controller, url, []).current?.answer).toBe('Mars');
     expect(projectView(game, both, url, []).current?.answer).toBe('Mars');
+  });
+
+  it('asks only the device holding the controls to hand over (R-13)', () => {
+    const { game, display, controller, both } = setup();
+    const hosting = { controlsElsewhere: false, controlsRequest: 'device' } as const;
+    expect(projectView(game, controller, url, [], hosting).host?.controlsRequest).toBe('device');
+    expect(projectView(game, both, url, [], hosting).host?.controlsRequest).toBe('device');
+    expect(projectView(game, display, url, [], hosting).host?.controlsRequest).toBeNull();
   });
 
   it('keeps the prompt off the display and phones until the question is shown (G-3, G-4)', () => {

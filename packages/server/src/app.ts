@@ -15,7 +15,14 @@ import {
 import type { Game } from './game';
 import { resolveJoinUrl } from './joinUrl';
 import type { QuestionLibrary } from './library';
-import { GameManager, hasControls, type Retired, type Session } from './manager';
+import {
+  type ControlsRequest,
+  GameManager,
+  type Granted,
+  hasControls,
+  type Retired,
+  type Session,
+} from './manager';
 import { projectView } from './project';
 
 interface SocketData {
@@ -82,10 +89,11 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         const socket = io.sockets.sockets.get(socketId);
         if (socket) {
           const catalog = session.role === 'host' ? opts.library.catalog() : [];
+          const request = manager.controlsRequest(game.lobbyCode);
           const hosting = {
             controlsElsewhere: manager.controlsElsewhere(session),
-            handoffOpen: session.offerUntil !== null && session.offerUntil > Date.now(),
-          };
+            controlsRequest: request ? (request.claimant ? 'display' : 'device') : null,
+          } as const;
           socket.emit(
             'game:view',
             projectView(game, session, joinUrlFor(socket), catalog, hosting),
@@ -161,6 +169,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       refreshConnected(game, session);
       // A phone that drops mid-bet must not hold up the round (W-13).
       game.closeWageringIfAllIn();
+      settle(game.lobbyCode); // the holder may just have gone (R-13)
       broadcast(game);
     }
   };
@@ -187,6 +196,43 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       socket.emit('session:ended', 'Another device took over hosting this game.');
     }
     retired.session.sockets.clear();
+  };
+
+  /**
+   * Devices waiting for the holder's answer, by socket id: how to answer their held ack
+   * (SPEC R-13, AD-25). The request itself lives in the manager.
+   */
+  const waiting = new Map<
+    string,
+    { granted: (granted: Granted) => void; refused: (message: string) => void }
+  >();
+
+  /** Ends a request: answers the asker's held ack and refreshes everyone's view (R-13). */
+  const finish = (request: ControlsRequest, granted: Granted | null, refusal: string) => {
+    const asker = waiting.get(request.socketId);
+    waiting.delete(request.socketId);
+    if (granted) notifyRetired(granted.retired);
+    if (granted) asker?.granted(granted);
+    else asker?.refused(refusal);
+    const game = manager.getGame(request.lobbyCode);
+    if (game) broadcast(game);
+  };
+
+  /** If the holder has gone, the open request is granted, so nobody waits on it (R-11, R-13). */
+  const settle = (lobbyCode: string) => {
+    const settled = manager.settleRequest(lobbyCode);
+    if (settled) finish(settled.request, settled.granted, '');
+  };
+
+  /** Parks a held ack until the holder answers, and tells the asker it is waiting (R-13). */
+  const awaitAnswer = (
+    socket: WitsSocket,
+    game: Game,
+    answer: { granted: (granted: Granted) => void; refused: (message: string) => void },
+  ) => {
+    waiting.set(socket.id, answer);
+    socket.emit('host:awaitingApproval');
+    broadcast(game); // the holder sees the request
   };
 
   io.on('connection', (socket: WitsSocket) => {
@@ -218,12 +264,20 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
     socket.on('host:join', (req, ack) => {
       if (typeof ack !== 'function') return;
       if (typeof req?.hostCode !== 'string') return ack(fail('BAD_REQUEST', 'Enter a host code.'));
-      const joined = manager.joinAsHost(req.hostCode);
+      const joined = manager.joinAsHost(req.hostCode, socket.id);
       if (!joined.ok) return ack(joined);
-      notifyRetired(joined.data.retired);
-      const info = bind(socket, joined.data.game, joined.data.session);
-      ack(ok(info));
-      broadcast(joined.data.game);
+      const { game, claim } = joined.data;
+      const enter = (granted: Granted) => ack(ok(bind(socket, game, granted.session)));
+      if (claim.kind === 'asked') {
+        // The holder is connected: the ack waits for its answer (R-13).
+        return awaitAnswer(socket, game, {
+          granted: enter,
+          refused: (message) => ack(fail('NOT_ALLOWED', message)),
+        });
+      }
+      notifyRetired(claim.retired);
+      enter(claim);
+      broadcast(game);
     });
 
     socket.on('session:resume', (req, ack) => {
@@ -285,26 +339,43 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       }
       if (req?.view === 'display') {
         ctx.session.hostView = 'display'; // gives up the controls
-        ctx.session.offerUntil = null;
+        ack(ok(null));
+        settle(ctx.game.lobbyCode); // an open request gets them (R-13)
       } else if (req?.view === 'both') {
-        // Taking the controls back follows the same rules as a host-code claim (R-11).
-        const taken = manager.takeControls(ctx.session);
+        // Taking the controls back follows the same rules as a host-code claim (R-11, R-13).
+        const taken = manager.takeControls(ctx.session, socket.id);
         if (!taken.ok) return ack(taken);
-        notifyRetired(taken.data);
+        if (taken.data.kind === 'asked') {
+          return awaitAnswer(socket, ctx.game, {
+            granted: () => ack(ok(null)),
+            refused: (message) => ack(fail('NOT_ALLOWED', message)),
+          });
+        }
+        notifyRetired(taken.data.retired);
+        ack(ok(null));
       } else {
         return ack(fail('BAD_REQUEST', 'Choose display or both.'));
       }
-      ack(ok(null));
       broadcast(ctx.game);
     });
 
-    socket.on('host:offerControls', (ack) => {
+    socket.on('host:answerRequest', (req, ack) => {
       if (typeof ack !== 'function') return;
-      const ctx = holder(socket);
-      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host can hand over.'));
-      const offered = manager.offerControls(ctx.session);
-      ack(offered);
-      if (offered.ok) broadcast(ctx.game);
+      const ctx = holder(socket); // R-11, R-13
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
+      if (typeof req?.approve !== 'boolean') return ack(fail('BAD_REQUEST', 'Approve or decline.'));
+      const answered = manager.answerRequest(ctx.session, req.approve);
+      if (!answered.ok) return ack(answered);
+      ack(ok(null)); // before a controller that approved is signed out
+      finish(answered.data.request, answered.data.granted, 'The host declined.');
+    });
+
+    socket.on('host:cancelRequest', (ack) => {
+      if (typeof ack !== 'function') return;
+      const request = manager.withdrawRequest(socket.id);
+      if (!request) return ack(fail('NOT_FOUND', 'Nothing to cancel.'));
+      finish(request, null, 'You cancelled the request.');
+      ack(ok(null));
     });
 
     // ---- Question library (SPEC C-4, C-11): host sessions only, never plain HTTP, ----
@@ -361,7 +432,12 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       }
     });
 
-    socket.on('disconnect', () => unbind(socket));
+    socket.on('disconnect', () => {
+      // A device that leaves while asking for the controls withdraws its request (R-13).
+      const request = manager.withdrawRequest(socket.id);
+      if (request) finish(request, null, '');
+      unbind(socket);
+    });
   });
 
   return { httpServer, io, manager };

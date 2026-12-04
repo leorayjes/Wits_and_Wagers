@@ -948,12 +948,37 @@ button.board-cell:hover {
   text-align: center;
 }
 
-/* ---------- Host hand-over (SPEC R-11) ---------- */
-.handover {
+/* ---------- Host hand-over (SPEC R-11, R-13) ---------- */
+.handover,
+.handover-waiting {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
+}
+.handover-waiting {
+  color: var(--gold);
+}
+/* The holder's Approve / Decline, over whatever the screen shows. */
+.handover-request {
+  position: fixed;
+  top: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: min(30rem, calc(100% - 1rem));
+  background: #02051c;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 60%);
+}
+.handover-request p {
+  margin: 0 0 0.6rem;
+}
+.handover-request-actions {
+  display: flex;
+  gap: 0.6rem;
 }
 .notice {
   max-width: 28rem;

@@ -28,12 +28,8 @@ export interface Session {
   hostView: HostView | null;
   /** Ids of sockets currently bound to this session. */
   sockets: Set<string>;
-  /** While in the future, one other device may claim this session's host controls (R-11). */
-  offerUntil: number | null;
 }
 
-/** How long a hand-over stays open after the holder shows the host code (SPEC R-11). */
-export const HANDOFF_MS = 2 * 60 * 1000;
 /** Games with no connected host device end after this much inactivity (SPEC R-12). */
 export const HOSTLESS_IDLE_MS = 30 * 60 * 1000;
 
@@ -43,6 +39,24 @@ export interface Retired {
   /** True if the session no longer exists (a controller); false if it became display-only. */
   signedOut: boolean;
 }
+
+/** A device asking a connected holder for the host controls (SPEC R-13, AD-25). */
+export interface ControlsRequest {
+  lobbyCode: string;
+  /** The socket that asked; the request ends if it disconnects. */
+  socketId: string;
+  /** The display-only session asking for its controls back, or null for a new device. */
+  claimant: Session | null;
+}
+
+/** A claim that went through: who holds the controls now, and who lost them. */
+export interface Granted {
+  session: Session;
+  retired: Retired | null;
+}
+
+/** A claim either goes through at once or waits for the holder's answer (R-11, R-13). */
+export type Claim = ({ kind: 'granted' } & Granted) | { kind: 'asked'; request: ControlsRequest };
 
 export interface ManagerOptions {
   library: QuestionLibrary;
@@ -55,6 +69,8 @@ export class GameManager {
   private readonly games = new Map<string, Game>();
   private readonly sessions = new Map<string, Session>();
   private readonly lastActivity = new Map<string, number>();
+  /** At most one open request per game, by lobby code (R-13). */
+  private readonly requests = new Map<string, ControlsRequest>();
   readonly library: QuestionLibrary;
   private readonly idleMs: number;
   private readonly now: () => number;
@@ -111,37 +127,20 @@ export class GameManager {
   }
 
   /**
-   * SPEC R-3, R-11: a device joins with the host code to take the controls. Allowed when no
-   * one holds them, when the holder has left, or while the holder has opened a hand-over.
+   * SPEC R-3, R-11, R-13: a device joins with the host code to take the controls. It gets them
+   * at once when no connected device holds them; otherwise it asks the holder.
    */
-  joinAsHost(
-    rawHostCode: string,
-  ): Result<{ game: Game; session: Session; retired: Retired | null }> {
+  joinAsHost(rawHostCode: string, socketId: string): Result<{ game: Game; claim: Claim }> {
     const hostCode = rawHostCode.trim().toUpperCase();
     const game = [...this.games.values()].find((g) => g.hostCode === hostCode);
     if (!game) return fail('NOT_FOUND', 'That host code does not match a game.');
-    const claim = this.claimControls(game.lobbyCode, null);
-    if (!claim.ok) return claim;
-    this.touch(game.lobbyCode);
-    const session = this.newSession({
-      lobbyCode: game.lobbyCode,
-      role: 'host',
-      playerId: null,
-      hostView: 'controller',
-    });
-    return ok({ game, session, retired: claim.data });
+    const claim = this.claim(game.lobbyCode, socketId, null);
+    return claim.ok ? ok({ game, claim: claim.data }) : claim;
   }
 
   /** The host session holding a game's controls (R-11), if any. */
   controlsHolder(lobbyCode: string): Session | undefined {
     return [...this.sessions.values()].find((s) => s.lobbyCode === lobbyCode && hasControls(s));
-  }
-
-  /** SPEC R-11: the holder opens a two-minute window for one other device to claim. */
-  offerControls(session: Session): Result<{ until: number }> {
-    if (!hasControls(session)) return fail('NOT_ALLOWED', 'Only the host can hand over.');
-    session.offerUntil = this.now() + HANDOFF_MS;
-    return ok({ until: session.offerUntil });
   }
 
   /** Whether `session` is display-only while another connected device holds the controls. */
@@ -153,36 +152,103 @@ export class GameManager {
 
   /**
    * A display-only screen takes the controls back (single-device mode), under the same rules
-   * as a host-code claim (R-11).
+   * as a host-code claim: at once if no connected device holds them, else by asking (R-13).
    */
-  takeControls(session: Session): Result<Retired | null> {
+  takeControls(session: Session, socketId: string): Result<Claim> {
     if (session.role !== 'host') return fail('NOT_ALLOWED', 'Host only.');
-    if (hasControls(session)) return ok(null);
-    const claim = this.claimControls(session.lobbyCode, session);
-    if (!claim.ok) return claim;
-    session.hostView = 'both';
-    return claim;
+    if (hasControls(session)) return ok({ kind: 'granted', session, retired: null });
+    return this.claim(session.lobbyCode, socketId, session);
   }
 
-  /** Frees the controls for `claimant` (null = a new device), or explains why not. */
-  private claimControls(lobbyCode: string, claimant: Session | null): Result<Retired | null> {
+  /** The open request in a game, if any (R-13). */
+  controlsRequest(lobbyCode: string): ControlsRequest | undefined {
+    return this.requests.get(lobbyCode);
+  }
+
+  /** The holder answers the open request (R-13): approving hands over the controls. */
+  answerRequest(
+    holder: Session,
+    approve: boolean,
+  ): Result<{ request: ControlsRequest; granted: Granted | null }> {
+    if (!hasControls(holder)) return fail('NOT_ALLOWED', 'Only the host can answer.');
+    const request = this.requests.get(holder.lobbyCode);
+    if (!request) return fail('NOT_FOUND', 'Nobody is asking for the controls now.');
+    this.requests.delete(holder.lobbyCode);
+    return ok({ request, granted: approve ? this.grant(request) : null });
+  }
+
+  /** Ends the request a socket made, because it cancelled or disconnected (R-13). */
+  withdrawRequest(socketId: string): ControlsRequest | undefined {
+    for (const [code, request] of this.requests) {
+      if (request.socketId !== socketId) continue;
+      this.requests.delete(code);
+      return request;
+    }
+    return undefined;
+  }
+
+  /**
+   * Grants the open request once no connected device holds the controls, so nobody waits on a
+   * host that has gone (R-11, R-13). Call it whenever the holder may have left.
+   */
+  settleRequest(lobbyCode: string): { request: ControlsRequest; granted: Granted } | null {
+    const request = this.requests.get(lobbyCode);
+    if (!request || this.connectedHolder(lobbyCode)) return null;
+    this.requests.delete(lobbyCode);
+    return { request, granted: this.grant(request) };
+  }
+
+  /** The holder, if one of its devices is connected: a claim then needs its approval (R-13). */
+  private connectedHolder(lobbyCode: string): Session | undefined {
     const holder = this.controlsHolder(lobbyCode);
-    if (!holder || holder === claimant) return ok(null);
-    const handingOver = holder.offerUntil !== null && holder.offerUntil > this.now();
-    if (holder.sockets.size > 0 && !handingOver) {
+    return holder && holder.sockets.size > 0 ? holder : undefined;
+  }
+
+  /** Grants a claim at once if nobody connected holds the controls, else opens a request. */
+  private claim(lobbyCode: string, socketId: string, claimant: Session | null): Result<Claim> {
+    if (!this.connectedHolder(lobbyCode)) {
+      return ok({ kind: 'granted', ...this.grant({ lobbyCode, claimant }) });
+    }
+    if (this.requests.has(lobbyCode)) {
       return fail(
         'NOT_ALLOWED',
-        'This game already has a host. To hand over, they tap "Host code" on their screen.',
+        'Another device is already asking the host for the controls. Try again in a moment.',
       );
     }
-    holder.offerUntil = null;
-    if (holder.hostView === 'controller') {
-      // A controller that loses the spot is signed out, so there is never a second host.
-      this.sessions.delete(holder.token);
-      return ok({ session: holder, signedOut: true });
+    const request: ControlsRequest = { lobbyCode, socketId, claimant };
+    this.requests.set(lobbyCode, request);
+    return ok({ kind: 'asked', request });
+  }
+
+  /**
+   * Hands the controls to the claimant: the display asking for them back, or a new controller
+   * session. The old holder becomes display-only, or is signed out if it was a controller, so
+   * there is never a second host (R-11).
+   */
+  private grant({ lobbyCode, claimant }: Pick<ControlsRequest, 'lobbyCode' | 'claimant'>): Granted {
+    const holder = this.controlsHolder(lobbyCode);
+    let retired: Retired | null = null;
+    if (holder && holder !== claimant) {
+      if (holder.hostView === 'controller') {
+        this.sessions.delete(holder.token);
+        retired = { session: holder, signedOut: true };
+      } else {
+        holder.hostView = 'display'; // the shared screen stays a screen (R-3, R-6)
+        retired = { session: holder, signedOut: false };
+      }
     }
-    holder.hostView = 'display'; // the shared screen stays a screen (R-3, R-6)
-    return ok({ session: holder, signedOut: false });
+    this.touch(lobbyCode);
+    if (claimant) {
+      claimant.hostView = 'both';
+      return { session: claimant, retired };
+    }
+    const session = this.newSession({
+      lobbyCode,
+      role: 'host',
+      playerId: null,
+      hostView: 'controller',
+    });
+    return { session, retired };
   }
 
   resume(token: string): Result<{ game: Game; session: Session }> {
@@ -225,6 +291,7 @@ export class GameManager {
       if (at < cutoff || (at < hostlessCutoff && !hostConnected)) {
         this.games.delete(code);
         this.lastActivity.delete(code);
+        this.requests.delete(code);
         for (const s of this.sessions.values()) {
           if (s.lobbyCode === code) this.sessions.delete(s.token);
         }
@@ -242,12 +309,11 @@ export class GameManager {
     return this.games.size;
   }
 
-  private newSession(fields: Omit<Session, 'token' | 'sockets' | 'offerUntil'>): Session {
+  private newSession(fields: Omit<Session, 'token' | 'sockets'>): Session {
     const session: Session = {
       ...fields,
       token: randomBytes(18).toString('base64url'),
       sockets: new Set(),
-      offerUntil: null,
     };
     this.sessions.set(session.token, session);
     return session;

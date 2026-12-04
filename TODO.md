@@ -217,13 +217,13 @@ Merged to `main` on 2026-12-03 from `feature/question-editor` (AD-22).
 
 On `feature/approve-handover` (AD-25).
 
-- [ ] Server: a host-code join, or a display asking for its controls back, opens a request while the holder is connected; one per game; the asker's ack is held until the holder approves or declines, the asker cancels or disconnects (R-13, R-11)
-- [ ] Grant the open request when the holder disconnects, leaves or hides its controls; a host-code join with no connected holder still claims at once (R-13, R-11)
-- [ ] Remove the two-minute window: **Host code** / **Hand over** only shows the code (R-13)
-- [ ] Holder's screen: who is asking, what approving does to this device, Approve / Decline (R-13)
-- [ ] Asking screens: the landing page and the display-only screen say they're waiting and offer Cancel; a decline says so (R-13, R-3)
-- [ ] Tests: manager unit tests for the request rules; socket tests for approve, decline, cancel, one-at-a-time and grant-on-drop; browser tests for a controller joining with approval and a hand-over between controllers (R-13, R-11)
-- [ ] README: hand-over needs the host's approval (R-13)
+- [x] Server: a host-code join, or a display asking for its controls back, opens a request while the holder is connected; one per game; the asker's ack is held until the holder approves or declines, the asker cancels or disconnects (R-13, R-11)
+- [x] Grant the open request when the holder disconnects, leaves or hides its controls; a host-code join with no connected holder still claims at once (R-13, R-11)
+- [x] Remove the two-minute window: **Host code** / **Hand over** only shows the code (R-13)
+- [x] Holder's screen: who is asking, what approving does to this device, Approve / Decline (R-13)
+- [x] Asking screens: the landing page and the display-only screen say they're waiting and offer Cancel; a decline says so (R-13, R-3)
+- [x] Tests: manager unit tests for the request rules; socket tests for approve, decline, cancel, one-at-a-time and grant-on-drop; browser tests for a controller joining with approval, a decline then a hand-over between controllers, and the display asking back and cancelling; 21/21 browser tests, the hand-over ones 30/30 on repeat (R-13, R-11)
+- [x] README: hand-over needs the host's approval (R-13)
 
 ## Backlog — ideas not yet in the spec
 
@@ -236,6 +236,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Hand-overs need the holder's approval; the two-minute window is gone, on `feature/approve-handover` | R-13, R-11 |
 | 2026-12-03 | Flaky socket test traced to a text-search privacy check colliding with random lobby codes; fixed structurally | T-6 |
 | 2026-12-03 | Lockfile check for platform packages; npm 11.21.3 recorded | N-18 |
 | 2026-12-03 | `ws` override kept (upstream unfixed) and now checked automatically; CI Dependencies job | N-17 |

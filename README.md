@@ -41,9 +41,9 @@ Wits and Wagers server on port 3000 (question set: Starter Set)
 
 1. Open the **Local** address on the computer driving the TV and press **Create game**.
 2. Players scan the QR on screen, or type the address and the 4-digit code (R-9).
-3. To run the board from your phone instead, tap **Host code** on the display. On your phone, within two minutes, choose **Hosting a game? → Use this device as the host controller** and enter that code (R-3). The display then stops showing controls and answers.
+3. To run the board from your phone instead, tap **Host code** on the display. On your phone, choose **Hosting a game? → Use this device as the host controller** and enter that code, then tap **Approve** on the display (R-3, R-13). The display then stops showing controls and answers.
 
-   A game has one host at a time (R-11). While the host's device is connected, the code alone won't let another device take over. The host has to tap **Host code** (or **Hand over** on the controller) first. If the host's device drops out, the code works again, so keep it private.
+   A game has one host at a time (R-11). While the host's device is connected, the code alone won't let another device take over: the host approves or declines each request on their screen (R-13). The display can ask the controller for its controls back the same way. If the host's device drops out, the code works without approval, so keep it private.
 
 ### With Docker (home server, EC2, a stable tunnel address)
 
