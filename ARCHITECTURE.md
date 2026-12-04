@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs and editor locks on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-26 are Accepted; AD-27 is Proposed.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks and the full-screen editor on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-27 are Accepted.
 
 ---
 
@@ -599,7 +599,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-27 — The editor is a full-screen layer over the host's screen
 
-- **Status:** Proposed · **Serves:** C-15, C-13, R-13
+- **Status:** Accepted · **Serves:** C-15, C-13, R-13
 - **Context:** AD-22 put the editor where setup lives: the 18–24rem side panel on a single-device screen, a 40rem column on a controller. A set with a dozen categories is a long single column of cramped rows.
 - **Decision:**
   - **Where it renders:** `QuestionEditor` still opens from setup (`GameSetup`), and its state stays there, but it renders through a React portal into `document.body` as a fixed layer over the whole viewport. A portal keeps it out of the side panel's scroll box, so no ancestor style can trap it in the panel.
