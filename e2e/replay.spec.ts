@@ -1,4 +1,4 @@
-// Restart and replay (SPEC G-18, G-19).
+// Restart and replay (SPEC G-18, G-19, G-20).
 import { expect, test, type Table } from './fixtures';
 
 /** Plays the first 200 question with Ann answering right; returns its prompt. */
@@ -46,4 +46,25 @@ test('Restart mid-game warns when a category has run out of new questions (G-18,
   await playFirst200(game); // Science 200: the starter set has only one per value
   await game.panel.getByRole('button', { name: 'Restart' }).click(); // confirm accepted
   await expect(game.panel.locator('.repeat-warning')).toContainText('Science');
+});
+
+test('a new lobby warns about questions an earlier lobby played (G-20)', async ({
+  game,
+  browser,
+}) => {
+  await game.noBonus();
+  await game.join('Ann');
+  await game.start();
+  await playFirst200(game); // Science 200: the starter set has only one per value
+  await game.panel.getByRole('button', { name: 'End game' }).click(); // confirm accepted
+
+  // A different host starts a fresh lobby on the same server: the history is the server's.
+  const other = await (
+    await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  ).newPage();
+  await other.goto('/');
+  await other.getByText('Hosting a game? Start here').click();
+  await other.getByRole('button', { name: 'Create game' }).click();
+  await expect(other.locator('.display-controls .repeat-warning')).toContainText('Science');
+  await other.context().close();
 });

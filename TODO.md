@@ -251,12 +251,12 @@ Merged to `main` on 2026-12-04 from `feature/full-screen-editor` (AD-27).
 
 On `feature/play-history` (AD-28).
 
-- [ ] `PlayHistory`: question id → when last shown; loads and saves `played.json` in `DATA_DIR`, one write at a time via a temporary file; a missing or unreadable file starts empty (G-20)
-- [ ] Games record a question when it is shown; the per-lobby `playedBefore` set goes (G-20, G-19)
-- [ ] `buildBoard` reuses the question shown longest ago when a value runs out; `repeatColumns` reads the server's history (G-20, G-19)
-- [ ] Deleting a set forgets its questions' history (G-20, C-11)
-- [ ] Tests: board unit tests for oldest-first reuse; history tests for save, reload and a bad file; game and socket tests for recording on show, a new lobby avoiding questions from an earlier one, and forgetting on delete (G-20, G-19)
-- [ ] README and hosting guide: `DATA_DIR` also holds the play history (G-20)
+- [x] `PlayHistory`: question id → when last shown; loads and saves `played.json` in `DATA_DIR`, one write at a time via a temporary file; a missing or unreadable file starts empty (G-20)
+- [x] Games record a question when it is shown; the per-lobby `playedBefore` set goes (G-20, G-19)
+- [x] `buildBoard` reuses the question shown longest ago when a value runs out; `repeatColumns` reads the server's history (G-20, G-19)
+- [x] Deleting a set forgets its questions' history (G-20, C-11)
+- [x] Tests: board unit tests for oldest-first reuse; history tests for save, reload and a bad file; game and socket tests for recording on show, a new lobby knowing what an earlier one showed, and forgetting on delete; a browser test across two lobbies; 209 unit and 25/25 browser tests (G-20, G-19)
+- [x] README and hosting guide: `DATA_DIR` also holds the play history (G-20)
 
 ## Backlog — ideas not yet in the spec
 
@@ -269,6 +269,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Play history kept server-wide in `played.json`; replays reuse the question shown longest ago, on `feature/play-history` | G-20, G-19 |
 | 2026-12-04 | Fairer question reuse planned | G-20 |
 | 2026-12-04 | Full-screen editor merged to `main`; AD-27 Accepted | C-15 |
 | 2026-12-03 | The question editor opens over the whole screen, with a fixed bar, a category grid and an outline, on `feature/full-screen-editor` | C-15 |

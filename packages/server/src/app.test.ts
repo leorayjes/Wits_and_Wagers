@@ -8,23 +8,28 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type {
   ClientToServerEvents,
   GameView,
+  HostAction,
   ServerToClientEvents,
   SessionInfo,
 } from '@wits/shared';
 import { createWitsServer, type WitsServer } from './app';
+import { PlayHistory } from './history';
 import { QuestionLibrary } from './library';
 import { tinySet } from './testing';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 let server: WitsServer;
+let history: PlayHistory;
 let url: string;
 const clients: Client[] = [];
 
 beforeEach(async () => {
   const importDir = mkdtempSync(path.join(tmpdir(), 'wits-app-'));
+  history = PlayHistory.inMemory();
   server = createWitsServer({
     library: QuestionLibrary.fromSets([tinySet], importDir),
+    history,
     port: 0,
     lanAddress: '192.168.1.5',
   });
@@ -572,3 +577,52 @@ function unwrap2<T>(r: { ok: true; data: T } | { ok: false; message: string }): 
   if (!r.ok) throw new Error(r.message);
   return r.data;
 }
+
+describe('play history (G-20)', () => {
+  it('records what one lobby shows, and a new lobby knows it will repeat', async () => {
+    const host = await client();
+    const { lobbyCode } = unwrap(await host.socket.emitWithAck('game:create', {}));
+    const ann = await client();
+    unwrap(await ann.socket.emitWithAck('game:join', { lobbyCode, name: 'Ann' }));
+    const act = async (action: HostAction) =>
+      expect((await host.socket.emitWithAck('host:action', action)).ok).toBe(true);
+    await act({ type: 'start' });
+    await act({ type: 'select', questionId: 'tiny/sci-200' });
+    expect(history.lastShown.has('tiny/sci-200')).toBe(false); // picked, not yet seen
+    await act({ type: 'show' });
+    expect(history.lastShown.has('tiny/sci-200')).toBe(true);
+
+    // Another lobby on the same server, never restarted, warns that Science will repeat.
+    const other = await client();
+    unwrap(await other.socket.emitWithAck('game:create', {}));
+    const view = await until(() => last(other.views));
+    expect(view.host!.repeatColumns).toEqual(['tiny/sci']);
+  });
+
+  it("forgets a deleted set's questions", async () => {
+    const host = await client();
+    unwrap(await host.socket.emitWithAck('game:create', {}));
+    const saved = await host.socket.emitWithAck('host:saveSet', {
+      set: {
+        schemaVersion: 2,
+        id: 'gone',
+        name: 'Gone',
+        categories: [
+          {
+            id: 'c',
+            name: 'C',
+            questions: [{ id: 'q', prompt: 'P', answer: 'A', value: 100 }],
+            subcategories: [],
+          },
+        ],
+      },
+      replaceId: null,
+      revision: null,
+    });
+    expect(saved.ok).toBe(true);
+    history.record('gone/c-q', 1);
+    history.record('tiny/sci-200', 2);
+    expect((await host.socket.emitWithAck('host:deleteSet', { setId: 'gone' })).ok).toBe(true);
+    expect([...history.lastShown.keys()]).toEqual(['tiny/sci-200']);
+  });
+});

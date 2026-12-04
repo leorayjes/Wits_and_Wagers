@@ -34,7 +34,7 @@ docker compose up -d --build
 
 Open `http://localhost:3000` on the computer driving the TV and press **Create game**. Players scan the QR.
 
-- **Stop:** `docker compose down`. Imported sets stay in the `wits-data` volume.
+- **Stop:** `docker compose down`. Imported sets and the play history stay in the `wits-data` volume.
 - **Update** to a newer version: `git pull && docker compose up -d --build`.
 - **Logs:** `docker compose logs -f wits`.
 
@@ -116,7 +116,7 @@ All settings are environment variables. With Compose, put them in `.env`.
 | `PUBLIC_URL` | — | The address in the join QR |
 | `PORT` | `3000` | The port on this machine (Compose maps it to the container's 3000) |
 | `TUNNEL_TOKEN` | — | The named tunnel's token, for `--profile tunnel` |
-| `DATA_DIR` | `/data` in the image | Where imported and edited sets are saved; a volume |
+| `DATA_DIR` | `/data` in the image | Where imported and edited sets are saved, with the play history (`played.json`) that replays use to avoid repeats; a volume |
 
 ## Troubleshooting
 

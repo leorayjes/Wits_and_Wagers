@@ -625,7 +625,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - **History:** `PlayHistory` (`packages/server/src/history.ts`) maps a namespaced question id (`set/question`) to when it was last shown, in ms. It is server-wide, like the library (AD-16), and saved as `played.json` in `DATA_DIR`, next to `question-sets/`, so it outlives lobbies and restarts (AD-7 still holds for games).
   - **Recording:** a game records a question when the host shows it (G-3), not at restart. A question picked and put back unseen isn't recorded; a game that ends without a restart still counts.
   - **Picking:** `buildBoard(sources, setup, random, lastShown)` takes the history as a read-only map. For each column and value it picks at random among questions never shown. If there are none, it takes the one shown longest ago, with ties broken at random. It stays pure (AD-17).
-  - **Warning:** `repeatColumns()` reads the same history, so a new lobby also warns where questions will repeat.
+  - **Warning:** `repeatColumns()` reads the same history, so a new lobby also warns where questions will repeat. It is worked out when a lobby's view is sent, so a lobby that is sitting in setup sees another game's questions in its warning at its next update. The board itself is always built from the latest history.
   - **Saving:** writes run one at a time, each to a temporary file that then replaces `played.json`, so a crash can't leave half a file. A missing file is an empty history. An unreadable one is logged and replaced at the next write: losing the history only makes repeats likelier.
   - **Forgetting:** deleting a set (C-11) drops its questions' entries. Nothing else expires.
 - **Pros:**

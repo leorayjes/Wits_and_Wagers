@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PlayHistory } from './history';
 import { addPlayers, newGame, tick } from './testing';
 
 /** A controllable clock for the 15 s close rule (G-15). */
@@ -367,7 +368,7 @@ describe('timing settings (G-15, G-16, G-17)', () => {
   });
 });
 
-describe('restart and replay (G-18, G-19)', () => {
+describe('restart and replay (G-18, G-19, G-20)', () => {
   it('goes back to the lobby with the same players and settings, scores reset', () => {
     const game = newGame(5, { steals: false });
     const [ann] = addPlayers(game, 'Ann', 'Bob') as [string, string];
@@ -384,7 +385,7 @@ describe('restart and replay (G-18, G-19)', () => {
     expect([...game.players.values()].every((p) => p.score === 0)).toBe(true);
     expect(game.setup.steals).toBe(false);
     expect(game.board).toBeNull();
-    expect(game.playedBefore.has('tiny/sci-200')).toBe(true);
+    expect(game.history.lastShown.has('tiny/sci-200')).toBe(true);
   });
 
   it('works mid-question and remembers a question that was shown', () => {
@@ -395,7 +396,7 @@ describe('restart and replay (G-18, G-19)', () => {
     game.hostAction({ type: 'show' });
     expect(game.hostAction({ type: 'restart' }).ok).toBe(true);
     expect(game.current).toBeNull();
-    expect(game.playedBefore.has('tiny/geo-400')).toBe(true);
+    expect(game.history.lastShown.has('tiny/geo-400')).toBe(true);
   });
 
   it('is not available in the lobby', () => {
@@ -411,5 +412,33 @@ describe('restart and replay (G-18, G-19)', () => {
     game.hostAction({ type: 'restart' });
     // The tiny set has one question per value, so Science must repeat; Geography needn't.
     expect(game.repeatColumns()).toEqual(['tiny/sci']);
+  });
+
+  it('records a question when it is shown, not when it is only picked', () => {
+    let time = 1000;
+    const game = newGame(5, {}, () => time);
+    addPlayers(game, 'Ann');
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    game.hostAction({ type: 'unselect' });
+    expect(game.history.lastShown.size).toBe(0);
+    time = 2000;
+    game.hostAction({ type: 'select', questionId: 'tiny/geo-400' });
+    game.hostAction({ type: 'show' });
+    expect([...game.history.lastShown]).toEqual([['tiny/geo-400', 2000]]);
+  });
+
+  it('remembers questions from an earlier lobby on the same server', () => {
+    const history = PlayHistory.inMemory();
+    const first = newGame(5, {}, () => 0, history);
+    addPlayers(first, 'Ann');
+    first.hostAction({ type: 'start' });
+    first.hostAction({ type: 'select', questionId: 'tiny/sci-200' });
+    first.hostAction({ type: 'show' });
+    first.hostAction({ type: 'end' });
+
+    // A new lobby, never restarted, already knows Science will repeat.
+    const second = newGame(5, {}, () => 0, history);
+    expect(second.repeatColumns()).toEqual(['tiny/sci']);
   });
 });

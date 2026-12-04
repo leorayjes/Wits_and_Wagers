@@ -28,6 +28,7 @@ import {
   stealAward,
   wagerCap,
 } from '@wits/shared';
+import { PlayHistory, type PlayRecord } from './history';
 
 export interface Player {
   id: string;
@@ -82,6 +83,8 @@ export interface GameOptions {
   maxPlayers: number;
   newId: () => string;
   random?: () => number;
+  /** The server's play history (G-20); a game of its own when left out, as in unit tests. */
+  history?: PlayRecord;
   /** Wall clock in ms, for the betting timer. */
   now?: () => number;
 }
@@ -100,8 +103,8 @@ export class Game {
   /** Insertion order = join order. */
   readonly players = new Map<string, Player>();
   readonly usedQuestionIds = new Set<string>();
-  /** Questions played in earlier games in this lobby; replays avoid them (SPEC G-19). */
-  readonly playedBefore = new Set<string>();
+  /** When each question was last shown, server-wide; boards avoid shown ones (G-19, G-20). */
+  readonly history: PlayRecord;
   current: CurrentQuestion | null = null;
   lastJudgement: Judgement | null = null;
   /** Public once the first answer is judged (W-11). */
@@ -119,6 +122,7 @@ export class Game {
     this.maxPlayers = opts.maxPlayers;
     this.newId = opts.newId;
     this.random = opts.random ?? Math.random;
+    this.history = opts.history ?? PlayHistory.inMemory();
     this.now = opts.now ?? Date.now;
   }
 
@@ -401,7 +405,7 @@ export class Game {
     const sources = this.columns.resolve(this.setup.columns);
     if (!sources.ok) return sources;
     // The board is fixed here: later library changes can't affect a running game (AD-17).
-    this.board = buildBoard(sources.data, this.setup, this.random, this.playedBefore);
+    this.board = buildBoard(sources.data, this.setup, this.random, this.history.lastShown);
     this.phase = 'BOARD';
     return ok(null);
   }
@@ -444,6 +448,8 @@ export class Game {
       return fail('WRONG_PHASE', 'No question selected.');
     }
     this.current.shownAt = this.now();
+    // Seen now, so later boards in any lobby avoid it (G-19, G-20).
+    this.history.record(this.current.questionId, this.current.shownAt);
     this.phase = 'BUZZING';
     return ok(null);
   }
@@ -533,13 +539,10 @@ export class Game {
 
   /**
    * SPEC G-18: back to the lobby with the same players and settings, scores reset. Questions
-   * played (or shown) so far are remembered so the next board avoids them (G-19).
+   * shown so far are already in the play history, so the next board avoids them (G-19, G-20).
    */
   private restart(): Result<null> {
     if (this.phase === 'LOBBY') return fail('WRONG_PHASE', 'The game has not started.');
-    for (const id of this.usedQuestionIds) this.playedBefore.add(id);
-    const cur = this.current;
-    if (cur && cur.shownAt !== null) this.playedBefore.add(cur.questionId); // it was seen
     this.usedQuestionIds.clear();
     this.current = null; // any open question and its bets are dropped
     this.board = null;
@@ -548,11 +551,12 @@ export class Game {
     return ok(null);
   }
 
-  /** Setup columns that will repeat questions on the next board (G-19); lobby only. */
+  /** Setup columns that will repeat questions on the next board (G-19, G-20); lobby only. */
   repeatColumns(): string[] {
-    if (this.phase !== 'LOBBY' || this.playedBefore.size === 0) return [];
+    const shown = this.history.lastShown;
+    if (this.phase !== 'LOBBY' || shown.size === 0) return [];
     const sources = this.columns.resolve(this.setup.columns);
-    return sources.ok ? columnsThatRepeat(sources.data, this.playedBefore) : [];
+    return sources.ok ? columnsThatRepeat(sources.data, shown) : [];
   }
 
   /** SPEC G-13. */

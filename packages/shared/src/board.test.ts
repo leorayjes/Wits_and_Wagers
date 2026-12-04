@@ -105,39 +105,42 @@ describe('setupProblem (C-5, C-6, C-9)', () => {
   });
 });
 
-describe('replays (G-19)', () => {
+describe('replays (G-19, G-20)', () => {
   const column: ColumnSource = {
     key: 's/a',
     name: 'A',
     parentName: null,
     questions: [q('a1', 200), q('a2', 200), q('a3', 400)],
   };
+  const settings = { bonusCount: 0, bonusMultiplier: 2 };
+  const shown = (entries: Record<string, number>) => new Map(Object.entries(entries));
 
-  it('prefers questions not yet played', () => {
+  it('prefers questions never shown', () => {
     for (let i = 0; i < 20; i++) {
-      const board = buildBoard(
-        [column],
-        { bonusCount: 0, bonusMultiplier: 2 },
-        Math.random,
-        new Set(['a1']),
-      );
+      const board = buildBoard([column], settings, Math.random, shown({ a1: 5 }));
       expect(board.columns[0]!.questions[0]!.id).toBe('a2');
     }
   });
 
-  it('reuses played questions only when a value has nothing new', () => {
-    const board = buildBoard(
-      [column],
-      { bonusCount: 0, bonusMultiplier: 2 },
-      () => 0,
-      new Set(['a1', 'a2', 'a3']),
+  it('reuses the question shown longest ago when a value has nothing new', () => {
+    // a2 was shown before a1, so it comes back first, whatever the random draw.
+    for (const draw of [0, 0.5, 0.99]) {
+      const board = buildBoard([column], settings, () => draw, shown({ a1: 300, a2: 100, a3: 1 }));
+      expect(board.columns[0]!.questions.map((x) => x.id)).toEqual(['a2', 'a3']);
+    }
+  });
+
+  it('breaks a tie between equally old questions at random', () => {
+    const tied = shown({ a1: 100, a2: 100, a3: 1 });
+    expect(buildBoard([column], settings, () => 0, tied).columns[0]!.questions[0]!.id).toBe('a1');
+    expect(buildBoard([column], settings, () => 0.99, tied).columns[0]!.questions[0]!.id).toBe(
+      'a2',
     );
-    expect(board.columns[0]!.questions.map((x) => x.value)).toEqual([200, 400]);
   });
 
   it('names the columns that will repeat', () => {
-    expect(columnsThatRepeat([column], new Set())).toEqual([]);
-    expect(columnsThatRepeat([column], new Set(['a1']))).toEqual([]);
-    expect(columnsThatRepeat([column], new Set(['a3']))).toEqual(['s/a']);
+    expect(columnsThatRepeat([column], new Map())).toEqual([]);
+    expect(columnsThatRepeat([column], shown({ a1: 1 }))).toEqual([]);
+    expect(columnsThatRepeat([column], shown({ a3: 1 }))).toEqual(['s/a']);
   });
 });

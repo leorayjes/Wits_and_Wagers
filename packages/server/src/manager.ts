@@ -14,6 +14,7 @@ import {
   ok,
 } from '@wits/shared';
 import { Game } from './game';
+import { PlayHistory, type PlayRecord } from './history';
 import type { QuestionLibrary } from './library';
 
 /** Unambiguous characters for host codes: no 0/O, 1/I/L. */
@@ -60,6 +61,8 @@ export type Claim = ({ kind: 'granted' } & Granted) | { kind: 'asked'; request: 
 
 export interface ManagerOptions {
   library: QuestionLibrary;
+  /** When each question was last shown, shared by every game (G-20); in memory if left out. */
+  history?: PlayRecord;
   /** Games idle longer than this are removed. */
   idleMs?: number;
   now?: () => number;
@@ -72,11 +75,13 @@ export class GameManager {
   /** At most one open request per game, by lobby code (R-13). */
   private readonly requests = new Map<string, ControlsRequest>();
   readonly library: QuestionLibrary;
+  private readonly history: PlayRecord;
   private readonly idleMs: number;
   private readonly now: () => number;
 
   constructor(opts: ManagerOptions) {
     this.library = opts.library;
+    this.history = opts.history ?? PlayHistory.inMemory();
     this.idleMs = opts.idleMs ?? 2 * 60 * 60 * 1000;
     this.now = opts.now ?? Date.now;
   }
@@ -95,6 +100,7 @@ export class GameManager {
       setup: { columns: this.library.defaultColumns(MAX_BOARD_COLUMNS), ...DEFAULT_SETUP_OPTIONS },
       maxPlayers,
       newId: () => randomBytes(6).toString('base64url'),
+      history: this.history,
     });
     this.games.set(lobbyCode, game);
     this.touch(lobbyCode);

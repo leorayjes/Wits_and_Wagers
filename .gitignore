@@ -46,5 +46,5 @@ desktop.ini
 # Local scratch exports of question sets
 /exports/
 
-# Imported question sets (SPEC C-4)
+# Imported question sets and the play history (SPEC C-4, G-20)
 /data/

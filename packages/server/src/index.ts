@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createWitsServer } from './app';
+import { PlayHistory } from './history';
 import { QuestionLibrary } from './library';
 import { lanAddresses } from './joinUrl';
 
@@ -15,7 +16,7 @@ const host = process.env.HOST ?? '0.0.0.0';
 const publicUrl = process.env.PUBLIC_URL || undefined;
 const clientDist = process.env.CLIENT_DIST ?? path.join(repoRoot, 'packages/client/dist');
 const contentDir = process.env.CONTENT_DIR ?? path.join(repoRoot, 'content');
-// Imported sets live here (SPEC C-4); git-ignored.
+// Imported sets and the play history live here (SPEC C-4, G-20); git-ignored.
 const dataDir = process.env.DATA_DIR ?? path.join(repoRoot, 'data');
 
 const library = await QuestionLibrary.load({
@@ -27,8 +28,14 @@ const library = await QuestionLibrary.load({
 // (ARCHITECTURE AD-23), so they are no use in the join QR.
 const inContainer = existsSync('/.dockerenv') || process.env.container !== undefined;
 const lan = inContainer ? [] : lanAddresses();
+// When each question was last shown, across lobbies and restarts (SPEC G-20, AD-28).
+const history = await PlayHistory.load({
+  file: path.join(dataDir, 'played.json'),
+  warn: (message) => console.warn(message),
+});
 const { httpServer, manager } = createWitsServer({
   library,
+  history,
   clientDist,
   publicUrl,
   lanAddress: lan[0] ?? null,
@@ -63,7 +70,8 @@ httpServer.listen(port, host, () => {
 });
 
 const shutdown = () => {
-  httpServer.close(() => process.exit(0));
+  // Let the last play-history write finish (AD-28).
+  httpServer.close(() => void history.flush().then(() => process.exit(0)));
   setTimeout(() => process.exit(0), 2000).unref();
 };
 process.on('SIGINT', shutdown);

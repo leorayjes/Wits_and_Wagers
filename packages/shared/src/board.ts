@@ -115,14 +115,15 @@ export function setupProblem(setup: GameSetup, forStart = false): string | null 
 
 /**
  * Picks one random question per point value for each column (C-10), then picks
- * `bonusCount` random questions from the whole board to be bonuses (C-6).
+ * `bonusCount` random questions from the whole board to be bonuses (C-6). Questions never
+ * shown come first; when a value has none, it reuses the one shown longest ago (G-19, G-20).
  */
 export function buildBoard(
   sources: ColumnSource[],
   setup: Pick<GameSetup, 'bonusCount' | 'bonusMultiplier'>,
   random: () => number,
-  /** Question ids already played in this lobby; avoided while others remain (SPEC G-19). */
-  played: ReadonlySet<string> = new Set(),
+  /** When each question was last shown, by namespaced id (SPEC G-20; AD-28). */
+  lastShown: ReadonlyMap<string, number> = new Map(),
 ): GameBoard {
   const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]!;
 
@@ -130,8 +131,11 @@ export function buildBoard(
     const questions = [...groupByValue(source.questions)]
       .sort(([a], [b]) => a - b)
       .map(([, candidates]) => {
-        const fresh = candidates.filter((q) => !played.has(q.id));
-        return pick(fresh.length > 0 ? fresh : candidates); // reuse only when out (G-19)
+        const fresh = candidates.filter((q) => !lastShown.has(q.id));
+        if (fresh.length > 0) return pick(fresh);
+        // Out of new questions: the one shown longest ago, ties at random (G-20).
+        const oldest = Math.min(...candidates.map((q) => lastShown.get(q.id)!));
+        return pick(candidates.filter((q) => lastShown.get(q.id) === oldest));
       });
     return { key: source.key, name: source.name, parentName: source.parentName, questions };
   });
@@ -180,18 +184,18 @@ function groupByValue(questions: readonly Question[]): Map<number, Question[]> {
 }
 
 /**
- * Columns that can't fill every value with an unplayed question, so a replay will repeat
- * some of theirs (SPEC G-19). The setup screen lists them.
+ * Columns that can't fill every value with a question never shown, so the next board will
+ * repeat some of theirs (SPEC G-19, G-20). The setup screen lists them.
  */
 export function columnsThatRepeat(
   sources: readonly ColumnSource[],
-  played: ReadonlySet<string>,
+  lastShown: ReadonlyMap<string, number>,
 ): string[] {
-  if (played.size === 0) return [];
+  if (lastShown.size === 0) return [];
   return sources
     .filter((source) =>
       [...groupByValue(source.questions).values()].some((candidates) =>
-        candidates.every((q) => played.has(q.id)),
+        candidates.every((q) => lastShown.has(q.id)),
       ),
     )
     .map((source) => source.key);

@@ -15,6 +15,7 @@ import {
 import type { Game } from './game';
 import { EditLocks } from './editLocks';
 import { resolveJoinUrl } from './joinUrl';
+import { PlayHistory } from './history';
 import type { QuestionLibrary } from './library';
 import {
   type ControlsRequest,
@@ -41,6 +42,8 @@ type WitsIo = Server<ClientToServerEvents, ServerToClientEvents, Record<string, 
 
 export interface WitsServerOptions {
   library: QuestionLibrary;
+  /** When each question was last shown (G-20); kept in memory only when left out. */
+  history?: PlayHistory;
   /** Folder with the built client; skipped if missing (e.g. in dev, where Vite serves it). */
   clientDist?: string;
   publicUrl?: string;
@@ -72,7 +75,8 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
   const httpServer = createServer(app);
   // Room for a 1 MB question-set import plus JSON escaping (SPEC C-11).
   const io: WitsIo = new Server(httpServer, { serveClient: false, maxHttpBufferSize: 3e6 });
-  const manager = new GameManager({ library: opts.library });
+  const history = opts.history ?? PlayHistory.inMemory();
+  const manager = new GameManager({ library: opts.library, history });
   /** Imported sets open in the editor, server-wide (SPEC C-14, AD-26). */
   const locks = new EditLocks();
 
@@ -485,6 +489,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         ack(result);
         if (!result.ok) return;
         locks.forget(req.setId);
+        history.forgetSet(req.setId); // G-20
         broadcastAll();
       } catch (err) {
         ack(fail('BAD_REQUEST', `Could not delete the set: ${(err as Error).message}`));

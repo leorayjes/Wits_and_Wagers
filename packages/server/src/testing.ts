@@ -1,6 +1,7 @@
 // Test helpers (not used at runtime).
 import type { GameSetup, QuestionSet } from '@wits/shared';
 import { Game } from './game';
+import type { PlayRecord } from './history';
 import { QuestionLibrary } from './library';
 
 /** Two categories × two questions. */
@@ -48,6 +49,8 @@ export function newGame(
   maxPlayers = 5,
   setup: Partial<GameSetup> = {},
   now: () => number = () => 0,
+  /** Share one between games to play several lobbies on one server (G-20). */
+  history?: PlayRecord,
 ): Game {
   let n = 0;
   return new Game({
@@ -59,6 +62,7 @@ export function newGame(
     newId: () => `p${++n}`,
     random: () => 0,
     now,
+    history,
   });
 }
 

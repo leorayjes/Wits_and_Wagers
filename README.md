@@ -86,7 +86,7 @@ In the lobby, the host's setup panel has **New set**, plus **Edit** on imported 
 | `HOST` | `0.0.0.0` | Interface to listen on; the default lets phones on the LAN connect |
 | `PUBLIC_URL` | — | Address encoded in the join QR (e.g. your tunnel hostname) |
 | `CONTENT_DIR` | `content` | Built-in question sets (read-only) |
-| `DATA_DIR` | `data` | Where imported question sets are saved (`data/question-sets/`) |
+| `DATA_DIR` | `data` | Where imported question sets are saved (`data/question-sets/`), and the play history that replays use to avoid repeats (`data/played.json`; G-20) |
 | `CLIENT_DIST` | `packages/client/dist` | Built client to serve |
 
 If the QR shows the wrong network address (VPN, Docker or several network adapters), set `PUBLIC_URL`.
