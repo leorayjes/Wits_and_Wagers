@@ -727,3 +727,22 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *Keep a full event log and work out stats at the end:* more flexible, but more memory and code for the same cards.
   - *Send the raw stats to every device and build cards in the browser:* phones would receive everyone's bets.
   - *Save stats across games:* needs a database, which is out of scope.
+
+### AD-33 — The server sends browser security headers; the client bundle stays browser-only
+
+- **Status:** Proposed · **Serves:** N-20, N-21, N-10
+- **Context:** A housekeeping scan found that the server sent no security headers, so another site could frame the host controls, and nothing limited where the page loads scripts from. It also found the validation library (zod) in the phone bundle: one client file imported a helper from the shared package's main entry, which brings the server's schemas with it.
+- **Decision:**
+  - **Headers:** a small middleware adds, to every response, a Content Security Policy (`default-src 'self'`; images and media also from `data:` and `blob:` URLs, for the QR code and the screen-wake video; styles from the game itself plus inline styles; no plugins, no frames, no other origins for scripts or connections), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. No new dependency.
+  - **Bundle:** client code imports runtime helpers from `@wits/shared/rules` and `@wits/shared/wagers`, which carry no zod; types may still come from `@wits/shared`. A lint rule refuses a runtime import of `@wits/shared` in the client.
+  - **Caching:** built files under `/assets/` have the build's hash in their names, so they are served with a one-year, immutable cache. `index.html` keeps the default, so a new build is picked up on the next load.
+  - **Testing:** the browser tests fail on any console error, which includes a blocked script, style or connection, so the whole suite checks the policy.
+- **Pros:**
+  - Clickjacking and injected scripts are blocked at the browser.
+  - The phone download is about a fifth smaller, and a reload fetches only the page.
+- **Cons:**
+  - A future feature that loads anything from another origin has to change the policy.
+  - Inline styles stay allowed, because the game uses them.
+- **Alternatives:**
+  - *Helmet:* the same headers, plus a dependency to keep patched.
+  - *Split the shared package so the client can't reach zod:* stronger, but a bigger change than one lint rule.

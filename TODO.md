@@ -313,6 +313,18 @@ Merged to `main` on 2026-12-04 from `feature/starting-bank`.
 - [x] Every player holds the bank in the lobby (and follows a change to it), after Play again and Restart, and on joining after the start; a rejoining player keeps their score (G-27, G-18, N-5)
 - [x] Tests: unit tests for the lobby, a change, Play again, a late join and a rejoin; a browser test that changes the bank in the lobby and joins late; the other browser tests now start from the default 500 (the wagering ones no longer need points handed out); each bank rule fails a test when removed; 241 unit and 31/31 browser tests (G-27)
 
+## Phase 8 — Housekeeping
+
+### Security headers and a lighter client
+
+On `chore/housekeeping` (AD-33).
+
+- [ ] Security headers on every response: a Content Security Policy, no framing, no type sniffing, no referrer (N-20)
+- [ ] The stats cards import their helper from `@wits/shared/rules`, taking zod out of the phone bundle; a lint rule refuses runtime imports of `@wits/shared` in the client (N-21)
+- [ ] Hashed build files cached for a year (N-21)
+- [ ] Each broadcast builds the catalog once, and a game builds its results once (N-10)
+- [ ] Tests: a socket-server test for the headers and the caching; the browser suite runs with the policy on (N-20, N-21)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -323,6 +335,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Housekeeping scan; security headers and a lighter, cached client planned (AD-33) | N-20, N-21 |
 | 2026-12-04 | Stats cards, awards and the starting bank merged to `main`; AD-32 Accepted | G-22, G-23, G-24, G-25, G-26, G-27 |
 | 2026-12-04 | Starting bank in the lobby settings, 500 by default, on `feature/starting-bank` | G-27 |
 | 2026-12-04 | Starting bank planned | G-27 |
