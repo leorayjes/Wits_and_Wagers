@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client and plain error messages. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-33 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client, plain error messages and type-checking with TypeScript 7. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-34 are Accepted.
 
 ---
 
@@ -749,7 +749,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-34 — Type-check with TypeScript 7; keep TypeScript 6 only for ESLint
 
-- **Status:** Proposed · **Serves:** T-4, N-4
+- **Status:** Accepted · **Serves:** T-4, N-4
 - **Context:** TypeScript 7 is the native compiler, rewritten in Go: faster, and where new TypeScript work goes. But typescript-eslint 8 parses and lints through TypeScript's JavaScript API, which 7.0 replaces with a new one. It accepts TypeScript below 6.1, and plans to support 7 through a separate `@typescript/native` package from 7.1. Replacing 6 with 7 outright would stop the lint check working.
 - **Decision:**
   - **Two versions side by side:** TypeScript 7 is installed under the npm alias `typescript7` and runs the `typecheck` step, so the pre-commit hook and CI judge types with 7. The `typescript` package stays at 6.0, only for typescript-eslint.
