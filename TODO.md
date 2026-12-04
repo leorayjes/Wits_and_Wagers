@@ -195,7 +195,10 @@ One branch per item, each merged and green on CI before the next starts.
 - [x] `chore/ws-override`: upstream `engine.io-client` 6.6.8 still pins `ws ~8.21.0` (vulnerable up to 8.22.2), so the override can't go yet. Add a check that it still applies, and that fails once upstream allows a patched `ws`, so it gets removed then. Done: `scripts/check-overrides.mjs` runs offline in `npm run check`; the CI Dependencies job also checks npm's latest version and runs `npm audit` (N-17, AD-2)
 - [x] `chore/npm-lockfile`: stop adding a package from dropping other platforms' native packages from the lockfile, and add a check that fails if it happens. Done: reproduced with npm 11.5.2 (56 entries lost) and confirmed fixed in npm 11.21.3; `npm run check:lockfile` runs in pre-commit and CI; `packageManager` records npm 11.21.3 (N-18, AD-24)
 - [ ] Upgrade npm on the development machine (`npm install -g npm@11`); it is 11.5.2, which has the bug (N-18)
-- [ ] `chore/flaky-socket-test`: find and fix the cause of the one-off socket-test failure under the pre-commit hook (T-6, T-4)
+- [x] `chore/flaky-socket-test`: find and fix the cause of the one-off socket-test failure under the pre-commit hook (T-6, T-4).
+    - Cause: the betting test checked privacy by searching every view for Bob's stake (`173`) as text, and the random lobby code sometimes contains those digits (about 1 run in 500). The failure took 250 ms, so it was never a timeout.
+    - Proof: forcing the code to `5173` failed it every time.
+    - Fix: structural checks (no `stake` field outside the bettor's view; no non-null answer for players), with the lobby code pinned to `5173` as a regression guard. 0/40 failures on repeat.
 
 ## Phase 5 — Authoring
 
@@ -219,6 +222,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Flaky socket test traced to a text-search privacy check colliding with random lobby codes; fixed structurally | T-6 |
 | 2026-12-03 | Lockfile check for platform packages; npm 11.21.3 recorded | N-18 |
 | 2026-12-03 | `ws` override kept (upstream unfixed) and now checked automatically; CI Dependencies job | N-17 |
 | 2026-12-03 | Reliability items added to the spec and TODO; Docker image CI job passed on `main` | N-16–N-18, T-6 |

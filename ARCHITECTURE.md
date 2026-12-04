@@ -206,7 +206,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-11 — Testing strategy
 
-- **Status:** Accepted · **Serves:** R-6, N-4, G-7–G-9, T-4, T-5 (pillars P2, P4)
+- **Status:** Accepted · **Serves:** R-6, N-4, G-7–G-9, T-4, T-5, T-6 (pillars P2, P4)
 - **Decision:**
   - **Unit and socket tests (Vitest, `npm test`):**
     - covers `shared` rules, the game state machine, the view projector, the question library and the socket layer;
@@ -224,6 +224,9 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Cons:**
   - Browser tests are slower and more timing-sensitive. They wait on state with Playwright's auto-retrying assertions, never fixed sleeps, and get one retry in CI.
   - Exact scores require turning off the default random bonus (`noBonus()`).
+  - Privacy assertions check structure, not text (T-6). For example, "no view but the bettor's has a `stake` field" instead of "no view contains `173`".
+    - A text search once failed about 1 run in 500, whenever the random lobby code contained the stake's digits.
+    - That test now pins such a lobby code to guard against the mistake.
 
 ### AD-12 — Self-hosted single process, one port, same origin
 

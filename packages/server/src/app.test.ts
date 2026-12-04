@@ -60,6 +60,13 @@ async function until<T>(read: () => T | undefined, ms = 5000): Promise<T> {
 
 const last = (views: GameView[]) => views.at(-1);
 
+/** Whether `key` appears as a property anywhere in `value` (a structural privacy check). */
+function hasKey(value: unknown, key: string): boolean {
+  if (Array.isArray(value)) return value.some((v) => hasKey(v, key));
+  if (value === null || typeof value !== 'object') return false;
+  return Object.entries(value).some(([k, v]) => k === key || hasKey(v, key));
+}
+
 function unwrap(r: { ok: true; data: SessionInfo } | { ok: false; message: string }): SessionInfo {
   if (!r.ok) throw new Error(r.message);
   return r.data;
@@ -118,7 +125,7 @@ describe('socket flow', () => {
     expect(final.players.find((p) => p.name === 'Bob')?.score).toBe(0);
 
     for (const v of [...ann.views, ...bob.views]) {
-      expect(JSON.stringify(v)).not.toContain('"Au"');
+      expect(v.current?.answer ?? null).toBeNull(); // structural, not a text search (T-6)
       expect(v.host).toBeNull();
     }
   });
@@ -224,8 +231,13 @@ describe('socket flow', () => {
   });
 
   it('runs a private betting round and reveals it after judging (W-1–W-11)', async () => {
+    // Regression guard (T-6): this test once checked privacy by searching every view for
+    // Bob's stake as text, which failed whenever the random lobby code contained those digits
+    // (about 1 run in 500). Pin a lobby code that contains them, and check structure instead.
+    (server.manager as unknown as { newLobbyCode: () => string }).newLobbyCode = () => '5173';
     const host = await client();
     const { lobbyCode } = unwrap(await host.socket.emitWithAck('game:create', {}));
+    expect(lobbyCode).toBe('5173');
     const players = await Promise.all(['Ann', 'Bob', 'Cat'].map(() => client()));
     const ids: string[] = [];
     for (const [i, name] of ['Ann', 'Bob', 'Cat'].entries()) {
@@ -268,7 +280,11 @@ describe('socket flow', () => {
 
     // Only Bob's own device knows his bet (W-6).
     await until(() => (last(host.views)?.current?.wagering?.placed === 1 ? true : undefined));
-    for (const c of [host, ann, cat]) expect(JSON.stringify(c.views)).not.toContain('173');
+    // Before settlement, a stake exists only in the bettor's own view (me.wager.placed).
+    for (const c of [host, ann, cat]) {
+      for (const v of c.views) expect(hasKey(v, 'stake'), JSON.stringify(v)).toBe(false);
+    }
+    expect(hasKey(last(bob.views), 'stake')).toBe(true);
 
     expect((await cat.socket.emitWithAck('player:wager', { side: 'right', stake: 0 })).ok).toBe(
       true,
