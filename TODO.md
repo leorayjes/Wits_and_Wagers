@@ -191,12 +191,12 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 - **Game-night hosting:** a Dockerfile plus EC2 / home-server run steps (N-10), and a named Cloudflare tunnel so the join address stays the same between game nights (N-9, AD-12).
 - **CSV import** for question sets, for hosts who keep questions in a spreadsheet (AD-9). The in-app editor is now Phase 5 (C-13).
 - **Restart safety:** a server restart ends every running game (AD-7). Saving game state would survive restarts, at the cost of a store.
-- **Delete merged remote branches** `phase-1/core-game`, `phase-2/content-tools` and `phase-3/wagering` on GitHub. This needs the owner's go-ahead.
 
 ## Done log
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Deleted the nine merged branches on GitHub; `main` is the only branch | — |
 | 2026-12-03 | One host per game, the question editor, and restart/replay merged to `main`; AD-20–AD-22 Accepted | R-11, R-12, C-12, C-13, G-18, G-19 |
 | 2026-12-03 | In-app question editor, on `feature/question-editor` (built on `feature/single-host`) | C-13, C-12 |
 | 2026-12-03 | One host per game with hand-over; library locked to the controls holder; abandoned games end after 30 min, on `feature/single-host` | R-11, R-12, C-12 |
