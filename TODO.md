@@ -311,7 +311,7 @@ On `feature/starting-bank`.
 
 - [x] `startingBank` in setup: default 500, from 0 to 10,000, offered as a list of amounts in the Rules section (G-27)
 - [x] Every player holds the bank in the lobby (and follows a change to it), after Play again and Restart, and on joining after the start; a rejoining player keeps their score (G-27, G-18, N-5)
-- [x] Tests: unit tests for the lobby, a change, Play again, a late join and a rejoin; a browser test that changes the bank in the lobby and joins late; the other browser tests now start from the default 500 (the wagering ones no longer need points handed out); each bank rule fails a test when removed; 243 unit and 31/31 browser tests (G-27)
+- [x] Tests: unit tests for the lobby, a change, Play again, a late join and a rejoin; a browser test that changes the bank in the lobby and joins late; the other browser tests now start from the default 500 (the wagering ones no longer need points handed out); each bank rule fails a test when removed; 241 unit and 31/31 browser tests (G-27)
 
 ## Backlog — ideas not yet in the spec
 
