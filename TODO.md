@@ -215,7 +215,7 @@ Merged to `main` on 2026-12-03 from `feature/question-editor` (AD-22).
 
 ### Approve hand-overs
 
-On `feature/approve-handover` (AD-25).
+Merged to `main` on 2026-12-03 from `feature/approve-handover` (AD-25).
 
 - [x] Server: a host-code join, or a display asking for its controls back, opens a request while the holder is connected; one per game; the asker's ack is held until the holder approves or declines, the asker cancels or disconnects (R-13, R-11)
 - [x] Grant the open request when the holder disconnects, leaves or hides its controls; a host-code join with no connected holder still claims at once (R-13, R-11)
@@ -236,6 +236,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Approved hand-overs merged to `main`; AD-25 Accepted | R-13 |
 | 2026-12-03 | Hand-overs need the holder's approval; the two-minute window is gone, on `feature/approve-handover` | R-13, R-11 |
 | 2026-12-03 | Flaky socket test traced to a text-search privacy check colliding with random lobby codes; fixed structurally | T-6 |
 | 2026-12-03 | Lockfile check for platform packages; npm 11.21.3 recorded | N-18 |

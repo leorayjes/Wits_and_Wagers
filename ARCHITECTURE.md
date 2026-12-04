@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-24 are Accepted; AD-25 is Proposed.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-25 are Accepted.
 
 ---
 
@@ -553,7 +553,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-25 — A hand-over is a request the holder approves
 
-- **Status:** Proposed · **Serves:** R-13, R-11, R-3
+- **Status:** Accepted · **Serves:** R-13, R-11, R-3
 - **Context:** AD-20 let showing the host code open a two-minute window in which anyone with the code could take the controls. The holder had no say over who did.
 - **Decision:**
   - **Requests (R-13):** while a connected device holds the controls, a host-code join (`host:join`) or a display-only screen asking for its controls back (`host:setView` with `both`) opens a request instead of being refused. `GameManager` keeps at most one request per game: the asking socket, and the display session if it is a display asking. A second asker is refused with "try again".
