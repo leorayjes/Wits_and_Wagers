@@ -175,6 +175,17 @@ describe('a played game (G-22, G-24, G-25)', () => {
     expect(game.stats.of(ann).firstBuzzes).toBe(0);
     expect(game.stats.of(dee).late).toBe(false); // here from the lobby this time
   });
+
+  it('builds fresh cards for the next game, not the last one (N-10)', () => {
+    const { game } = playedGame();
+    expect(game.results()![0]!.name).toBe('Cat');
+    game.hostAction({ type: 'restart' });
+    game.hostAction({ type: 'start' });
+    game.hostAction({ type: 'end' });
+    const cards = game.results()!;
+    expect(cards.every((c) => c.right === 0 && c.score === 0)).toBe(true);
+    expect(game.results()).toBe(cards); // built once per game
+  });
 });
 
 /** Cards from a hand-made tally. */

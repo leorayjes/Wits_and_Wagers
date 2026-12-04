@@ -1,5 +1,5 @@
 // End-to-end over real sockets: create, join, buzz, judge, privacy, reconnect.
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import type {
   ServerToClientEvents,
   SessionInfo,
 } from '@wits/shared';
-import { createWitsServer, type WitsServer } from './app';
+import { contentSecurityPolicy, createWitsServer, type WitsServer } from './app';
 import { PlayHistory } from './history';
 import type { NetworkAddress } from './joinUrl';
 import { QuestionLibrary } from './library';
@@ -724,5 +724,48 @@ describe('join address (R-14)', () => {
     expect(
       (await display.socket.emitWithAck('host:setJoinUrl', { url: 'http://172.22.96.1:0' })).ok,
     ).toBe(true);
+  });
+});
+
+describe('browser security and caching (N-20, N-21)', () => {
+  it('sends the security headers, and caches hashed build files', async () => {
+    const dist = mkdtempSync(path.join(tmpdir(), 'wits-dist-'));
+    mkdirSync(path.join(dist, 'assets'));
+    writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>t</title>');
+    writeFileSync(path.join(dist, 'assets', 'index-abc123.js'), 'console.log(1)');
+    const web = createWitsServer({
+      library: QuestionLibrary.fromSets([tinySet], mkdtempSync(path.join(tmpdir(), 'wits-'))),
+      clientDist: dist,
+      port: 0,
+    });
+    await new Promise<void>((resolve) => web.httpServer.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${(web.httpServer.address() as AddressInfo).port}`;
+    try {
+      const page = await fetch(`${base}/?code=1234`);
+      expect(page.status).toBe(200);
+      const csp = page.headers.get('content-security-policy')!;
+      expect(csp).toContain("script-src 'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      // The page's own host, for sockets on browsers that don't count ws: as 'self'.
+      expect(csp).toContain(`ws://${new URL(base).host}`);
+      expect(page.headers.get('x-frame-options')).toBe('DENY');
+      expect(page.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(page.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(page.headers.get('cache-control')).not.toContain('immutable'); // a new build shows
+
+      const asset = await fetch(`${base}/assets/index-abc123.js`);
+      expect(asset.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+      expect(asset.headers.get('content-security-policy')).toBeTruthy();
+      expect((await fetch(`${base}/assets/gone.js`)).status).toBe(404); // not the page
+    } finally {
+      await new Promise<void>((resolve) => web.io.close(() => resolve()));
+    }
+  });
+
+  it('names only a well-formed host in the policy', () => {
+    expect(contentSecurityPolicy('192.168.1.5:3000')).toContain('wss://192.168.1.5:3000');
+    expect(contentSecurityPolicy('[::1]:3000')).toContain('ws://[::1]:3000');
+    expect(contentSecurityPolicy('evil; script-src *')).not.toContain('evil');
+    expect(contentSecurityPolicy(undefined)).toContain("connect-src 'self';");
   });
 });

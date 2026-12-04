@@ -574,6 +574,7 @@ export class Game {
     this.board = null;
     for (const player of this.players.values()) player.score = this.setup.startingBank; // G-27
     this.stats.clear(); // a new game, new cards (G-22)
+    this.resultsCache = null;
     this.phase = 'LOBBY';
     return ok(null);
   }
@@ -591,11 +592,16 @@ export class Game {
     this.stats.standings(new Map([...this.players.values()].map((p) => [p.id, p.score])));
   }
 
-  /** The end-of-game cards, in standing order (SPEC G-22 to G-26); null before the end. */
+  /**
+   * The end-of-game cards, in standing order (SPEC G-22 to G-26); null before the end. Built
+   * once: nothing they show can change until Play again (N-10).
+   */
   results(): PlayerCard[] | null {
     if (this.phase !== 'GAME_OVER') return null;
-    return buildResults([...this.players.values()], this.stats, this.setup);
+    this.resultsCache ??= buildResults([...this.players.values()], this.stats, this.setup);
+    return this.resultsCache;
   }
+  private resultsCache: PlayerCard[] | null = null;
 
   /** SPEC G-13. */
   private end(): Result<null> {

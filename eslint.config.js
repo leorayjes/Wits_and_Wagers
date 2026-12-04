@@ -15,7 +15,23 @@ export default tseslint.config(
     files: ['packages/client/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
-    rules: reactHooks.configs.recommended.rules,
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      // The shared package's main entry carries zod (for the server's checks); in the browser
+      // it only adds weight. Types are free; runtime code comes from its zod-free entries.
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@wits/shared',
+              allowTypeImports: true,
+              message: "Import runtime code from '@wits/shared/rules' or '/wagers' (no zod).",
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     rules: {

@@ -1,5 +1,6 @@
 // End-of-game stats cards with awards (SPEC G-22 to G-24; ARCHITECTURE AD-32).
-import { type PlayerCard, ordinal } from '@wits/shared';
+import type { PlayerCard } from '@wits/shared';
+import { ordinal } from '@wits/shared/rules';
 
 const DASH = '—';
 const names = (list: string[]) => (list.length > 0 ? list.join(', ') : DASH);

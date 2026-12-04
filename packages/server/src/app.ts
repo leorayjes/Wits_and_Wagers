@@ -58,14 +58,56 @@ export interface WitsServer {
   manager: GameManager;
 }
 
+/**
+ * The Content Security Policy for a page served at `host` (SPEC N-20; AD-33). The game's own
+ * scripts and styles only; data and blob URLs for the QR code and the screen-wake video; and
+ * sockets to this server. The host is named for ws:/wss:, which older Safari doesn't count
+ * as 'self'.
+ */
+export function contentSecurityPolicy(host: string | undefined): string {
+  const self = host && /^[A-Za-z0-9.:[\]-]+$/.test(host) ? ` ws://${host} wss://${host}` : '';
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    `connect-src 'self'${self}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}
+
 export function createWitsServer(opts: WitsServerOptions): WitsServer {
   const app = express();
   app.disable('x-powered-by');
+  // Browser security headers on every response (SPEC N-20; AD-33).
+  app.use((req, res, next) => {
+    res.set({
+      'Content-Security-Policy': contentSecurityPolicy(req.headers.host),
+      'X-Frame-Options': 'DENY',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    });
+    next();
+  });
   app.get('/healthz', (_req, res) => {
     res.type('text/plain').send('ok');
   });
   if (opts.clientDist && existsSync(path.join(opts.clientDist, 'index.html'))) {
     const indexHtml = path.join(opts.clientDist, 'index.html');
+    // Built files carry a hash in their names, so a browser can keep them (N-21; AD-33). A
+    // missing one is a 404, not the page.
+    app.use(
+      '/assets',
+      express.static(path.join(opts.clientDist, 'assets'), {
+        immutable: true,
+        maxAge: '1y',
+        fallthrough: false,
+      }),
+    );
     app.use(express.static(opts.clientDist));
     app.use((req, res, next) => {
       if (req.method !== 'GET') return next();
@@ -104,23 +146,28 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
   /** Sends every device in the lobby its own filtered view (AD-5). */
   const broadcast = (game: Game) => {
     syncTimer(game);
-    let network: NetworkAddress[] | null = null; // read once, and only if a host is connected
+    // Read once per broadcast, and only if a host is connected (N-10).
+    let network: NetworkAddress[] | null = null;
+    let catalog: ReturnType<typeof opts.library.catalog> | null = null;
+    const request = manager.controlsRequest(game.lobbyCode);
+    const controlsRequest = request ? (request.claimant ? 'display' : 'device') : null;
     for (const session of manager.sessionsFor(game.lobbyCode)) {
       for (const socketId of session.sockets) {
         const socket = io.sockets.sockets.get(socketId);
         if (socket) {
-          const catalog =
-            session.role === 'host' ? opts.library.catalog((id) => locks.isLocked(id)) : [];
-          const request = manager.controlsRequest(game.lobbyCode);
+          const hostCatalog =
+            session.role === 'host'
+              ? (catalog ??= opts.library.catalog((id) => locks.isLocked(id)))
+              : [];
           const hosting = {
             controlsElsewhere: manager.controlsElsewhere(session),
-            controlsRequest: request ? (request.claimant ? 'display' : 'device') : null,
+            controlsRequest,
           } as const;
           const join =
             session.role === 'host'
               ? joinFor(socket, game, (network ??= readNetwork()))
               : { joinUrl: '', joinOptions: [] };
-          socket.emit('game:view', projectView(game, session, join, catalog, hosting));
+          socket.emit('game:view', projectView(game, session, join, hostCatalog, hosting));
         }
       }
     }

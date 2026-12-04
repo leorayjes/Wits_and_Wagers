@@ -319,11 +319,11 @@ Merged to `main` on 2026-12-04 from `feature/starting-bank`.
 
 On `chore/housekeeping` (AD-33).
 
-- [ ] Security headers on every response: a Content Security Policy, no framing, no type sniffing, no referrer (N-20)
-- [ ] The stats cards import their helper from `@wits/shared/rules`, taking zod out of the phone bundle; a lint rule refuses runtime imports of `@wits/shared` in the client (N-21)
-- [ ] Hashed build files cached for a year (N-21)
-- [ ] Each broadcast builds the catalog once, and a game builds its results once (N-10)
-- [ ] Tests: a socket-server test for the headers and the caching; the browser suite runs with the policy on (N-20, N-21)
+- [x] Security headers on every response: a Content Security Policy, no framing, no type sniffing, no referrer (N-20)
+- [x] The stats cards import their helper from `@wits/shared/rules`, taking zod out of the phone bundle (433 KB → 344 KB, 109 KB gzipped); a lint rule refuses runtime imports of `@wits/shared` in the client (N-21)
+- [x] Hashed build files cached for a year (N-21)
+- [x] Each broadcast builds the catalog once, and a game builds its results once (N-10)
+- [x] Tests: a server test for the headers, the policy's host and the caching; a test that replays build fresh cards; the browser suite runs with the policy on and fails on a violation (checked by blocking the QR image); 244 unit and 31/31 browser tests (N-20, N-21, N-10)
 
 ## Backlog — ideas not yet in the spec
 
@@ -335,6 +335,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Security headers on every response, zod out of the phone bundle, hashed files cached, broadcasts and results built once, on `chore/housekeeping` | N-20, N-21, N-10 |
 | 2026-12-04 | Housekeeping scan; security headers and a lighter, cached client planned (AD-33) | N-20, N-21 |
 | 2026-12-04 | Stats cards, awards and the starting bank merged to `main`; AD-32 Accepted | G-22, G-23, G-24, G-25, G-26, G-27 |
 | 2026-12-04 | Starting bank in the lobby settings, 500 by default, on `feature/starting-bank` | G-27 |
