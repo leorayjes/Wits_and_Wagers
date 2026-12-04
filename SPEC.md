@@ -107,6 +107,7 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-19 | A replay picks different questions. Questions already played are avoided while unplayed ones remain (G-20). Where a column has run out, it reuses earlier questions, and the setup screen says so. | Brief (different questions), Proposed (reuse when out) | 4 |
 | G-20 | The server remembers when each question was last shown, across lobbies and server restarts, so a new lobby avoids questions played in earlier ones too. Where a point value in a column has no unplayed question left, the board reuses the one shown longest ago. Deleting a set forgets its questions. | Brief (fairer reuse; keep the history after the lobby ends) | 6 |
 | G-21 | A reloaded display gets its sound back without a separate step. It starts sound by itself where the browser allows it; otherwise the first tap or key press anywhere on the display turns sound back on. Until then the display shows that sound is off. The README says how to let a browser play the display's sound without a tap. | Brief (sound after a reload) | 6 |
+| G-27 | In setup the host sets the **starting bank**: the points every player starts with (default 500, from 0 to 10,000). In the lobby every player holds it, and changing it updates them. **Play again** and **Restart** reset scores to it (G-18), and a player who joins after the start gets it too. A player who rejoins keeps their score (N-5). With a bank, players can bet from the first question (W-5). | Brief (setting, default 500), Proposed (range, lobby, late joiners, rejoins) | 7 |
 
 ### End-of-game awards
 
@@ -242,7 +243,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
 | 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload; a join-address picker | R-13, C-14, C-15, G-20, N-19, G-21, R-14 |
-| 7 — End-of-game awards | Stats cards on every phone and the display; awards, with a per-player cap and one for everyone | G-22–G-26 |
+| 7 — End-of-game awards | Stats cards on every phone and the display; awards, with a per-player cap and one for everyone; a starting bank | G-22–G-27 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking, importing question sets from CSV, and keeping games running across a server restart (that needs a database).
 
@@ -257,6 +258,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-04 | Do players start with points? | Yes: a starting bank set in the lobby, 500 by default, so betting can start on the first question. Play again resets to it, and late joiners get it. | G-27 |
 | 2026-12-04 | Should the host be able to correct scores by hand? | No: there's no use case for it. The score controls go, and so does the Teacher's Pet award that counted them. | G-12, G-24 |
 | 2026-12-04 | How should the cards look on a wide display, and can the award cap be turned off? | The cards are centered, and the last bet results no longer cover them at the end. Awards per player has a **No limit** option. | G-23, G-25 |
 | 2026-12-04 | What does the end of a game show besides the final standings? | A stats card for every player, on their phone and on the display in standing order, with fun awards. Ties share an award, the host caps awards per player (default 3), steal awards need steals on, and everyone gets at least one. | G-22, G-23, G-24, G-25, G-26 |
