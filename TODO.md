@@ -175,7 +175,7 @@ Merged to `main` on 2026-12-03 from `feature/replay` (AD-21).
 
 ### Game-night hosting
 
-Branch: `feature/docker` (AD-23).
+Merged to `main` on 2026-12-03 from `feature/docker` (AD-23).
 
 - [x] Multi-stage Dockerfile: build with dev tools, run with production dependencies only, as a non-root user, with a health check (N-14)
 - [x] Imported sets on a `/data` volume; docker-compose file with an optional named Cloudflare tunnel service (N-14, N-15)
@@ -210,6 +210,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Container image and hosting guide merged to `main`; AD-23 Accepted | N-14–N-16 |
 | 2026-12-03 | Dockerfile, Compose with an optional named tunnel, hosting guide, image smoke test in CI, on `feature/docker` | N-14–N-16 |
 | 2026-12-03 | Container image and hosting guide added to the spec | N-14–N-16 |
 | 2026-12-03 | Deleted the nine merged branches on GitHub; `main` is the only branch | — |
