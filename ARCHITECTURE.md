@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor and the server-wide play history on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-28 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor and the server-wide play history on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-28 are Accepted; AD-29 is Proposed.
 
 ---
 
@@ -403,7 +403,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - The timer lives on the server, so a slow phone can't extend it, and clients only display a countdown.
   - Every rule from the spec's worked example is a unit-tested pure function.
 - **Cons:**
-  - The countdown starts from the time left when each view was sent, so it can drift by about one network trip.
+  - The countdown started from the time left when each view was sent, so it drifted by about one network trip. AD-29 sends deadlines instead.
   - A server restart mid-round loses the round, along with everything else (AD-7).
   - The W-10 cap relies on settling the bets before the steal is judged; the ledger keeps that order explicit.
 - **Alternatives:**
@@ -640,3 +640,23 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *History per host device, in browser storage:* lost on a new device or after a hand-over, and the server would have to trust a list from the client.
   - *Keep the per-lobby set, but order reuse by time:* fair within a lobby, but a new lobby would still start from nothing.
   - *A full log of every game:* more than the board needs.
+
+### AD-29 — Views carry deadlines in server time, and each screen estimates the server's clock
+
+- **Status:** Proposed · **Serves:** N-19, W-12, G-16
+- **Context:** AD-18 sent the time left (`remainingMs`) as of when a view was built. A screen counted down from when the view arrived, so it ran late by the network delay, and each resent view restarted the countdown from a slightly different figure.
+- **Decision:**
+  - **Deadlines, not durations:** views carry `wagering.closesAt` and `buzzWindowClosesAt`, the server's own deadlines in epoch ms. They don't change between sends, so a resent view doesn't restart a countdown.
+  - **Clock estimate:** `time:sync` answers with the server's `Date.now()`. The client (`packages/client/src/clock.ts`) sends a few pings when it connects, keeps recent samples, and uses the one with the shortest round trip: offset = server time − the midpoint of send and receive. It samples again every minute and when the page becomes visible, since a phone waking from sleep may have stayed connected.
+  - **Counting down:** `Countdown` shows `closesAt − (Date.now() + offset)`, rounded up to whole seconds. Before the first sample arrives, the offset is 0.
+  - **The rule stays on the server:** the server still closes the window with its own timer (AD-18). The countdown is only a display.
+- **Pros:**
+  - Every screen reaches zero together, when the server closes the window, whatever its clock says and however late the view arrived.
+  - Accurate to within half the shortest round trip seen, usually a few milliseconds on Wi-Fi.
+  - A small protocol change, with the estimate in one client module.
+- **Cons:**
+  - A few extra tiny messages per screen per minute.
+  - Very lopsided network paths (slow one way, fast the other) still leave an error of up to half the round trip.
+- **Alternatives:**
+  - *Keep `remainingMs` and subtract half the measured round trip:* fixes the delay, but resent views still restart the countdown, and a jump in a phone's clock between views isn't caught.
+  - *The server pushes a tick every second:* simple on the client, but a constant stream to every screen, and each tick still arrives late.

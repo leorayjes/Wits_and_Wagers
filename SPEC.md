@@ -187,6 +187,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-16 | CI builds the image and smoke-tests it, including that imported sets survive a container restart. | Proposed | 4 |
 | N-17 | Dependencies have no known high-severity advisories. A temporary override that patches one is checked automatically: the check fails if the override stops applying, and again once upstream ships the fix, so the override is removed promptly. | Proposed | 4 |
 | N-18 | A clean install (`npm ci`) on every supported OS gets every native package it needs. A check fails if the lockfile loses any platform's packages. | Proposed | 4 |
+| N-19 | Countdowns (betting, W-12; the queue for #2, G-16) agree across screens and with the server's timer: each screen corrects for its own clock and for network delay, so a countdown reaches zero when the server closes the window, not one network trip later, and doesn't jump back when a view is resent. | Brief (fix countdown drift) | 6 |
 
 ---
 
@@ -199,7 +200,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
-| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse | R-13, C-14, C-15, G-20 |
+| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server | R-13, C-14, C-15, G-20, N-19 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
 
@@ -214,6 +215,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-04 | How should countdowns stay in step with the server? | Views carry the server's deadline; each screen estimates the server's clock with a short ping, and counts down to that deadline. | N-19 |
 | 2026-12-04 | Whose play history decides which questions a replay avoids? | The server's, kept on disk with the question sets, so it outlives lobbies and restarts. When a value runs out, reuse the question shown longest ago. | G-20 |
 | 2026-12-03 | Where should the question editor live? | Over the whole screen while it is open, instead of in the setup panel, with Save and Cancel always in view. | C-15 |
 | 2026-12-03 | How should two hosts editing the same imported set be handled? | Lock the set to the device editing it; others can't open or delete it until it is saved or closed. A save also checks that the set hasn't changed, covering a lock lost to a disconnect. | C-14 |

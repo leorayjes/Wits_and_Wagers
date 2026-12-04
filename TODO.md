@@ -258,6 +258,16 @@ Merged to `main` on 2026-12-04 from `feature/play-history` (AD-28).
 - [x] Tests: board unit tests for oldest-first reuse; history tests for save, reload and a bad file; game and socket tests for recording on show, a new lobby knowing what an earlier one showed, and forgetting on delete; a browser test across two lobbies; 209 unit and 25/25 browser tests (G-20, G-19)
 - [x] README and hosting guide: `DATA_DIR` also holds the play history (G-20)
 
+### Countdowns in step with the server
+
+On `feature/countdown-sync` (AD-29).
+
+- [ ] Views carry `wagering.closesAt` and `buzzWindowClosesAt` (server epoch ms) in place of the time left (N-19, W-12, G-16)
+- [ ] `time:sync`: the server answers with its clock (N-19)
+- [ ] Client clock estimate: a few pings on connect, again every minute and when the page becomes visible; the sample with the shortest round trip sets the offset (N-19)
+- [ ] `Countdown` counts down to the deadline in server time; no remount per view (N-19, W-12, G-16)
+- [ ] Tests: unit tests for the offset estimate and the projected deadlines; a socket test for `time:sync`; a browser test with a phone whose clock is far off showing the same seconds as the display (N-19)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -269,6 +279,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Countdowns in step with the server planned | N-19 |
 | 2026-12-04 | Play history merged to `main`; AD-28 Accepted | G-20 |
 | 2026-12-04 | Play history kept server-wide in `played.json`; replays reuse the question shown longest ago, on `feature/play-history` | G-20, G-19 |
 | 2026-12-04 | Fairer question reuse planned | G-20 |
