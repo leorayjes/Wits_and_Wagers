@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history and countdowns in server time on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-29 are Accepted; AD-30 is Proposed.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time and sound after a reload on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-30 are Accepted.
 
 ---
 
@@ -663,7 +663,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-30 — The display starts its audio on load, and any tap turns it back on
 
-- **Status:** Proposed · **Serves:** G-21, G-10, N-3
+- **Status:** Accepted · **Serves:** G-21, G-10, N-3
 - **Context:** AD-10 unlocks audio with the tap that creates or joins the game. A reload loses that: browsers only let a page start audio after a tap on that page, so a reloaded display stayed silent until someone found and pressed **Enable sound**. The rule can't be worked around from the page, but the page can take every chance it is given.
 - **Decision:**
   - **On load:** the display creates its `AudioContext` and asks it to start straight away. Where the browser allows autoplay for the game's address (a site setting, or a kiosk flag on a dedicated TV machine), sound works with no tap at all.

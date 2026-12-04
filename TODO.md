@@ -270,7 +270,7 @@ Merged to `main` on 2026-12-04 from `feature/countdown-sync` (AD-29).
 
 ### Sound after a reload
 
-On `feature/sound-after-reload` (AD-30).
+Merged to `main` on 2026-12-04 from `feature/sound-after-reload` (AD-30).
 
 - [x] The display starts its audio on load; it plays at once where the browser allows autoplay (G-21, G-10)
 - [x] While audio isn't running, the first tap or key press anywhere on the display starts it (G-21)
@@ -289,6 +289,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Sound after a reload merged to `main`; AD-30 Accepted | G-21 |
 | 2026-12-04 | The display starts audio on load and at any tap or key; README covers allowing autoplay, on `feature/sound-after-reload` | G-21, G-10 |
 | 2026-12-04 | Sound after a reload planned | G-21 |
 | 2026-12-04 | Countdowns in server time merged to `main`; AD-29 Accepted | N-19 |
