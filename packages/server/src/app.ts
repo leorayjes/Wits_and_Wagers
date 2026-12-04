@@ -47,6 +47,8 @@ export interface WitsServerOptions {
   /** Folder with the built client; skipped if missing (e.g. in dev, where Vite serves it). */
   clientDist?: string;
   publicUrl?: string;
+  /** Where server-side failures are reported (N-22); the console when left out. */
+  log?: (message: string, err: unknown) => void;
   /** This machine's adapter addresses, read when views are sent (AD-31); none when left out. */
   network?: () => NetworkAddress[];
   port: number;
@@ -212,6 +214,20 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
     let released = false;
     for (const id of socketIds) released = locks.release(id).length > 0 || released;
     if (released) broadcastAll();
+  };
+
+  /**
+   * A plain message for the host when the server couldn't store a set (SPEC N-22). The
+   * error itself can name files and folders, so it goes to the log instead.
+   */
+  const log = opts.log ?? ((message: string, err: unknown) => console.error(message, err));
+  const serverTrouble = (what: 'import' | 'save' | 'delete', err: unknown) => {
+    log(`Could not ${what} a question set:`, err);
+    const doing = { import: 'import that set', save: 'save the set', delete: 'delete the set' };
+    return fail(
+      'BAD_REQUEST',
+      `The server couldn't ${doing[what]}. Try again; if it keeps happening, the server's log says why.`,
+    );
   };
 
   /** The message for a set another device has open in the editor (C-14). */
@@ -491,7 +507,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         ack(ok({ setId: result.data.id, name: result.data.name }));
         broadcastAll();
       } catch (err) {
-        ack(fail('BAD_REQUEST', `Could not save the set: ${(err as Error).message}`));
+        ack(serverTrouble('import', err));
       }
     });
 
@@ -549,7 +565,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         locks.release(socket.id); // saving closes the editor (C-14)
         broadcastAll();
       } catch (err) {
-        ack(fail('BAD_REQUEST', `Could not save the set: ${(err as Error).message}`));
+        ack(serverTrouble('save', err));
       }
     });
 
@@ -569,7 +585,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
         history.forgetSet(req.setId); // G-20
         broadcastAll();
       } catch (err) {
-        ack(fail('BAD_REQUEST', `Could not delete the set: ${(err as Error).message}`));
+        ack(serverTrouble('delete', err));
       }
     });
 

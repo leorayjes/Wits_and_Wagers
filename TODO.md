@@ -323,7 +323,7 @@ On `chore/housekeeping` (AD-33).
 - [x] The stats cards import their helper from `@wits/shared/rules`, taking zod out of the phone bundle (433 KB → 344 KB, 109 KB gzipped); a lint rule refuses runtime imports of `@wits/shared` in the client (N-21)
 - [x] Hashed build files cached for a year (N-21)
 - [x] Each broadcast builds the catalog once, and a game builds its results once (N-10)
-- [ ] Plain messages when saving, importing or deleting a set fails on the server, with the details in the server log; a plain message when the connection drops mid-request (N-22)
+- [x] Plain messages when saving, importing or deleting a set fails on the server, with the details in the server log; a plain message when the connection drops mid-request; a socket test with an import folder that can't be written (fails with the raw text put back); 245 unit and 31/31 browser tests (N-22)
 - [x] Tests: a server test for the headers, the policy's host and the caching; a test that replays build fresh cards; the browser suite runs with the policy on and fails on a violation (checked by blocking the QR image); 244 unit and 31/31 browser tests (N-20, N-21, N-10)
 
 ## Backlog — ideas not yet in the spec
@@ -336,6 +336,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Hosts see plain messages when the server can't store a set, with the details logged, on `chore/housekeeping` | N-22 |
 | 2026-12-04 | Plain error messages planned; unlimited games and sockets from any site accepted for now | N-22 |
 | 2026-12-04 | Security headers on every response, zod out of the phone bundle, hashed files cached, broadcasts and results built once, on `chore/housekeeping` | N-20, N-21, N-10 |
 | 2026-12-04 | Housekeeping scan; security headers and a lighter, cached client planned (AD-33) | N-20, N-21 |

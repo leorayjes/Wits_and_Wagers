@@ -19,6 +19,9 @@ import { type ChangeEvent, useState } from 'react';
 import { socket } from '../socket';
 import { copyDraft, type Draft, newDraft, QuestionEditor, type Replace } from './QuestionEditor';
 
+/** A request the server answered with a refusal; its message is meant for the host. */
+class Refused extends Error {}
+
 /** "Animals: Birds" for a sub-category column, "Science" for a whole category. */
 export function columnLabels(catalog: CatalogSet[]): Map<string, string> {
   const labels = new Map<string, string>();
@@ -80,7 +83,13 @@ export function GameSetup({
       const done = await work();
       if (done) setNote({ text: done, error: false });
     } catch (err) {
-      setNote({ text: (err as Error).message || 'Could not reach the server.', error: true });
+      // The server's own refusals are already plain; anything else is a lost connection or
+      // a file the browser couldn't read, so say so plainly (N-22).
+      const text =
+        err instanceof Refused
+          ? err.message
+          : "Couldn't reach the server. Check the connection and try again.";
+      setNote({ text, error: true });
     } finally {
       setWorking(false);
     }
@@ -92,7 +101,7 @@ export function GameSetup({
     if (!file) return;
     void run(async () => {
       const result = await socket.emitWithAck('host:importSet', { json: await file.text() });
-      if (!result.ok) throw new Error(result.message);
+      if (!result.ok) throw new Refused(result.message);
       return `Imported "${result.data.name}".`;
     });
   };
@@ -100,7 +109,7 @@ export function GameSetup({
   const exportSet = (set: CatalogSet) =>
     run(async () => {
       const result = await socket.emitWithAck('host:exportSet', { setId: set.id });
-      if (!result.ok) throw new Error(result.message);
+      if (!result.ok) throw new Refused(result.message);
       const url = URL.createObjectURL(new Blob([result.data.json], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
@@ -114,7 +123,7 @@ export function GameSetup({
     if (!window.confirm(`Delete "${set.name}" from this server?`)) return;
     void run(async () => {
       const result = await socket.emitWithAck('host:deleteSet', { setId: set.id });
-      if (!result.ok) throw new Error(result.message);
+      if (!result.ok) throw new Refused(result.message);
       return `Deleted "${set.name}".`;
     });
   };
@@ -127,12 +136,12 @@ export function GameSetup({
     run(async () => {
       if (set.builtIn) {
         const result = await socket.emitWithAck('host:exportSet', { setId: set.id });
-        if (!result.ok) throw new Error(result.message);
+        if (!result.ok) throw new Refused(result.message);
         setEditing({ draft: copyDraft(JSON.parse(result.data.json) as Draft), replace: null });
         return null;
       }
       const result = await socket.emitWithAck('host:editSet', { setId: set.id });
-      if (!result.ok) throw new Error(result.message);
+      if (!result.ok) throw new Refused(result.message);
       setEditing({
         draft: JSON.parse(result.data.json) as Draft,
         replace: { id: set.id, revision: result.data.revision },

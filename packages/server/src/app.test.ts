@@ -769,3 +769,38 @@ describe('browser security and caching (N-20, N-21)', () => {
     expect(contentSecurityPolicy(undefined)).toContain("connect-src 'self';");
   });
 });
+
+describe('plain error messages (N-22)', () => {
+  it("tells the host plainly when a set can't be stored, and logs the details", async () => {
+    // A file where the import folder should be: every write fails with an error naming it.
+    const blocked = path.join(mkdtempSync(path.join(tmpdir(), 'wits-')), 'question-sets');
+    writeFileSync(blocked, 'not a folder');
+    const logged: unknown[] = [];
+    const broken = createWitsServer({
+      library: QuestionLibrary.fromSets([tinySet], blocked),
+      port: 0,
+      log: (_message, err) => logged.push(err),
+    });
+    await new Promise<void>((resolve) => broken.httpServer.listen(0, '127.0.0.1', resolve));
+    const port = (broken.httpServer.address() as AddressInfo).port;
+    const host: Client = connect(`http://127.0.0.1:${port}`, {
+      transports: ['websocket'],
+      forceNew: true,
+    });
+    try {
+      unwrap(await host.emitWithAck('game:create', {}));
+      const json = JSON.stringify({ ...tinySet, id: 'tiny2', name: 'Tiny 2' });
+      const result = await host.emitWithAck('host:importSet', { json });
+      expect(result.ok).toBe(false);
+      const message = !result.ok ? result.message : '';
+      expect(message).toBe(
+        "The server couldn't import that set. Try again; if it keeps happening, the server's log says why.",
+      );
+      expect(message).not.toContain(blocked); // no file paths on screen
+      expect(String(logged[0])).toContain('question-sets'); // the details are in the log
+    } finally {
+      host.disconnect();
+      await new Promise<void>((resolve) => broken.io.close(() => resolve()));
+    }
+  });
+});
