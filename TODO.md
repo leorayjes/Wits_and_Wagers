@@ -288,17 +288,30 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 - [x] README and hosting guide: pick the join address in the lobby, or set `PUBLIC_URL` (R-14, N-9)
 - [x] Tests: unit tests for the list and its order; socket tests for a pick, a refused address and a pick from a device without the controls; a browser test that picks an adapter's address, sees the QR follow it after a reload, and joins a phone at it (the browser tests now set `PUBLIC_URL`, so there are always two addresses); the socket tests fail with the pick ignored or with any address accepted; 223 unit and 29/29 browser tests (R-14)
 
+## Phase 7 — End-of-game awards
+
+### Stats cards and awards
+
+Planned; not started.
+
+- [ ] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, host corrections, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
+- [ ] Stats cards built when the game ends, with steal and betting stats only when those settings are on (G-22)
+- [ ] Awards handed out in the table's order, ties shared, steal awards only with steals on, with the per-player cap and a fallback so everyone gets one (G-24, G-25, G-26)
+- [ ] An awards-per-player setting in setup: default 3, from 1 to 5 (G-25)
+- [ ] Final results: each phone shows its own card; the display and the host controls show every card in standing order, with awards (G-23)
+- [ ] Tests: unit tests for each stat and award, ties, the cap and the fallback; a socket test that a phone gets only its own card; a browser test of the final results on a phone and on the display (G-22, G-23, G-24, G-25, G-26)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
 
-- **CSV import** for question sets, for hosts who keep questions in a spreadsheet (AD-9). The in-app editor is now Phase 5 (C-13).
-- **Restart safety:** a server restart ends every running game (AD-7). Saving game state would survive restarts, at the cost of a store.
+Nothing right now. CSV import and keeping games across a server restart were dropped on 2026-12-04 (see SPEC.md, out of scope).
 
 ## Done log
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | End-of-game stats cards and awards specified; CSV import and restart safety dropped | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Join address picker merged to `main`; AD-31 Accepted | R-14 |
 | 2026-12-04 | The lobby lists the server's addresses, labeled by adapter; the host's pick goes in every screen's QR, on `feature/join-address-picker` | R-14, R-9 |
 | 2026-12-04 | Join address picker planned | R-14 |

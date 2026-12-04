@@ -108,6 +108,46 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-20 | The server remembers when each question was last shown, across lobbies and server restarts, so a new lobby avoids questions played in earlier ones too. Where a point value in a column has no unplayed question left, the board reuses the one shown longest ago. Deleting a set forgets its questions. | Brief (fairer reuse; keep the history after the lobby ends) | 6 |
 | G-21 | A reloaded display gets its sound back without a separate step. It starts sound by itself where the browser allows it; otherwise the first tap or key press anywhere on the display turns sound back on. Until then the display shows that sound is off. The README says how to let a browser play the display's sound without a tap. | Brief (sound after a reload) | 6 |
 
+### End-of-game awards
+
+When a game ends, every player gets a card with their stats and the awards they won, so everyone leaves with something to laugh about.
+
+| ID | Requirement | Source | Phase |
+| --- | --- | --- | --- |
+| G-22 | When a game ends (G-13), every player gets a stats card: final score and place, answers right and wrong, quickest buzz (seconds from the question appearing to their buzz) and best category (the category where their answers earned the most points). With steals on (G-14), the card adds steals made and their **nemesis**: the player who stole most often after they missed. With wagering on (W-9), it adds points staked, bets won and lost, points won and lost on bets, their **doubter** (who bet Wrong on their answers most often) and their **faithful** (who bet Right on their answers most often). A tie names everyone tied, and a stat with nothing behind it shows a dash. | Brief (the stats), Proposed (steal and betting stats only with those settings, ties, dashes) | 7 |
+| G-23 | Each player's phone shows their own card. The display shows every player's card in final-standing order from left to right, each with that player's awards. The host's controls show them too. A phone receives only its own player's card. | Brief (own card on phones, every card on the display in rank order), Proposed (host controls, one card per phone) | 7 |
+| G-24 | Awards are on in every game. Each award in the table below goes to the player with the best figure for it, and tied players share it. Nobody gets an award when nobody qualifies: the figure is zero or below the award's minimum, or the award needs steals and steals are off. On a card, each award shows its name and what it was for, with the figure (for example "Most first buzzes: 7"). | Brief (awards, shared ties, steal awards only with steals on), Proposed (qualifying figures, descriptions) | 7 |
+| G-25 | In setup the host sets the most awards one player can get (default 3, from 1 to 5). Awards are handed out in the table's order. A player at the cap gets no more, but tied players below the cap still get the award. An award never passes down to a runner-up. | Brief (lobby setting, 3 per player), Proposed (range, order, no passing down) | 7 |
+| G-26 | Everyone gets at least one award. After the table, a player with none gets **[Category] Guru** for their own best category or, if their answers earned no points, **Just Happy to Be Here**. These count toward nobody's cap. | Brief (an award for everyone), Proposed (the fallback) | 7 |
+
+The awards, in the order they are handed out (G-25):
+
+| Award | Goes to |
+| --- | --- |
+| Champion | Highest final score |
+| Personality Hire | Lowest final score, unless everyone is tied |
+| Quick Draw McGraw | Most first buzzes |
+| Know-It-All | Most right answers |
+| 5 Head | Best share of answers right, with at least 3 answered |
+| Fastest Finger | The quickest single buzz after a question appeared |
+| The Vulture | Most steals; steals on only |
+| Lucky Charm | Best share of bets won, with at least 2 bets (passes don't count) |
+| The Bookie | Most points won on bets |
+| High Roller | Most points staked in total |
+| Ol' Reliable | The answerer with the most Right bets from other players |
+| [Category] Guru | Most points from answers in one category, named for it (for example "Geography Guru") |
+| Comeback Kid | Biggest climb from their lowest place during the game to their final place |
+| Peaked Too Early | Alone in first place at some point, but not first at the end |
+| Trigger Happy | Most first buzzes answered wrong |
+| Always the Bridesmaid | Most times buzzing second; steals on only |
+| Generous Donor | Most points lost on bets |
+| Safe Bet | Most passes (bets of 0) |
+| I'm a Believer | Most bets on Right |
+| Oh ye of Little Faith | Most bets on Wrong |
+| Teacher's Pet | Most points added by the host's score corrections |
+| Fashionably Late | Joined after the game started |
+| Just Happy to Be Here | Answered nothing and bet nothing |
+
 ---
 
 ## 4. Wagering
@@ -203,8 +243,9 @@ A player with 0 points at that moment passes automatically and their score does 
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
 | 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload; a join-address picker | R-13, C-14, C-15, G-20, N-19, G-21, R-14 |
+| 7 — End-of-game awards | Stats cards on every phone and the display; awards, with a per-player cap and one for everyone | G-22–G-26 |
 
-**Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
+**Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking, importing question sets from CSV, and keeping games running across a server restart (that needs a database).
 
 ### Open questions
 
@@ -217,6 +258,8 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-04 | What does the end of a game show besides the final standings? | A stats card for every player, on their phone and on the display in standing order, with fun awards. Ties share an award, the host caps awards per player (default 3), steal awards need steals on, and everyone gets at least one. | G-22, G-23, G-24, G-25, G-26 |
+| 2026-12-04 | Should question sets import from CSV, and should games survive a server restart? | No to both: CSV import is dropped, and keeping games across a restart needs a database, which is out of scope. | C-4 |
 | 2026-12-04 | How does a host fix a join QR that shows an address phones can't reach, without restarting with `PUBLIC_URL`? | A list of the addresses the server has, labeled by adapter, in the lobby controls. The host's pick holds for that lobby. | R-14 |
 | 2026-12-04 | How does a reloaded display get its sound back, given that browsers block audio until a tap? | It tries to start sound at once, which works where the browser allows autoplay; otherwise any tap or key on the display turns it on, not only the button. The README covers allowing autoplay for the game's address. | G-21 |
 | 2026-12-04 | How should countdowns stay in step with the server? | Views carry the server's deadline; each screen estimates the server's clock with a short ping, and counts down to that deadline. | N-19 |
