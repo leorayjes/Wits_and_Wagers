@@ -330,8 +330,8 @@ Merged to `main` on 2026-12-04 from `chore/housekeeping` (AD-33).
 
 On `chore/typescript-7` (AD-34).
 
-- [ ] TypeScript 7 installed as `typescript7` and used by the `typecheck` step; TypeScript 6 kept as `typescript` for typescript-eslint (T-4)
-- [ ] Checks: all four projects type-check clean under 7, which still fails a deliberate type error; the lockfile lists every platform binary for 7; lint, unit and browser tests pass (T-4, N-18)
+- [x] TypeScript 7 installed as `typescript7` and used by the `typecheck` step; TypeScript 6 kept as `typescript` for typescript-eslint (T-4)
+- [x] Checks: all four projects type-check clean under 7 (about a third faster here), which still fails a deliberate type error; the lockfile lists all 20 platform binaries for 7; lint, 245 unit and 31/31 browser tests pass (T-4, N-18)
 
 ## Backlog — ideas not yet in the spec
 
@@ -343,6 +343,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | The typecheck step runs TypeScript 7; TypeScript 6 stays for typescript-eslint, on `chore/typescript-7` | T-4 |
 | 2026-12-04 | TypeScript 7 for type-checking planned (AD-34) | T-4 |
 | 2026-12-04 | Housekeeping merged to `main`; AD-33 Accepted | N-20, N-21, N-22 |
 | 2026-12-04 | Hosts see plain messages when the server can't store a set, with the details logged, on `chore/housekeeping` | N-22 |

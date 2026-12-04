@@ -16,7 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test",
-    "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/client && tsc -p e2e",
+    "typecheck": "node node_modules/typescript7/bin/tsc -p packages/shared && node node_modules/typescript7/bin/tsc -p packages/server && node node_modules/typescript7/bin/tsc -p packages/client && node node_modules/typescript7/bin/tsc -p e2e",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -37,6 +37,7 @@
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
+    "typescript7": "npm:typescript@^7.0.2",
     "vitest": "^5.1.2"
   },
   "overrides": {
