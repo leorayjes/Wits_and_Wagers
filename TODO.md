@@ -280,7 +280,7 @@ Merged to `main` on 2026-12-04 from `feature/sound-after-reload` (AD-30).
 
 ### Join address picker
 
-On `feature/join-address-picker` (AD-31).
+Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 
 - [x] The server lists the join addresses: `PUBLIC_URL`, the screen's own address, and each adapter's IPv4 address, labeled, physical adapters first (R-14, R-9)
 - [x] Host views carry the list; `host:setJoinUrl` from the device holding the controls picks one of them for the lobby (R-14, R-11)
@@ -299,6 +299,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Join address picker merged to `main`; AD-31 Accepted | R-14 |
 | 2026-12-04 | The lobby lists the server's addresses, labeled by adapter; the host's pick goes in every screen's QR, on `feature/join-address-picker` | R-14, R-9 |
 | 2026-12-04 | Join address picker planned | R-14 |
 | 2026-12-04 | Sound after a reload merged to `main`; AD-30 Accepted | G-21 |

@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time and sound after a reload on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-30 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-31 are Accepted.
 
 ---
 
@@ -685,7 +685,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-31 — The host picks the join address from the addresses the server has
 
-- **Status:** Proposed · **Serves:** R-14, R-9, N-9
+- **Status:** Accepted · **Serves:** R-14, R-9, N-9
 - **Context:** AD-13 works out one join URL by guessing. On a machine with a VPN, Docker or WSL adapter, or with both Wi-Fi and Ethernet, the guess can be an address phones can't reach. `PUBLIC_URL` fixes it, but only after stopping the server, and only for someone who knows which address to set.
 - **Decision:**
   - **The list:** the server lists every address the join QR could use, in AD-13's order: `PUBLIC_URL`, the screen's own address unless it is `localhost`, then the IPv4 address of each network adapter. Each comes with a label saying where it is from: `PUBLIC_URL`, "This screen's address", or the adapter's name. Physical adapters come before virtual ones (VPN, Docker, WSL, Hyper-V), which are now listed last instead of left out. Loopback and link-local (169.254.x.x) addresses are skipped, and an address is listed once. The adapters are read again whenever views are sent, so one that comes or goes shows up without a restart.
