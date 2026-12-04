@@ -15,13 +15,15 @@ import { Scoreboard } from '../components/Scores';
 import { Standings } from '../components/Standings';
 import { Countdown, SettlementBoard } from '../components/Wagering';
 import { hostAction, socket } from '../socket';
-import { audioReady, unlockAudio } from '../sounds';
+import { unlockAudio } from '../sounds';
+import { useDisplaySound } from '../useDisplaySound';
 
 export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => void }) {
   const host = view.host!;
   const withControls = host.view === 'both';
   const cur = view.current;
-  const [soundOn, setSoundOn] = useState(audioReady);
+  // On after a reload as soon as the browser allows: at once, or at any tap (G-21, AD-30).
+  const soundOn = useDisplaySound();
   const seatsFree = view.players.length < view.maxPlayers;
   const answeringName = view.players.find((p) => p.id === cur?.answeringPlayerId)?.name;
   const title = cur ? `${cur.parentName ? `${cur.parentName}: ` : ''}${cur.categoryName}` : '';
@@ -162,13 +164,8 @@ export function DisplayView({ view, onLeave }: { view: GameView; onLeave: () => 
           <span className="muted">Game {view.lobbyCode}</span>
           <span className="bar-actions">
             {!soundOn && (
-              <button
-                onClick={() => {
-                  unlockAudio();
-                  setSoundOn(true);
-                }}
-              >
-                Enable sound
+              <button className="sound-off" onClick={unlockAudio}>
+                Sound off: tap to turn on
               </button>
             )}
             {/* Only the device holding the controls can hand them over (R-11). */}

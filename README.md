@@ -45,6 +45,15 @@ Wits and Wagers server on port 3000 (question set: Starter Set)
 
    A game has one host at a time (R-11). While the host's device is connected, the code alone won't let another device take over: the host approves or declines each request on their screen (R-13). The display can ask the controller for its controls back the same way. If the host's device drops out, the code works without approval, so keep it private.
 
+#### Sound on the display
+
+The display plays a cue for right and wrong answers and for bonus questions (G-10). Browsers only let a page start sound once someone has tapped it, so after the display is reloaded or opened again, its sound stays off until the first tap or key press anywhere on that screen. Until then the header shows **Sound off: tap to turn on** (G-21). In single-device mode your next tap on the board does it. If you run the game from a controller, tap the TV screen once.
+
+To skip that tap on a computer kept for the TV, let its browser play sound without one:
+
+- **Firefox:** click the icon left of the address, then under **Permissions** set **Autoplay** to **Allow Audio and Video**. This applies to the game's address only.
+- **Chrome or Edge:** start the browser with `--autoplay-policy=no-user-gesture-required`, for example in the shortcut that opens the display. This applies to every site that browser opens, so keep it to the TV machine.
+
 ### With Docker (home server, EC2, a stable tunnel address)
 
 ```sh

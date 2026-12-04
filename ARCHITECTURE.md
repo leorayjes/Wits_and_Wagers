@@ -669,7 +669,8 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - **On load:** the display creates its `AudioContext` and asks it to start straight away. Where the browser allows autoplay for the game's address (a site setting, or a kiosk flag on a dedicated TV machine), sound works with no tap at all.
   - **Any tap:** while audio is not running, the display listens for the first `pointerdown` or `keydown` anywhere on the page and starts audio then. In single-device mode, the host's next tap on the board or controls does it; on a display driven from a controller, one tap on the TV does.
   - **What it shows:** whether sound is on follows the audio context's real state (`statechange`), not the last button press. While it is off, the header shows **Sound off: tap to turn on**. The same applies if the browser suspends audio later, for example on a phone or tablet in the background.
-  - **Docs:** the README explains allowing autoplay for the game's address in browsers that have a setting for it, and the kiosk flag for Chrome or Edge on a machine kept for the TV.
+  - **Docs:** the README explains allowing autoplay for the game's address in Firefox, and the kiosk flag for Chrome or Edge on a machine kept for the TV.
+  - **Testing:** headless browsers don't reliably block audio, and Playwright's own checks count as user gestures. So the blocked case is tested with an init script that lets audio start only while a real tap or key press is being handled. The allowed case uses the kiosk flag.
 - **Pros:**
   - No new step: the tap that unlocks audio can be one the host was going to make anyway.
   - Where autoplay is allowed, a reload is silent for no time at all.

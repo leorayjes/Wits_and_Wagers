@@ -1,14 +1,37 @@
 // Right/Wrong cues, synthesized with Web Audio so there are no sound files to ship
-// (SPEC G-10; ARCHITECTURE AD-10). Browsers need one user tap before audio can play.
+// (SPEC G-10; ARCHITECTURE AD-10). Browsers need one user tap before audio can play, and a
+// reload needs another, unless the browser allows autoplay for this address (G-21, AD-30).
 let ctx: AudioContext | null = null;
+const listeners = new Set<() => void>();
 
+function context(): AudioContext {
+  if (!ctx) {
+    ctx = new AudioContext();
+    // Running, suspended or interrupted: whatever the browser decides, screens follow it.
+    ctx.addEventListener('statechange', () => {
+      for (const listener of listeners) listener();
+    });
+  }
+  return ctx;
+}
+
+/**
+ * Asks the browser to start audio. During a tap it always can; without one, only where
+ * autoplay is allowed, and otherwise it stays suspended until a later call from a tap.
+ */
 export function unlockAudio(): void {
-  ctx ??= new AudioContext();
-  if (ctx.state === 'suspended') void ctx.resume();
+  const audio = context();
+  if (audio.state !== 'running') void audio.resume().catch(() => undefined);
 }
 
 export function audioReady(): boolean {
   return ctx?.state === 'running';
+}
+
+/** Calls `listener` whenever audio starts or stops; returns an unsubscribe. */
+export function onAudioChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 function tone(freq: number, start: number, duration: number, type: OscillatorType, volume = 0.2) {

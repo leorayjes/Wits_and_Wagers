@@ -1166,6 +1166,12 @@ button.board-cell:hover {
   }
 }
 
+/* ---------- Sound off after a reload (SPEC G-21) ---------- */
+.sound-off {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 /* ---------- Replays (SPEC G-19) ---------- */
 .repeat-warning {
   color: var(--gold);

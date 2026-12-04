@@ -272,11 +272,11 @@ Merged to `main` on 2026-12-04 from `feature/countdown-sync` (AD-29).
 
 On `feature/sound-after-reload` (AD-30).
 
-- [ ] The display starts its audio on load; it plays at once where the browser allows autoplay (G-21, G-10)
-- [ ] While audio isn't running, the first tap or key press anywhere on the display starts it (G-21)
-- [ ] Sound on/off follows the audio context's real state; while off, the header shows **Sound off: tap to turn on** (G-21)
-- [ ] README: sound on the display, and allowing autoplay for the game's address or with a kiosk flag (G-21, N-3)
-- [ ] Tests: browser tests for a reloaded display that turns sound back on at a tap anywhere, and one that has sound with no tap where autoplay is allowed (G-21)
+- [x] The display starts its audio on load; it plays at once where the browser allows autoplay (G-21, G-10)
+- [x] While audio isn't running, the first tap or key press anywhere on the display starts it (G-21)
+- [x] Sound on/off follows the audio context's real state; while off, the header shows **Sound off: tap to turn on** (G-21)
+- [x] README: sound on the display, and allowing autoplay for the game's address or with a kiosk flag (G-21, N-3)
+- [x] Tests: browser tests for a reloaded display that turns sound back on at a tap or key anywhere (the browser's rule enforced by an init script, since headless browsers and Playwright's gestures let audio start), and one that has sound with no tap where autoplay is allowed; each fails with its half of the fix removed; 28/28 browser tests, the sound ones 30/30 on repeat (G-21)
 
 ## Backlog — ideas not yet in the spec
 
@@ -289,6 +289,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | The display starts audio on load and at any tap or key; README covers allowing autoplay, on `feature/sound-after-reload` | G-21, G-10 |
 | 2026-12-04 | Sound after a reload planned | G-21 |
 | 2026-12-04 | Countdowns in server time merged to `main`; AD-29 Accepted | N-19 |
 | 2026-12-04 | Views carry server timers; screens estimate the server's clock, so countdowns agree and reach zero with the server, on `feature/countdown-sync` | N-19, W-12, G-16 |
