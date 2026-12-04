@@ -173,6 +173,15 @@ Merged to `main` on 2026-12-03 from `feature/replay` (AD-21).
 - [x] The lobby remembers questions played (and any question that was on screen); the board builder prefers unplayed ones and reuses only when a value runs out; setup names the columns that will repeat (G-19)
 - [x] Tests: board builder and game unit tests; browser tests that Play again picks a different question and that Restart warns about a used-up category; 30/30 on repeat (G-18, G-19)
 
+### Game-night hosting
+
+Branch: `feature/docker` (AD-23).
+
+- [ ] Multi-stage Dockerfile: build with dev tools, run with production dependencies only, as a non-root user, with a health check (N-14)
+- [ ] Imported sets on a `/data` volume; docker-compose file with an optional named Cloudflare tunnel service (N-14, N-15)
+- [ ] Hosting guide: Docker anywhere, home server, EC2, named tunnel; README links to it (N-15)
+- [ ] CI job: build the image, run it, smoke-test over HTTP and sockets, check that an imported set survives a restart (N-16)
+
 ## Phase 5 — Authoring
 
 ### In-app question editor
@@ -188,7 +197,6 @@ Merged to `main` on 2026-12-03 from `feature/question-editor` (AD-22).
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
 
-- **Game-night hosting:** a Dockerfile plus EC2 / home-server run steps (N-10), and a named Cloudflare tunnel so the join address stays the same between game nights (N-9, AD-12).
 - **CSV import** for question sets, for hosts who keep questions in a spreadsheet (AD-9). The in-app editor is now Phase 5 (C-13).
 - **Restart safety:** a server restart ends every running game (AD-7). Saving game state would survive restarts, at the cost of a store.
 
@@ -196,6 +204,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Container image and hosting guide added to the spec | N-14–N-16 |
 | 2026-12-03 | Deleted the nine merged branches on GitHub; `main` is the only branch | — |
 | 2026-12-03 | One host per game, the question editor, and restart/replay merged to `main`; AD-20–AD-22 Accepted | R-11, R-12, C-12, C-13, G-18, G-19 |
 | 2026-12-03 | In-app question editor, on `feature/question-editor` (built on `feature/single-host`) | C-13, C-12 |

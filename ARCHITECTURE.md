@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-22 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-22 are Accepted. AD-23 is a Proposed design not yet merged.
 
 ---
 
@@ -502,3 +502,26 @@ scripts/    # spec trace + commit-message checks (AD-14, AD-15)
 - **Cons:**
   - Whole-set saves are last-write-wins: if two hosts edit the same imported set at once, one overwrites the other.
   - The editor fits a narrow side panel, so long sets mean scrolling.
+
+### AD-23 — One container image, configured by environment, with sets on a volume
+
+- **Status:** Proposed (not started; `feature/docker`) · **Serves:** N-14, N-15, N-16, N-9, N-10, AD-12
+- **Decision:**
+  - **Build:** a multi-stage `Dockerfile` on `node:22-bookworm-slim`. The build stage runs `npm ci` and `npm run build`. The runtime stage installs only the server's and shared package's production dependencies, then copies in the built server, the built client and `content/`.
+  - **Runtime:** runs as the `node` user and listens on `PORT` (default 3000). Imported and edited sets go to `DATA_DIR=/data`, a volume, so they outlive the container. A `HEALTHCHECK` calls `/healthz`.
+  - **Join address:** inside a container the "LAN address" is the container's own, so the join QR needs `PUBLIC_URL` (the tunnel hostname or the host's LAN address), or the display opened through that address. The server warns at start-up when it runs in a container without `PUBLIC_URL`.
+  - **`docker-compose.yml`:** runs the app with a named volume and `restart: unless-stopped`. An optional `tunnel` profile adds `cloudflared` using a named-tunnel token, so the join address stays the same between game nights, with no open router ports.
+  - **`docs/HOSTING.md`:** step-by-step guides for Docker anywhere, a home server, EC2 and the named tunnel.
+  - **CI:** a job builds the image, starts it, smoke-tests it over HTTP and sockets, restarts it, and checks that an imported set is still there.
+- **Pros:**
+  - One artifact runs the same on a laptop, a home server or EC2.
+  - Data is separate from code, so upgrades are a pull and restart.
+  - The tunnel profile needs no inbound ports.
+- **Cons:**
+  - The join address must be configured.
+  - Images are built per platform: CI builds amd64, and arm64 hosts (a Raspberry Pi or EC2 Graviton) build their own with the same command.
+- **Alternatives:**
+  - *Plain Node on the host (`npm start`):* still supported, but needs Node and the repo on the server.
+  - *A PaaS (Fly.io, Render):* less to run, but a paid third party and not "a machine in my house".
+  - *Reverse proxy with certificates (Caddy):* fine on EC2, but a tunnel avoids opening ports and managing certificates at home.
+

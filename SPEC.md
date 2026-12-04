@@ -177,6 +177,9 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-11 | Phones keep their screens awake while their player is in a game, from the lobby to final standings, so nobody misses a buzz or a bet because their phone locked. This must work over the plain-HTTP Wi-Fi address as well as over HTTPS (a tunnel). | Brief | 4 |
 | N-12 | The display and controller also keep their screens awake during a game. | Proposed | 4 |
 | N-13 | Where a browser allows no way to keep the screen awake, the game still works, and the phone shows a one-line hint to turn off auto-lock. | Proposed | 4 |
+| N-14 | The game ships as a container image that runs with one command. Imported and edited question sets live on a mounted volume, so they survive restarts and upgrades. The container runs as a non-root user and reports its health. | Brief (container), Proposed (details) | 4 |
+| N-15 | Written run steps cover: a Docker run on any machine, an always-on home server, an EC2 instance, and a named Cloudflare tunnel that keeps the same join address between game nights. | Brief | 4 |
+| N-16 | CI builds the image and smoke-tests it, including that imported sets survive a container restart. | Proposed | 4 |
 
 ---
 
@@ -187,7 +190,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 1 — Core game | Lobby and roles, board, buzzing, judging, steals, scores, sounds, starter set, local hosting, traceability checks | R-*, G-*, C-1–C-3, N-*, T-* |
 | 2 — Content tools | Import/export, category include/exclude, random bonus questions, sub-categories | C-4–C-11 |
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
-| 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19 |
+| 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-16 |
 | 5 — Authoring | In-app question editor | C-13 |
 
 **Out of scope for now:** user accounts and logins, saved game history, built-in voice or video chat, automatic answer checking.
