@@ -249,7 +249,7 @@ Merged to `main` on 2026-12-04 from `feature/full-screen-editor` (AD-27).
 
 ### Fairer question reuse
 
-On `feature/play-history` (AD-28).
+Merged to `main` on 2026-12-04 from `feature/play-history` (AD-28).
 
 - [x] `PlayHistory`: question id → when last shown; loads and saves `played.json` in `DATA_DIR`, one write at a time via a temporary file; a missing or unreadable file starts empty (G-20)
 - [x] Games record a question when it is shown; the per-lobby `playedBefore` set goes (G-20, G-19)
@@ -269,6 +269,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Play history merged to `main`; AD-28 Accepted | G-20 |
 | 2026-12-04 | Play history kept server-wide in `played.json`; replays reuse the question shown longest ago, on `feature/play-history` | G-20, G-19 |
 | 2026-12-04 | Fairer question reuse planned | G-20 |
 | 2026-12-04 | Full-screen editor merged to `main`; AD-27 Accepted | C-15 |

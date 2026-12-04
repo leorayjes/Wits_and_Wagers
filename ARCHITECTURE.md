@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks and the full-screen editor on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-27 are Accepted; AD-28 is Proposed.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor and the server-wide play history on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-28 are Accepted.
 
 ---
 
@@ -619,7 +619,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-28 — The server keeps a play history on disk, and reuse picks the question shown longest ago
 
-- **Status:** Proposed · **Serves:** G-20, G-19
+- **Status:** Accepted · **Serves:** G-20, G-19
 - **Context:** AD-21 kept played questions in a per-lobby set, filled at restart, and reused a random played question when a value ran out. A new lobby forgot everything, and reuse could pick the question played a minute ago over one from last week.
 - **Decision:**
   - **History:** `PlayHistory` (`packages/server/src/history.ts`) maps a namespaced question id (`set/question`) to when it was last shown, in ms. It is server-wide, like the library (AD-16), and saved as `played.json` in `DATA_DIR`, next to `question-sets/`, so it outlives lobbies and restarts (AD-7 still holds for games).
