@@ -713,17 +713,16 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 - **Status:** Proposed · **Serves:** G-22, G-23, G-24, G-25, G-26, G-13
 - **Context:** The end-of-game cards and awards need to know what happened during the game: who buzzed first and how fast, who answered right in which category, who stole from whom, and who bet what on whom. The game only keeps scores and the current question; everything else is forgotten when the question ends.
 - **Decision:**
-  - **Tally:** each game keeps a `GameStats` tally per player, in memory with the game (AD-7). The game updates it as things happen: each buzz (its position, and milliseconds since the question appeared, on the game's clock), each judged answer (its category, the points it earned, and for a steal, whose miss it followed), each settled bet including passes, each host score correction, every player's place after each score change, and joins after the start. **Play again** and **Restart** clear it.
-  - **Cards and awards:** a pure function turns the tally, the players and the setup into cards. The awards are a list of definitions in the spec's order; each picks its winners from a figure, ties share, steal awards are skipped with steals off, and the per-player cap and the fallback (G-25, G-26) are applied as the list is walked. Results are built when views are sent at the end of a game, so a host correction to a final score updates them.
+  - **Tally:** each game keeps a `GameStats` tally per player, in memory with the game (AD-7). The game updates it as things happen: each buzz (its position, and milliseconds since the question appeared, on the game's clock), each judged answer (its category, the points it earned, and for a steal, whose miss it followed), each settled bet including passes, every player's place after each score change, and joins after the start. **Play again** and **Restart** clear it.
+  - **Cards and awards:** a pure function turns the tally, the players and the setup into cards. The awards are a list of definitions in the spec's order; each picks its winners from a figure, ties share, steal awards are skipped with steals off, and the per-player cap and the fallback (G-25, G-26) are applied as the list is walked; with **No limit** there is no cap. Results are built when views are sent at the end of a game.
   - **Views:** at the end of a game, views carry `results`. Host views (display, display-only, controller) get every card; a player's view gets only that player's card (P2).
-  - **Screens:** the display shows the cards in standing order, left to right, wrapping onto more rows. A phone shows its own card above the standings. The controller lists every card; the single-device side panel doesn't repeat what the display beside it shows.
+  - **Screens:** the display shows the cards in standing order, left to right, wrapping onto more rows. A phone shows its own card above the standings. The controller lists every card; the single-device side panel doesn't repeat what the display beside it shows. On a wide screen the cards keep a readable width and sit in the middle. Once the game is over, the display stops showing the last bet results, which would otherwise cover the cards for a few seconds.
 - **Pros:**
   - Counters per player are small and fast, and they reset with the game.
   - Awards are pure and table-driven, so each one is tested on its own and the list can change without touching the game.
   - Phones never receive anyone else's bets or stats.
 - **Cons:**
   - A stat that isn't tallied can't be worked out later; a new award may need a new counter.
-  - Points by category are counted as they are won; a host correction changes the score, not the category totals.
 - **Alternatives:**
   - *Keep a full event log and work out stats at the end:* more flexible, but more memory and code for the same cards.
   - *Send the raw stats to every device and build cards in the browser:* phones would receive everyone's bets.

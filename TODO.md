@@ -44,7 +44,7 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 - [x] Game state machine: LOBBY → BOARD → QUESTION_SELECTED → BUZZING → ANSWERING → BOARD → GAME_OVER (G-1–G-13, AD-1)
 - [x] Show question opens buzzing; early buzzes dropped with no penalty; server receipt order, dedupe, ack with position (G-4, G-5, AD-6)
 - [x] Judge Right/Wrong, automatic pass to the next in buzz order, reopen buzzing when the order runs out, close question (G-6–G-9)
-- [x] Manual score correction (G-12)
+- [x] Manual score correction (G-12; withdrawn on 2026-12-04)
 - [x] End game + final standings; game ends when the board is cleared (G-13)
 - [x] View projector per role; answer only in host views with controls (R-6, N-4, AD-5)
 - [x] Privacy tests: player and display views never contain answers or the host code (R-4, R-6, N-4, AD-5, AD-11)
@@ -59,7 +59,7 @@ Merged to `main` on 2026-12-03. The items still open below can be finished later
 - [x] Join QR on the display: large on the lobby screen with the URL and code beside it; small in a corner of the board while seats are free (R-9, R-10, AD-13)
 - [x] DisplayView: lobby, Jeopardy board, "up next" highlight, question screen, buzz order, scoreboard, final standings (G-1, G-2, G-3, G-5, G-11, G-13, N-8)
 - [x] Host lobby setup: player limit at creation and adjustable in the lobby (R-8)
-- [x] ControllerView: board picker, question + answer preview, Show question, Right/Wrong, close, score correction, end game (R-3, G-3, G-4, G-6–G-9, G-12, G-13)
+- [x] ControllerView: board picker, question + answer preview, Show question, Right/Wrong, close, score correction (withdrawn on 2026-12-04), end game (R-3, G-3, G-4, G-6–G-9, G-12, G-13)
 - [x] Single-device host mode: display + side-panel controls; the question text stays hidden until shown, the answer shows only while held, and the host code sits behind a tap (R-4, R-5, G-3)
 - [x] Right/Wrong sounds (Web Audio) and screen flash on the display; audio unlocked on first tap (G-10, AD-10)
 - [x] Jeopardy-style theme: blue grid, gold values (N-8)
@@ -294,12 +294,16 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 
 On `feature/awards` (AD-32).
 
-- [x] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, host corrections, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
+- [x] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
 - [x] Stats cards built when the game ends, with steal and betting stats only when those settings are on (G-22)
 - [x] Awards handed out in the table's order, ties shared, steal awards only with steals on, with the per-player cap and a fallback so everyone gets one (G-24, G-25, G-26)
 - [x] An awards-per-player setting in setup: default 3, from 1 to 5 (G-25)
 - [x] Final results: each phone shows its own card; the display and the host controls show every card in standing order, with awards (G-23)
 - [x] Tests: unit tests for each stat and award, ties, the cap and the fallback; a socket test that a phone gets only its own card; a browser test of the final results on a phone and on the display, with the cap set to 1 in setup; 237 unit and 30/30 browser tests (G-22, G-23, G-24, G-25, G-26)
+
+- [ ] Remove score correction by hand: the **Adjust scores** controls, the `adjustScore` action and the Teacher's Pet award; tests earn their points by answering instead (G-12, G-24)
+- [ ] Cards centered on wide screens; the last bet results don't cover the cards once the game is over (G-23)
+- [ ] Awards per player can be set to **No limit** (G-25)
 
 ## Backlog — ideas not yet in the spec
 
@@ -311,6 +315,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Score correction by hand withdrawn; centered cards, no bet results over them and uncapped awards planned | G-12, G-23, G-24, G-25 |
 | 2026-12-04 | Each game tallies what players do; at the end, phones show their own stats card and the display every card with awards, on `feature/awards` | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Stats tally and awards planned (AD-32) | G-22, G-25 |
 | 2026-12-04 | End-of-game stats cards and awards specified; CSV import and restart safety dropped | G-22, G-23, G-24, G-25, G-26 |

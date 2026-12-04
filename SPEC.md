@@ -97,7 +97,7 @@ Until Phase 3, the dashed wager step is skipped and the buzz winner answers stra
 | G-9 | With steals on (G-14), only the first two buzzes count. #1 answers. If #1 is wrong, #2 gets the one and only steal attempt, and the controller shows who that is. If #2 is wrong too, or nobody buzzed second, the question ends with no points. | Brief (one steal, first two buzzes), Proposed (controller shows the stealer) | 1 |
 | G-10 | Right and Wrong each trigger a sound and an on-screen effect. | Brief | 1 |
 | G-11 | The display keeps a running scoreboard. | Brief | 1 |
-| G-12 | The host can correct any score by hand. | Proposed | 1 |
+| G-12 | Withdrawn on 2026-12-04: the host can't change scores by hand. Scores change only through answers and bets. | Proposed (correction by hand), Brief (withdrawn) | 1 |
 | G-13 | The game ends when the board is cleared or the host ends it. The display then shows final standings. | Proposed | 1 |
 | G-14 | In setup the host turns steals on or off (default on). With steals off, only the first buzz counts and a wrong answer ends the question with no points. | Brief | 3 |
 | G-15 | Once anyone has buzzed, a question can only end by being judged Right or Wrong; the host can't close it. If nobody buzzes within the close delay (G-17) after the question is shown, the host gets a Close button (no points) so the game can go on. Players can still buzz until the host uses it. | Brief | 3 |
@@ -115,9 +115,9 @@ When a game ends, every player gets a card with their stats and the awards they 
 | ID | Requirement | Source | Phase |
 | --- | --- | --- | --- |
 | G-22 | When a game ends (G-13), every player gets a stats card: final score and place, answers right and wrong, quickest buzz (seconds from the question appearing to their buzz) and best category (the category where their answers earned the most points). With steals on (G-14), the card adds steals made and their **nemesis**: the player who stole most often after they missed. With wagering on (W-9), it adds points staked, bets won and lost, points won and lost on bets, their **doubter** (who bet Wrong on their answers most often) and their **faithful** (who bet Right on their answers most often). A tie names everyone tied, and a stat with nothing behind it shows a dash. | Brief (the stats), Proposed (steal and betting stats only with those settings, ties, dashes) | 7 |
-| G-23 | Each player's phone shows their own card. The display shows every player's card in final-standing order from left to right, each with that player's awards. The host's controls show them too. A phone receives only its own player's card. | Brief (own card on phones, every card on the display in rank order), Proposed (host controls, one card per phone) | 7 |
+| G-23 | Each player's phone shows their own card. The display shows every player's card in final-standing order from left to right, each with that player's awards. The host's controls show them too. A phone receives only its own player's card. On a wide screen the cards sit in the middle rather than packed to the left, and once the game is over the display no longer shows the last question's bet results over them. | Brief (own card on phones, every card on the display in rank order, centered, nothing over the cards), Proposed (host controls, one card per phone) | 7 |
 | G-24 | Awards are on in every game. Each award in the table below goes to the player with the best figure for it, and tied players share it. Nobody gets an award when nobody qualifies: the figure is zero or below the award's minimum, or the award needs steals and steals are off. On a card, each award shows its name and what it was for, with the figure (for example "Most first buzzes: 7"). | Brief (awards, shared ties, steal awards only with steals on), Proposed (qualifying figures, descriptions) | 7 |
-| G-25 | In setup the host sets the most awards one player can get (default 3, from 1 to 5). Awards are handed out in the table's order. A player at the cap gets no more, but tied players below the cap still get the award. An award never passes down to a runner-up. | Brief (lobby setting, 3 per player), Proposed (range, order, no passing down) | 7 |
+| G-25 | In setup the host sets the most awards one player can get (default 3, from 1 to 5), or **No limit**. Awards are handed out in the table's order. A player at the cap gets no more, but tied players below the cap still get the award. An award never passes down to a runner-up. | Brief (lobby setting, 3 per player, an option for no limit), Proposed (range, order, no passing down) | 7 |
 | G-26 | Everyone gets at least one award. After the table, a player with none gets **[Category] Guru** for their own best category or, if their answers earned no points, **Just Happy to Be Here**. These count toward nobody's cap. | Brief (an award for everyone), Proposed (the fallback) | 7 |
 
 The awards, in the order they are handed out (G-25):
@@ -144,7 +144,6 @@ The awards, in the order they are handed out (G-25):
 | Safe Bet | Most passes (bets of 0) |
 | I'm a Believer | Most bets on Right |
 | Oh ye of Little Faith | Most bets on Wrong |
-| Teacher's Pet | Most points added by the host's score corrections |
 | Fashionably Late | Joined after the game started |
 | Just Happy to Be Here | Answered nothing and bet nothing |
 
@@ -258,6 +257,8 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-04 | Should the host be able to correct scores by hand? | No: there's no use case for it. The score controls go, and so does the Teacher's Pet award that counted them. | G-12, G-24 |
+| 2026-12-04 | How should the cards look on a wide display, and can the award cap be turned off? | The cards are centered, and the last bet results no longer cover them at the end. Awards per player has a **No limit** option. | G-23, G-25 |
 | 2026-12-04 | What does the end of a game show besides the final standings? | A stats card for every player, on their phone and on the display in standing order, with fun awards. Ties share an award, the host caps awards per player (default 3), steal awards need steals on, and everyone gets at least one. | G-22, G-23, G-24, G-25, G-26 |
 | 2026-12-04 | Should question sets import from CSV, and should games survive a server restart? | No to both: CSV import is dropped, and keeping games across a restart needs a database, which is out of scope. | C-4 |
 | 2026-12-04 | How does a host fix a join QR that shows an address phones can't reach, without restarting with `PUBLIC_URL`? | A list of the addresses the server has, labeled by adapter, in the lobby controls. The host's pick holds for that lobby. | R-14 |
