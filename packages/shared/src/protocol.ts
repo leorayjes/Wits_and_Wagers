@@ -97,11 +97,16 @@ export interface ClientToServerEvents {
   'host:importSet': (req: { json: string }, ack: Ack<{ setId: string; name: string }>) => void;
   'host:exportSet': (req: { setId: string }, ack: Ack<{ fileName: string; json: string }>) => void;
   'host:deleteSet': (req: { setId: string }, ack: Ack<null>) => void;
-  // SPEC C-13: save a set written in the editor (replaceId = the imported set it edits).
+  // SPEC C-13, C-14: save a set written in the editor. replaceId = the imported set it edits,
+  // with the revision host:editSet gave; the save is refused if the set changed since.
   'host:saveSet': (
-    req: { set: unknown; replaceId: string | null },
+    req: { set: unknown; replaceId: string | null; revision: string | null },
     ack: Ack<{ setId: string; name: string }>,
   ) => void;
+  // SPEC C-14: open an imported set in the editor, locking it to this device.
+  'host:editSet': (req: { setId: string }, ack: Ack<{ json: string; revision: string }>) => void;
+  // SPEC C-14: leave the editor without saving, releasing the lock.
+  'host:closeEditor': (ack: Ack<null>) => void;
 }
 
 export interface ServerToClientEvents {
@@ -241,6 +246,8 @@ export interface CatalogSet {
   name: string;
   description: string | null;
   builtIn: boolean;
+  /** Open in the editor on some host's device, so it can't be edited or deleted (SPEC C-14). */
+  editing: boolean;
   questionCount: number;
   categories: CatalogCategory[];
 }

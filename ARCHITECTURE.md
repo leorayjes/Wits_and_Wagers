@@ -493,7 +493,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
     - categories and sub-categories;
     - questions, with prompt, answer and points.
     - New items get random ids.
-    - Opening a set loads it through `host:exportSet`, so answers still only reach the holder (R-6).
+    - Opening a set loads it through a host-only call (`host:exportSet` for a copy, `host:editSet` for an imported set, which also locks it; AD-26), so answers still only reach the holder (R-6).
   - **Copying:** **Copy** gives a built-in set a new id and "(copy)" name, so the original stays read-only.
   - **Saving:** `host:saveSet { set, replaceId }` goes through the same `holder()` check as other host powers (C-12). On the server, `QuestionLibrary.saveSet`:
     - validates the draft with the same schema and limits as imports;

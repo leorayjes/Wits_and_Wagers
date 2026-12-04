@@ -13,6 +13,7 @@ import {
   ok,
 } from '@wits/shared';
 import type { Game } from './game';
+import { EditLocks } from './editLocks';
 import { resolveJoinUrl } from './joinUrl';
 import type { QuestionLibrary } from './library';
 import {
@@ -72,6 +73,8 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
   // Room for a 1 MB question-set import plus JSON escaping (SPEC C-11).
   const io: WitsIo = new Server(httpServer, { serveClient: false, maxHttpBufferSize: 3e6 });
   const manager = new GameManager({ library: opts.library });
+  /** Imported sets open in the editor, server-wide (SPEC C-14, AD-26). */
+  const locks = new EditLocks();
 
   const joinUrlFor = (socket: WitsSocket) =>
     resolveJoinUrl({
@@ -88,7 +91,8 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       for (const socketId of session.sockets) {
         const socket = io.sockets.sockets.get(socketId);
         if (socket) {
-          const catalog = session.role === 'host' ? opts.library.catalog() : [];
+          const catalog =
+            session.role === 'host' ? opts.library.catalog((id) => locks.isLocked(id)) : [];
           const request = manager.controlsRequest(game.lobbyCode);
           const hosting = {
             controlsElsewhere: manager.controlsElsewhere(session),
@@ -136,6 +140,18 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       broadcast(game);
     }
   };
+
+  /** Ends the edit locks these sockets hold; every lobby's hosts see the sets free (C-14). */
+  const releaseLocks = (socketIds: Iterable<string>) => {
+    let released = false;
+    for (const id of socketIds) released = locks.release(id).length > 0 || released;
+    if (released) broadcastAll();
+  };
+
+  /** The message for a set another device has open in the editor (C-14). */
+  const lockedMessage = (setId: string) =>
+    `"${opts.library.get(setId)?.name ?? setId}" is open in the editor on another host's ` +
+    "device. Try again once they've saved or closed it.";
 
   const refreshConnected = (game: Game, session: Session) => {
     if (!session.playerId) return;
@@ -188,7 +204,9 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
 
   /** Tells a device that lost the controls; a signed-out controller goes back to the start. */
   const notifyRetired = (retired: Retired | null) => {
-    if (!retired?.signedOut) return;
+    if (!retired) return;
+    releaseLocks(retired.session.sockets); // no controls, so no editor (C-12, C-14)
+    if (!retired.signedOut) return;
     for (const socketId of retired.session.sockets) {
       const socket = io.sockets.sockets.get(socketId);
       if (!socket) continue;
@@ -340,6 +358,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       if (req?.view === 'display') {
         ctx.session.hostView = 'display'; // gives up the controls
         ack(ok(null));
+        releaseLocks(ctx.session.sockets); // and with them the editor (C-12, C-14)
         settle(ctx.game.lobbyCode); // an open request gets them (R-13)
       } else if (req?.view === 'both') {
         // Taking the controls back follows the same rules as a host-code claim (R-11, R-13).
@@ -403,15 +422,50 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       ack(opts.library.exportSet(req.setId));
     });
 
+    socket.on('host:editSet', (req, ack) => {
+      if (typeof ack !== 'function') return;
+      const ctx = holder(socket); // R-11, C-12
+      if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
+      if (typeof req?.setId !== 'string') return ack(fail('BAD_REQUEST', 'Choose a set.'));
+      const exported = opts.library.exportSet(req.setId);
+      if (!exported.ok) return ack(exported);
+      if (!opts.library.isImported(req.setId)) {
+        return ack(fail('NOT_ALLOWED', 'Built-in sets are read-only. Copy it first.'));
+      }
+      if (!locks.acquire(req.setId, socket.id)) {
+        return ack(fail('NOT_ALLOWED', lockedMessage(req.setId)));
+      }
+      ack(ok({ json: exported.data.json, revision: opts.library.revision(req.setId)! }));
+      broadcastAll(); // other hosts see it being edited (C-14)
+    });
+
+    socket.on('host:closeEditor', (ack) => {
+      if (typeof ack !== 'function') return;
+      releaseLocks([socket.id]);
+      ack(ok(null));
+    });
+
     socket.on('host:saveSet', async (req, ack) => {
       if (typeof ack !== 'function') return;
       const ctx = holder(socket); // R-11, C-12
       if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
       const replaceId = typeof req?.replaceId === 'string' ? req.replaceId : null;
+      let replace: { id: string; revision: string } | null = null;
+      if (replaceId !== null) {
+        if (typeof req?.revision !== 'string') {
+          return ack(fail('BAD_REQUEST', 'Open the set in the editor before saving over it.'));
+        }
+        // C-14: not over a set another device has open.
+        if (locks.lockedAgainst(replaceId, socket.id)) {
+          return ack(fail('NOT_ALLOWED', lockedMessage(replaceId)));
+        }
+        replace = { id: replaceId, revision: req.revision };
+      }
       try {
-        const result = await opts.library.saveSet(req?.set, replaceId);
+        const result = await opts.library.saveSet(req?.set, replace);
         if (!result.ok) return ack(result);
         ack(ok({ setId: result.data.id, name: result.data.name }));
+        locks.release(socket.id); // saving closes the editor (C-14)
         broadcastAll();
       } catch (err) {
         ack(fail('BAD_REQUEST', `Could not save the set: ${(err as Error).message}`));
@@ -423,10 +477,15 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       const ctx = holder(socket); // R-11, C-12
       if (!ctx) return ack(fail('NOT_ALLOWED', 'Only the host holding the controls can do that.'));
       if (typeof req?.setId !== 'string') return ack(fail('BAD_REQUEST', 'Choose a set.'));
+      if (locks.lockedAgainst(req.setId, null)) {
+        return ack(fail('NOT_ALLOWED', lockedMessage(req.setId))); // C-14
+      }
       try {
         const result = await opts.library.deleteSet(req.setId);
         ack(result);
-        if (result.ok) broadcastAll();
+        if (!result.ok) return;
+        locks.forget(req.setId);
+        broadcastAll();
       } catch (err) {
         ack(fail('BAD_REQUEST', `Could not delete the set: ${(err as Error).message}`));
       }
@@ -436,6 +495,7 @@ export function createWitsServer(opts: WitsServerOptions): WitsServer {
       // A device that leaves while asking for the controls withdraws its request (R-13).
       const request = manager.withdrawRequest(socket.id);
       if (request) finish(request, null, '');
+      releaseLocks([socket.id]); // a lost device can't keep a set locked (C-14)
       unbind(socket);
     });
   });

@@ -14,7 +14,7 @@ import {
 import { MAX_WAGER_SECONDS, MIN_WAGER_SECONDS } from '@wits/shared/wagers';
 import { type ChangeEvent, useState } from 'react';
 import { socket } from '../socket';
-import { copyDraft, type Draft, newDraft, QuestionEditor } from './QuestionEditor';
+import { copyDraft, type Draft, newDraft, QuestionEditor, type Replace } from './QuestionEditor';
 
 /** "Animals: Birds" for a sub-category column, "Science" for a whole category. */
 export function columnLabels(catalog: CatalogSet[]): Map<string, string> {
@@ -48,7 +48,7 @@ export function GameSetup({
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
   const [working, setWorking] = useState(false);
   // SPEC C-13: the set open in the editor, if any.
-  const [editing, setEditing] = useState<{ draft: Draft; replaceId: string | null } | null>(null);
+  const [editing, setEditing] = useState<{ draft: Draft; replace: Replace | null } | null>(null);
   const selected = new Set(setup.columns);
   const disabled = busy || working;
 
@@ -116,17 +116,24 @@ export function GameSetup({
     });
   };
 
-  /** Loads a set's questions (host only) to edit it, or to copy a built-in one (C-13). */
+  /**
+   * Loads a set's questions (host only) to copy a built-in one, or to edit an imported one,
+   * which locks it to this device until the editor saves or cancels (C-13, C-14).
+   */
   const openInEditor = (set: CatalogSet) =>
     run(async () => {
-      const result = await socket.emitWithAck('host:exportSet', { setId: set.id });
+      if (set.builtIn) {
+        const result = await socket.emitWithAck('host:exportSet', { setId: set.id });
+        if (!result.ok) throw new Error(result.message);
+        setEditing({ draft: copyDraft(JSON.parse(result.data.json) as Draft), replace: null });
+        return null;
+      }
+      const result = await socket.emitWithAck('host:editSet', { setId: set.id });
       if (!result.ok) throw new Error(result.message);
-      const full = JSON.parse(result.data.json) as Draft;
-      setEditing(
-        set.builtIn
-          ? { draft: copyDraft(full), replaceId: null }
-          : { draft: full, replaceId: set.id },
-      );
+      setEditing({
+        draft: JSON.parse(result.data.json) as Draft,
+        replace: { id: set.id, revision: result.data.revision },
+      });
       return null;
     });
 
@@ -134,7 +141,7 @@ export function GameSetup({
     return (
       <QuestionEditor
         initial={editing.draft}
-        replaceId={editing.replaceId}
+        replace={editing.replace}
         sharedScreen={sharedScreen}
         onDone={(saved) => {
           setEditing(null);
@@ -163,6 +170,7 @@ export function GameSetup({
           <summary>
             <span className="setup-set-name">{set.name}</span>
             {!set.builtIn && <span className="badge">imported</span>}
+            {set.editing && <span className="badge editing">being edited</span>}
             <span className="muted">
               {' '}
               · {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
@@ -206,13 +214,16 @@ export function GameSetup({
             ))}
           </ul>
           <div className="setup-set-actions">
-            <button className="link" disabled={disabled} onClick={() => openInEditor(set)}>
-              {set.builtIn ? 'Copy' : 'Edit'}
-            </button>
+            {/* Another host has it open, so it can't be edited or deleted here (C-14). */}
+            {!set.editing && (
+              <button className="link" disabled={disabled} onClick={() => openInEditor(set)}>
+                {set.builtIn ? 'Copy' : 'Edit'}
+              </button>
+            )}
             <button className="link" disabled={disabled} onClick={() => exportSet(set)}>
               Export
             </button>
-            {!set.builtIn && (
+            {!set.builtIn && !set.editing && (
               <button className="link danger" disabled={disabled} onClick={() => deleteSet(set)}>
                 Delete
               </button>
@@ -348,10 +359,7 @@ export function GameSetup({
       </label>
 
       <h3>Write or import a question set</h3>
-      <button
-        disabled={disabled}
-        onClick={() => setEditing({ draft: newDraft(), replaceId: null })}
-      >
+      <button disabled={disabled} onClick={() => setEditing({ draft: newDraft(), replace: null })}>
         New set
       </button>
       <input

@@ -160,7 +160,8 @@ describe('saving from the editor (C-13)', () => {
     const dir = tempDir();
     const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: dir });
     expect((await lib.saveSet(draft('mine'), null)).ok).toBe(true);
-    expect((await lib.saveSet(draft('mine', 'Changed'), 'mine')).ok).toBe(true);
+    const at = { id: 'mine', revision: lib.revision('mine')! };
+    expect((await lib.saveSet(draft('mine', 'Changed'), at)).ok).toBe(true);
     const saved = JSON.parse(readFileSync(path.join(dir, 'mine.json'), 'utf8'));
     expect(saved.categories[0].questions[0].answer).toBe('Changed');
   });
@@ -173,10 +174,36 @@ describe('saving from the editor (C-13)', () => {
 
   it('never writes over a built-in set, a different id, or an existing id', async () => {
     const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: tempDir() });
-    expect((await lib.saveSet(draft('starter'), 'starter')).ok).toBe(false);
+    const starter = { id: 'starter', revision: lib.revision('starter')! };
+    expect((await lib.saveSet(draft('starter'), starter)).ok).toBe(false);
     expect((await lib.saveSet(draft('starter'), null)).ok).toBe(false);
     await lib.saveSet(draft('one'), null);
-    expect((await lib.saveSet(draft('two'), 'one')).ok).toBe(false);
+    expect(
+      (await lib.saveSet(draft('two'), { id: 'one', revision: lib.revision('one')! })).ok,
+    ).toBe(false);
     expect((await lib.saveSet(draft('one'), null)).ok).toBe(false);
+  });
+
+  it('refuses a save over a set that changed since the editor opened it (C-14)', async () => {
+    const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: tempDir() });
+    await lib.saveSet(draft('shared'), null);
+    const opened = { id: 'shared', revision: lib.revision('shared')! };
+    expect((await lib.saveSet(draft('shared', 'First'), opened)).ok).toBe(true);
+    expect(lib.revision('shared')).not.toBe(opened.revision);
+    const stale = await lib.saveSet(draft('shared', 'Second'), opened);
+    expect(!stale.ok && stale.message).toMatch(/changed by someone else/);
+    expect(lib.get('shared')?.categories[0]?.questions[0]?.answer).toBe('First');
+  });
+
+  it('lets only one of two saves started together from one revision through (C-14)', async () => {
+    const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: tempDir() });
+    await lib.saveSet(draft('race'), null);
+    const opened = { id: 'race', revision: lib.revision('race')! };
+    const results = await Promise.all([
+      lib.saveSet(draft('race', 'X'), opened),
+      lib.saveSet(draft('race', 'Y'), opened),
+    ]);
+    expect(results.map((r) => r.ok)).toEqual([true, false]);
+    expect(lib.get('race')?.categories[0]?.questions[0]?.answer).toBe('X');
   });
 });

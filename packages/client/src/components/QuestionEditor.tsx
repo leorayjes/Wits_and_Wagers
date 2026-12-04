@@ -1,11 +1,18 @@
 // In-app question editor (SPEC C-13; ARCHITECTURE AD-22). Edits a draft set in the browser
 // and saves it through the server, which checks it like an import (C-4, C-11). Only the
-// device holding the host controls gets here (C-12).
+// device holding the host controls gets here (C-12). An imported set open here is locked to
+// this device until it saves or cancels (C-14, AD-26).
 import type { Question, QuestionSet } from '@wits/shared';
 import { useState } from 'react';
 import { socket } from '../socket';
 
 export type Draft = QuestionSet;
+
+/** The imported set being edited, at the revision it was opened (C-14). */
+export interface Replace {
+  id: string;
+  revision: string;
+}
 
 const randomId = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -54,13 +61,13 @@ function parseErrors(message: string): Map<string, string> {
 
 export function QuestionEditor({
   initial,
-  replaceId,
+  replace,
   sharedScreen,
   onDone,
 }: {
   initial: Draft;
   /** The imported set being edited, or null for a new set or a copy. */
-  replaceId: string | null;
+  replace: Replace | null;
   /** Single-device mode: this screen may be on the TV (R-5, R-6). */
   sharedScreen: boolean;
   onDone: (savedName: string | null) => void;
@@ -80,8 +87,13 @@ export function QuestionEditor({
     setSaving(true);
     setProblem(null);
     try {
-      const result = await socket.emitWithAck('host:saveSet', { set: draft, replaceId });
+      const result = await socket.emitWithAck('host:saveSet', {
+        set: draft,
+        replaceId: replace?.id ?? null,
+        revision: replace?.revision ?? null,
+      });
       if (result.ok) return onDone(result.data.name);
+      // A refused save keeps the draft, so nothing typed is lost (C-14).
       setErrors(parseErrors(result.message));
       setProblem(result.message);
     } catch {
@@ -89,6 +101,12 @@ export function QuestionEditor({
     } finally {
       setSaving(false);
     }
+  };
+
+  /** Leaves without saving, and frees the set for other hosts (C-14). */
+  const cancel = () => {
+    if (replace) void socket.emitWithAck('host:closeEditor');
+    onDone(null);
   };
 
   const field = (path: string) => (errors.has(path) ? 'invalid' : undefined);
@@ -149,8 +167,8 @@ export function QuestionEditor({
   return (
     <section className="editor">
       <div className="row">
-        <h3>{replaceId ? 'Edit set' : 'New set'}</h3>
-        <button className="link" onClick={() => onDone(null)}>
+        <h3>{replace ? 'Edit set' : 'New set'}</h3>
+        <button className="link" onClick={cancel}>
           Cancel
         </button>
       </div>

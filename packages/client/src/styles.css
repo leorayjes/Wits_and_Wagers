@@ -724,6 +724,11 @@ button.board-cell:hover {
   border-radius: 999px;
   padding: 0.05rem 0.45rem;
 }
+/* SPEC C-14: another host has this set open in the editor. */
+.badge.editing {
+  border-color: var(--gold);
+  color: var(--gold);
+}
 .error.pre,
 .pre {
   white-space: pre-wrap;

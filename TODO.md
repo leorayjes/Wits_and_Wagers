@@ -229,12 +229,12 @@ Merged to `main` on 2026-12-03 from `feature/approve-handover` (AD-25).
 
 On `feature/edit-lock` (AD-26).
 
-- [ ] `EditLocks`: one set per socket, server-wide; released on save, close, disconnect or losing the controls (C-14)
-- [ ] `host:editSet` opens an imported set with its lock and revision; `host:closeEditor`; delete and save over a set locked by another socket are refused (C-14, C-12)
-- [ ] Revision check in `QuestionLibrary.saveSet`, with the set updated in memory before the file write (C-14, C-13)
-- [ ] Catalog entries carry `editing`; setup shows "being edited" in place of Edit and Delete; hosts in every lobby see lock changes (C-14)
-- [ ] Editor: Cancel releases the lock; a refused save keeps the draft and says why (C-14)
-- [ ] Tests: lock and revision unit tests; socket tests across two games; a browser test with two hosts and one imported set (C-14)
+- [x] `EditLocks`: one set per socket, server-wide; released on save, close, disconnect or losing the controls (C-14)
+- [x] `host:editSet` opens an imported set with its lock and revision; `host:closeEditor`; delete and save over a set locked by another socket are refused (C-14, C-12)
+- [x] Revision check in `QuestionLibrary.saveSet`, with the set updated in memory before the file write (C-14, C-13)
+- [x] Catalog entries carry `editing`; setup shows "being edited" in place of Edit and Delete; hosts in every lobby see lock changes (C-14)
+- [x] Editor: Cancel releases the lock; a refused save keeps the draft and says why (C-14)
+- [x] Tests: lock and revision unit tests; socket tests across two games (save, close, disconnect, losing the controls, a stale revision); a browser test with two hosts and one imported set, 20/20 on repeat; 22/22 browser tests (C-14)
 
 ## Backlog — ideas not yet in the spec
 
@@ -247,6 +247,7 @@ These are candidates, not commitments. Before any of them becomes a task, it nee
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-03 | Sets open in the editor are locked to one device; saves check the set hasn't changed, on `feature/edit-lock` | C-14 |
 | 2026-12-03 | Approved hand-overs merged to `main`; AD-25 Accepted | R-13 |
 | 2026-12-03 | Hand-overs need the holder's approval; the two-minute window is gone, on `feature/approve-handover` | R-13, R-11 |
 | 2026-12-03 | Flaky socket test traced to a text-search privacy check colliding with random lobby codes; fixed structurally | T-6 |

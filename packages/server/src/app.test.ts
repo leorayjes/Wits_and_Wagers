@@ -444,14 +444,127 @@ describe('socket flow', () => {
         },
       ],
     };
-    expect((await ann.socket.emitWithAck('host:saveSet', { set, replaceId: null })).ok).toBe(false);
-    expect(await host.socket.emitWithAck('host:saveSet', { set, replaceId: null })).toEqual({
+    const req = { set, replaceId: null, revision: null };
+    expect((await ann.socket.emitWithAck('host:saveSet', req)).ok).toBe(false);
+    expect(await host.socket.emitWithAck('host:saveSet', req)).toEqual({
       ok: true,
       data: { setId: 'written', name: 'Written' },
     });
     await until(() =>
       last(host.views)?.host?.catalog.some((s) => s.id === 'written') ? true : undefined,
     );
+  });
+});
+
+describe('editor locks (C-14)', () => {
+  const written = (answer: string) => ({
+    schemaVersion: 2,
+    id: 'shared',
+    name: 'Shared',
+    categories: [
+      {
+        id: 'c',
+        name: 'C',
+        questions: [{ id: 'q', prompt: 'P', answer, value: 100 }],
+        subcategories: [],
+      },
+    ],
+  });
+
+  /** Two hosts in two games, and an imported set they could both edit. */
+  async function twoHosts() {
+    const a = await client();
+    unwrap(await a.socket.emitWithAck('game:create', {}));
+    const b = await client();
+    unwrap(await b.socket.emitWithAck('game:create', {}));
+    const saved = await a.socket.emitWithAck('host:saveSet', {
+      set: written('First'),
+      replaceId: null,
+      revision: null,
+    });
+    expect(saved.ok).toBe(true);
+    return { a, b };
+  }
+
+  const editing = (d: Device) =>
+    last(d.views)?.host?.catalog.find((s) => s.id === 'shared')?.editing;
+
+  it('locks a set to the device editing it, across games, until it saves', async () => {
+    const { a, b } = await twoHosts();
+    const opened = unwrap2(await a.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    expect(JSON.parse(opened.json).id).toBe('shared');
+    await until(() => (editing(b) ? true : undefined));
+
+    // The other host can't open, delete or save over it.
+    const refused = await b.socket.emitWithAck('host:editSet', { setId: 'shared' });
+    expect(!refused.ok && refused.message).toMatch(/open in the editor on another host's device/);
+    expect((await b.socket.emitWithAck('host:deleteSet', { setId: 'shared' })).ok).toBe(false);
+    const over = await b.socket.emitWithAck('host:saveSet', {
+      set: written('Theirs'),
+      replaceId: 'shared',
+      revision: opened.revision,
+    });
+    expect(over.ok).toBe(false);
+
+    // Saving releases it, and the other host can open the new version.
+    const save = await a.socket.emitWithAck('host:saveSet', {
+      set: written('Mine'),
+      replaceId: 'shared',
+      revision: opened.revision,
+    });
+    expect(save.ok).toBe(true);
+    await until(() => (editing(b) === false ? true : undefined));
+    const next = unwrap2(await b.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    expect(next.json).toContain('Mine');
+  });
+
+  it('releases the lock when the editor closes or its device disconnects', async () => {
+    const { a, b } = await twoHosts();
+    unwrap2(await a.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    expect((await a.socket.emitWithAck('host:closeEditor')).ok).toBe(true);
+    await until(() => (editing(b) === false ? true : undefined));
+
+    unwrap2(await b.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    await until(() => (editing(a) ? true : undefined));
+    b.socket.disconnect();
+    await until(() => (editing(a) === false ? true : undefined));
+    unwrap2(await a.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+  });
+
+  it('releases the lock when its device loses the controls (C-12)', async () => {
+    const { a, b } = await twoHosts();
+    unwrap2(await a.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    await until(() => (editing(b) ? true : undefined));
+    expect((await a.socket.emitWithAck('host:setView', { view: 'display' })).ok).toBe(true);
+    await until(() => (editing(b) === false ? true : undefined));
+  });
+
+  it('refuses a save over a set that changed since it was opened, even with no lock', async () => {
+    const { a, b } = await twoHosts();
+    const stale = unwrap2(await a.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    await a.socket.emitWithAck('host:closeEditor'); // as if its lock had lapsed
+    const fresh = unwrap2(await b.socket.emitWithAck('host:editSet', { setId: 'shared' }));
+    unwrap2(
+      await b.socket.emitWithAck('host:saveSet', {
+        set: written('Theirs'),
+        replaceId: 'shared',
+        revision: fresh.revision,
+      }),
+    );
+    const late = await a.socket.emitWithAck('host:saveSet', {
+      set: written('Mine'),
+      replaceId: 'shared',
+      revision: stale.revision,
+    });
+    expect(!late.ok && late.message).toMatch(/changed by someone else/);
+    const now = unwrap2(await b.socket.emitWithAck('host:exportSet', { setId: 'shared' }));
+    expect(now.json).toContain('Theirs');
+  });
+
+  it('never locks built-in sets; they are copied instead', async () => {
+    const { a } = await twoHosts();
+    const refused = await a.socket.emitWithAck('host:editSet', { setId: 'tiny' });
+    expect(!refused.ok && refused.message).toMatch(/read-only/);
   });
 });
 

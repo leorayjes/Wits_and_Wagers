@@ -1,4 +1,4 @@
-// In-app question editor (SPEC C-13, C-12).
+// In-app question editor (SPEC C-13, C-12, C-14).
 import { expect, test } from './fixtures';
 
 const tag = () => Math.random().toString(36).slice(2, 7);
@@ -96,4 +96,56 @@ test('adds questions to an existing set, and they are there next time (C-13)', a
   await expect(entry.locator('label', { hasText: 'Oceans' })).toContainText('(2)');
   await entry.getByRole('button', { name: 'Edit' }).click();
   await expect(game.panel.locator('.editor').getByLabel('Answer', { exact: true })).toHaveCount(2);
+});
+
+test('locks a set open in the editor against another host, until it is saved or closed (C-14)', async ({
+  game,
+  browser,
+}) => {
+  const name = `Locked ${tag()}`;
+  await game.panel.getByRole('button', { name: 'New set' }).click();
+  let editor = game.panel.locator('.editor');
+  await editor.getByLabel('Set name', { exact: true }).fill(name);
+  await editor.getByLabel('Question', { exact: true }).fill('Which is the tallest mountain?');
+  await editor.getByLabel('Answer', { exact: true }).fill('Everest');
+  await editor.getByRole('button', { name: 'Save set' }).click();
+  await expect(game.panel.getByText(`Saved "${name}".`)).toBeVisible();
+
+  // A second host runs another game on the same server.
+  const other = await (
+    await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  ).newPage();
+  await other.goto('/');
+  await other.getByText('Hosting a game? Start here').click();
+  await other.getByRole('button', { name: 'Create game' }).click();
+  const theirs = other.locator('.display-controls details', { hasText: name });
+  await theirs.locator('summary').click();
+  await expect(theirs.getByRole('button', { name: 'Edit' })).toBeVisible();
+
+  // The first host opens it: the second sees it being edited, with no Edit or Delete.
+  const mine = game.panel.locator('details', { hasText: name });
+  if ((await mine.getAttribute('open')) === null) await mine.locator('summary').click();
+  await mine.getByRole('button', { name: 'Edit' }).click();
+  editor = game.panel.locator('.editor');
+  await expect(theirs.locator('.badge.editing')).toHaveText('being edited');
+  await expect(theirs.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+  await expect(theirs.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+
+  // Saving frees it, and the second host opens the saved version.
+  await editor.getByLabel('Answer', { exact: true }).fill('Mount Everest');
+  await editor.getByRole('button', { name: 'Save set' }).click();
+  await expect(game.panel.getByText(`Saved "${name}".`)).toBeVisible();
+  await expect(theirs.locator('.badge.editing')).toHaveCount(0);
+  await theirs.getByRole('button', { name: 'Edit' }).click();
+  const theirEditor = other.locator('.display-controls .editor');
+  await expect(theirEditor.getByLabel('Answer', { exact: true })).toHaveValue('Mount Everest');
+
+  // Now the first host sees it locked, until the second cancels.
+  const mineAgain = game.panel.locator('details', { hasText: name });
+  await expect(mineAgain.locator('.badge.editing')).toBeVisible();
+  await theirEditor.getByRole('button', { name: 'Cancel' }).click();
+  await expect(mineAgain.locator('.badge.editing')).toHaveCount(0);
+  if ((await mineAgain.getAttribute('open')) === null) await mineAgain.locator('summary').click();
+  await expect(mineAgain.getByRole('button', { name: 'Edit' })).toBeVisible();
+  await other.context().close();
 });

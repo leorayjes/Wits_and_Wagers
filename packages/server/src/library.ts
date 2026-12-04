@@ -1,6 +1,7 @@
 // The question library (SPEC C-3, C-4, C-5, C-11; ARCHITECTURE AD-16).
 // Built-in sets come from content/ and are read-only. Imported sets are saved one file
 // per set in the import folder and offered to every later game.
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -72,8 +73,16 @@ export class QuestionLibrary {
     return this.entries.get(setId)?.set;
   }
 
-  /** What hosts see in setup: names and counts, never questions or answers (SPEC R-6). */
-  catalog(): CatalogSet[] {
+  /** Whether a set exists and was imported or saved here, so it can be edited (C-13). */
+  isImported(setId: string): boolean {
+    return this.entries.get(setId)?.builtIn === false;
+  }
+
+  /**
+   * What hosts see in setup: names and counts, never questions or answers (SPEC R-6).
+   * `editing` marks sets locked in the editor (C-14).
+   */
+  catalog(editing: (setId: string) => boolean = () => false): CatalogSet[] {
     return [...this.entries.values()]
       .sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.set.name.localeCompare(b.set.name))
       .map(({ set, builtIn }) => ({
@@ -81,6 +90,7 @@ export class QuestionLibrary {
         name: set.name,
         description: set.description ?? null,
         builtIn,
+        editing: editing(set.id),
         questionCount: countQuestions(set),
         categories: set.categories.map((c) => ({
           key: columnKey(set.id, c.id),
@@ -169,10 +179,24 @@ export class QuestionLibrary {
   }
 
   /**
-   * SPEC C-13: saves a set written in the editor, with the same checks as an import (C-4,
-   * C-11). `replaceId` saves over an imported set (its id can't change); null creates a set.
+   * A set's revision: a hash of its stored form, so a save can tell whether the set changed
+   * since the editor opened it (SPEC C-14, AD-26).
    */
-  async saveSet(data: unknown, replaceId: string | null): Promise<Result<QuestionSet>> {
+  revision(setId: string): string | undefined {
+    const set = this.get(setId);
+    if (!set) return undefined;
+    return createHash('sha256').update(JSON.stringify(set)).digest('base64url').slice(0, 16);
+  }
+
+  /**
+   * SPEC C-13: saves a set written in the editor, with the same checks as an import (C-4,
+   * C-11). `replace` saves over an imported set (its id can't change) and is refused unless the
+   * set is still at the revision the editor opened (C-14); null creates a set.
+   */
+  async saveSet(
+    data: unknown,
+    replace: { id: string; revision: string } | null,
+  ): Promise<Result<QuestionSet>> {
     if (!this.importDir) return fail('NOT_ALLOWED', 'Saving sets is turned off on this server.');
     if (Buffer.byteLength(JSON.stringify(data ?? null), 'utf8') > MAX_IMPORT_BYTES) {
       return fail('BAD_REQUEST', `That set is over ${MAX_IMPORT_BYTES / 1_000_000} MB.`);
@@ -181,13 +205,27 @@ export class QuestionLibrary {
     if (!checked.ok) return checked;
     const set = checked.data;
     const existing = this.entries.get(set.id);
-    if (replaceId !== null) {
-      const target = this.entries.get(replaceId);
+    if (replace !== null) {
+      const target = this.entries.get(replace.id);
       if (!target) return fail('NOT_FOUND', 'That set no longer exists.');
       if (target.builtIn) return fail('NOT_ALLOWED', 'Built-in sets are read-only. Copy it first.');
-      if (set.id !== replaceId) return fail('BAD_REQUEST', "A saved set's id can't change.");
-      await this.write(set);
+      if (set.id !== replace.id) return fail('BAD_REQUEST', "A saved set's id can't change.");
+      if (this.revision(replace.id) !== replace.revision) {
+        return fail(
+          'NOT_ALLOWED',
+          'This set was changed by someone else since you opened it, so your changes were not ' +
+            'saved. Copy what you need, then close and open it again.',
+        );
+      }
+      // In memory first, before awaiting the write, so a save arriving meanwhile sees the new
+      // revision (AD-26). The file write failing puts the old set back.
       this.entries.set(set.id, { set, builtIn: false });
+      try {
+        await this.write(set);
+      } catch (err) {
+        this.entries.set(set.id, target);
+        throw err;
+      }
       return ok(set);
     }
     if (existing) return fail('NOT_ALLOWED', `A set with id "${set.id}" already exists.`);
