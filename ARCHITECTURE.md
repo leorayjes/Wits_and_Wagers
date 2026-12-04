@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-31 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-32 are Accepted.
 
 ---
 
@@ -710,7 +710,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-32 — A per-game stats tally on the server, turned into cards and awards at the end
 
-- **Status:** Proposed · **Serves:** G-22, G-23, G-24, G-25, G-26, G-13
+- **Status:** Accepted · **Serves:** G-22, G-23, G-24, G-25, G-26, G-13
 - **Context:** The end-of-game cards and awards need to know what happened during the game: who buzzed first and how fast, who answered right in which category, who stole from whom, and who bet what on whom. The game only keeps scores and the current question; everything else is forgotten when the question ends.
 - **Decision:**
   - **Tally:** each game keeps a `GameStats` tally per player, in memory with the game (AD-7). The game updates it as things happen: each buzz (its position, and milliseconds since the question appeared, on the game's clock), each judged answer (its category, the points it earned, and for a steal, whose miss it followed), each settled bet including passes, every player's place after each score change, and joins after the start. **Play again** and **Restart** clear it.

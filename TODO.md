@@ -292,7 +292,7 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 
 ### Stats cards and awards
 
-On `feature/awards` (AD-32).
+Merged to `main` on 2026-12-04 from `feature/awards` (AD-32).
 
 - [x] A per-game stats log on the server: buzzes and how fast they came, answers by category, steals, bets, standings after each score change and late joins; cleared by Play again and Restart (G-22, G-18)
 - [x] Stats cards built when the game ends, with steal and betting stats only when those settings are on (G-22)
@@ -307,7 +307,7 @@ On `feature/awards` (AD-32).
 
 ### Starting bank
 
-On `feature/starting-bank`.
+Merged to `main` on 2026-12-04 from `feature/starting-bank`.
 
 - [x] `startingBank` in setup: default 500, from 0 to 10,000, offered as a list of amounts in the Rules section (G-27)
 - [x] Every player holds the bank in the lobby (and follows a change to it), after Play again and Restart, and on joining after the start; a rejoining player keeps their score (G-27, G-18, N-5)
@@ -323,6 +323,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-04 | Stats cards, awards and the starting bank merged to `main`; AD-32 Accepted | G-22, G-23, G-24, G-25, G-26, G-27 |
 | 2026-12-04 | Starting bank in the lobby settings, 500 by default, on `feature/starting-bank` | G-27 |
 | 2026-12-04 | Starting bank planned | G-27 |
 | 2026-12-04 | Score correction by hand removed (tests earn their points by answering); cards centered; no bet results over them; Awards per player has No limit, on `feature/awards` | G-12, G-23, G-24, G-25 |
