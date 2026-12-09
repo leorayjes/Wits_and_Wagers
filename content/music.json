@@ -439,16 +439,16 @@
               "value": 200
             },
             {
-              "id": "90s-rock-spoons",
-              "prompt": "In \"Ironic\", it's like ten thousand spoons when all you need is… what?",
-              "answer": "\"…a knife\"",
-              "value": 200
-            },
-            {
               "id": "90s-rock-entertain-us",
               "prompt": "Finish the line from \"Smells Like Teen Spirit\": \"Here we are now…\"",
               "answer": "\"…entertain us\"",
               "value": 200
+            },
+            {
+              "id": "90s-rock-spoons",
+              "prompt": "In \"Ironic\", it's like ten thousand spoons when all you need is… what?",
+              "answer": "\"…a knife\"",
+              "value": 400
             },
             {
               "id": "90s-rock-losing-my-religion",

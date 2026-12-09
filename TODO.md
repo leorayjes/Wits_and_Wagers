@@ -342,7 +342,7 @@ New built-in sets, on `content/pop-culture`. Values follow the board's rows: 200
 - [x] Lord of the Rings sub-category: 15 questions, three at every value (C-8, C-10)
 - [x] "Music" set with a 90s Country sub-category: 33 questions, five to eight at every value: "who sang", lyrics and other kinds (C-3, C-8, C-10)
 - [x] 90s Rap & Hip Hop sub-category: 33 questions, five to seven at every value, the same mix of kinds (C-8, C-10)
-- [x] 90s Rock & Alternative sub-category: 33 questions, five to seven at every value, the same mix of kinds (C-8, C-10)
+- [x] 90s Rock & Alternative sub-category: 33 questions, four to eight at every value, the same mix of kinds (C-8, C-10)
 - [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
 
 ## Backlog — ideas not yet in the spec
