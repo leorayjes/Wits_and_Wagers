@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 2,
+  "id": "music",
+  "name": "Music",
+  "description": "Built-in music set, one sub-category per genre or era (SPEC C-3, C-8).",
+  "categories": [
+    {
+      "id": "music",
+      "name": "Music",
+      "subcategories": [
+        {
+          "id": "90s-country",
+          "name": "90s Country",
+          "questions": [
+            {
+              "id": "90s-country-low-places",
+              "prompt": "Who sang the 1990 hit \"Friends in Low Places\"?",
+              "answer": "Garth Brooks",
+              "value": 200
+            },
+            {
+              "id": "90s-country-achy-breaky",
+              "prompt": "Who sang \"Achy Breaky Heart\" (1992)?",
+              "answer": "Billy Ray Cyrus",
+              "value": 200
+            },
+            {
+              "id": "90s-country-feel-like-a-woman",
+              "prompt": "Which Canadian singer released \"Man! I Feel Like a Woman!\"?",
+              "answer": "Shania Twain",
+              "value": 200
+            },
+            {
+              "id": "90s-country-opry",
+              "prompt": "In 1990 Garth Brooks became a member of which Nashville radio show and stage, \"the show that made country music famous\"?",
+              "answer": "The Grand Ole Opry",
+              "value": 200
+            },
+            {
+              "id": "90s-country-lets-go-girls",
+              "prompt": "What is shouted at the very start of \"Man! I Feel Like a Woman!\"?",
+              "answer": "\"Let's go, girls!\"",
+              "value": 200
+            },
+            {
+              "id": "90s-country-blue",
+              "prompt": "Which singer was just 13 when her 1996 breakout hit \"Blue\" came out?",
+              "answer": "LeAnn Rimes",
+              "value": 400
+            },
+            {
+              "id": "90s-country-wide-open-spaces",
+              "prompt": "Which trio had a 1998 hit with \"Wide Open Spaces\"?",
+              "answer": "The Dixie Chicks (now The Chicks)",
+              "value": 400
+            },
+            {
+              "id": "90s-country-its-your-love",
+              "prompt": "Which married couple sang the 1997 duet \"It's Your Love\"?",
+              "answer": "Tim McGraw and Faith Hill",
+              "value": 400
+            },
+            {
+              "id": "90s-country-king-of-country",
+              "prompt": "Which singer is known as the \"King of Country\"?",
+              "answer": "George Strait",
+              "value": 400
+            },
+            {
+              "id": "90s-country-river",
+              "prompt": "In Alan Jackson's \"Chattahoochee\", what is the Chattahoochee?",
+              "answer": "A river (in Georgia)",
+              "value": 400
+            },
+            {
+              "id": "90s-country-beer-chases",
+              "prompt": "In \"Friends in Low Places\", the whiskey drowns and what chases the singer's blues away?",
+              "answer": "The beer",
+              "value": 400
+            },
+            {
+              "id": "90s-country-moon-and-stars",
+              "prompt": "In \"I Swear\", the singer swears by what?",
+              "answer": "The moon and the stars (in the sky)",
+              "value": 400
+            },
+            {
+              "id": "90s-country-chattahoochee",
+              "prompt": "Who sang \"Chattahoochee\" (1993)?",
+              "answer": "Alan Jackson",
+              "value": 600
+            },
+            {
+              "id": "90s-country-boot-scootin",
+              "prompt": "Which duo had a 1992 hit with \"Boot Scootin' Boogie\"?",
+              "answer": "Brooks & Dunn",
+              "value": 600
+            },
+            {
+              "id": "90s-country-independence-day",
+              "prompt": "Who sang \"Independence Day\" (1994), about a mother who fights back against an abusive husband?",
+              "answer": "Martina McBride",
+              "value": 600
+            },
+            {
+              "id": "90s-country-boots",
+              "prompt": "In \"Friends in Low Places\", what did the singer show up in, ruining the black-tie affair?",
+              "answer": "Boots",
+              "value": 600
+            },
+            {
+              "id": "90s-country-come-on-over",
+              "prompt": "What is the name of Shania Twain's 1997 album, the best-selling album ever by a female country artist?",
+              "answer": "Come On Over",
+              "value": 600
+            },
+            {
+              "id": "90s-country-hoochie-coochie",
+              "prompt": "Finish the line from \"Chattahoochee\": \"Way down yonder on the Chattahoochee, it gets hotter than a…\"",
+              "answer": "\"…hoochie coochie\"",
+              "value": 600
+            },
+            {
+              "id": "90s-country-seventeen",
+              "prompt": "How old is the narrator the summer she remembers in \"Strawberry Wine\"?",
+              "answer": "Seventeen",
+              "value": 600
+            },
+            {
+              "id": "90s-country-big-mistakes",
+              "prompt": "In \"Wide Open Spaces\", she needs room to do what?",
+              "answer": "To make her big mistakes",
+              "value": 600
+            },
+            {
+              "id": "90s-country-strawberry-wine",
+              "prompt": "Who sang \"Strawberry Wine\" (1996)?",
+              "answer": "Deana Carter",
+              "value": 800
+            },
+            {
+              "id": "90s-country-tractor",
+              "prompt": "Who sang \"She Thinks My Tractor's Sexy\" (1999)?",
+              "answer": "Kenny Chesney",
+              "value": 800
+            },
+            {
+              "id": "90s-country-i-swear",
+              "prompt": "All-4-One had a pop hit with \"I Swear\" in 1994, but which country singer recorded it first?",
+              "answer": "John Michael Montgomery",
+              "value": 800
+            },
+            {
+              "id": "90s-country-the-judds",
+              "prompt": "Which mother-daughter duo played their farewell concert in 1991 after the mother fell ill?",
+              "answer": "The Judds (Naomi and Wynonna)",
+              "value": 800
+            },
+            {
+              "id": "90s-country-bear-claw",
+              "prompt": "According to the song \"Indian Outlaw\", what do Tim McGraw's friends call him?",
+              "answer": "Bear Claw",
+              "value": 800
+            },
+            {
+              "id": "90s-country-one-for-each-hand",
+              "prompt": "In Garth Brooks's \"Two Piña Coladas\", why does he want two?",
+              "answer": "One for each hand",
+              "value": 800
+            },
+            {
+              "id": "90s-country-chris-gaines",
+              "prompt": "What was the name of Garth Brooks's rock-star alter ego in 1999?",
+              "answer": "Chris Gaines",
+              "value": 1000
+            },
+            {
+              "id": "90s-country-pickup-man",
+              "prompt": "Who sang \"Pickup Man\" (1994) and \"John Deere Green\" (1993)?",
+              "answer": "Joe Diffie",
+              "value": 1000
+            },
+            {
+              "id": "90s-country-watermelon-crawl",
+              "prompt": "Who sang the line-dance hit \"Watermelon Crawl\" (1994)?",
+              "answer": "Tracy Byrd",
+              "value": 1000
+            },
+            {
+              "id": "90s-country-independence-day-fire",
+              "prompt": "In Martina McBride's \"Independence Day\", what does the abused mother do while her daughter is at the town's Fourth of July fair?",
+              "answer": "She sets the house on fire (burns it down)",
+              "value": 1000
+            },
+            {
+              "id": "90s-country-ropin-the-wind",
+              "prompt": "Which 1991 Garth Brooks album was the first country album to debut at No. 1 on the Billboard 200 pop chart?",
+              "answer": "Ropin' the Wind",
+              "value": 1000
+            },
+            {
+              "id": "90s-country-gene-and-roy",
+              "prompt": "In Toby Keith's \"Should've Been a Cowboy\", he wishes he could steal the young girls' hearts just like which two singing cowboys?",
+              "answer": "Gene and Roy (Gene Autry and Roy Rogers)",
+              "value": 1000
+            },
+            {
+              "id": "90s-country-kill-this-man",
+              "prompt": "In \"Achy Breaky Heart\", what might his heart do if you tell it?",
+              "answer": "Blow up and kill this man",
+              "value": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

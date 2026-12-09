@@ -340,6 +340,7 @@ New built-in sets, on `content/pop-culture`. Values follow the board's rows: 200
 - [x] "Pop Culture" set with a Star Wars sub-category: 13 questions, two or three at every value (C-3, C-8, C-10)
 - [x] Harry Potter sub-category: 15 questions, three at every value (C-8, C-10)
 - [x] Lord of the Rings sub-category: 15 questions, three at every value (C-8, C-10)
+- [x] "Music" set with a 90s Country sub-category: 33 questions, five to eight at every value: "who sang", lyrics and other kinds (C-3, C-8, C-10)
 - [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
 
 ## Backlog — ideas not yet in the spec
@@ -352,6 +353,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-09 | Built-in "Music" set, starting with 90s Country, on `content/pop-culture` | C-3, C-8, C-10 |
 | 2026-12-09 | Lord of the Rings sub-category added to the Pop Culture set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | Harry Potter sub-category added to the Pop Culture set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | Built-in "Pop Culture" set, starting with Star Wars, on `content/pop-culture` | C-3, C-8, C-10 |

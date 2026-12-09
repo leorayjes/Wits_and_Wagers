@@ -28,7 +28,9 @@ describe('built-in content (C-3, C-8)', () => {
   it('loads every built-in set, valid, with the starter as the default board', async () => {
     const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: null });
     const ids = lib.catalog().map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['starter', 'nature-and-space', 'pop-culture']));
+    expect(ids).toEqual(
+      expect.arrayContaining(['starter', 'nature-and-space', 'pop-culture', 'music']),
+    );
     expect(lib.defaultColumns(8)).toHaveLength(6);
     expect(lib.defaultColumns(8).every((k) => k.startsWith('starter/'))).toBe(true);
     for (const c of lib.get('starter')!.categories) {
