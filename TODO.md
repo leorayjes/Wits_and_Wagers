@@ -343,6 +343,7 @@ New built-in sets, on `content/pop-culture`. Values follow the board's rows: 200
 - [x] "Music" set with a 90s Country sub-category: 33 questions, five to eight at every value: "who sang", lyrics and other kinds (C-3, C-8, C-10)
 - [x] 90s Rap & Hip Hop sub-category: 33 questions, five to seven at every value, the same mix of kinds (C-8, C-10)
 - [x] 90s Rock & Alternative sub-category: 33 questions, four to eight at every value, the same mix of kinds (C-8, C-10)
+- [x] 90s Pop sub-category: 34 questions, six to eight at every value, the same mix of kinds (C-8, C-10)
 - [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
 
 ## Backlog — ideas not yet in the spec
@@ -355,6 +356,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-09 | 90s Pop sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | 90s Rock & Alternative sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | 90s Rap & Hip Hop sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | Built-in "Music" set, starting with 90s Country, on `content/pop-culture` | C-3, C-8, C-10 |

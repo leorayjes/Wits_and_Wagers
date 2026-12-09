@@ -619,6 +619,216 @@
               "value": 1000
             }
           ]
+        },
+        {
+          "id": "90s-pop",
+          "name": "90s Pop",
+          "questions": [
+            {
+              "id": "90s-pop-my-heart-will-go-on",
+              "prompt": "Who performed \"My Heart Will Go On\" (1997)?",
+              "answer": "Celine Dion",
+              "value": 200
+            },
+            {
+              "id": "90s-pop-barbie-girl",
+              "prompt": "Who performed \"Barbie Girl\" (1997)?",
+              "answer": "Aqua",
+              "value": 200
+            },
+            {
+              "id": "90s-pop-my-friends",
+              "prompt": "Finish the line from \"Wannabe\": \"If you wanna be my lover, you gotta get with…\"",
+              "answer": "\"…my friends\"",
+              "value": 200
+            },
+            {
+              "id": "90s-pop-fantastic",
+              "prompt": "Finish the line from \"Barbie Girl\": \"Life in plastic, it's…\"",
+              "answer": "\"…fantastic\"",
+              "value": 200
+            },
+            {
+              "id": "90s-pop-nsync",
+              "prompt": "Justin Timberlake rose to fame in which boy band?",
+              "answer": "*NSYNC",
+              "value": 200
+            },
+            {
+              "id": "90s-pop-christmas",
+              "prompt": "What is Mariah Carey's 1994 Christmas hit?",
+              "answer": "\"All I Want for Christmas Is You\"",
+              "value": 200
+            },
+            {
+              "id": "90s-pop-i-want-it-that-way",
+              "prompt": "Who performed \"I Want It That Way\" (1999)?",
+              "answer": "Backstreet Boys",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-believe",
+              "prompt": "Who performed \"Believe\" (1998)?",
+              "answer": "Cher",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-loneliness",
+              "prompt": "In \"…Baby One More Time\", what is her loneliness doing?",
+              "answer": "\"Killing me\"",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-rivers-and-lakes",
+              "prompt": "In \"Waterfalls\", instead of chasing waterfalls, what should you stick to?",
+              "answer": "The rivers and the lakes that you're used to",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-hanson",
+              "prompt": "Which trio of brothers sang \"MMMBop\" (1997)?",
+              "answer": "Hanson",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-macarena",
+              "prompt": "Which 1996 dance-craze song by Los del Río spent 14 weeks at No. 1?",
+              "answer": "\"Macarena\"",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-bodyguard",
+              "prompt": "Whitney Houston's \"I Will Always Love You\" comes from which 1992 movie?",
+              "answer": "The Bodyguard",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-posh",
+              "prompt": "Which Spice Girl married David Beckham in 1999?",
+              "answer": "Posh Spice (Victoria Beckham, née Adams)",
+              "value": 400
+            },
+            {
+              "id": "90s-pop-smooth",
+              "prompt": "Who performed \"Smooth\" (1999)?",
+              "answer": "Santana (featuring Rob Thomas)",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-torn",
+              "prompt": "Who performed \"Torn\" (1997)?",
+              "answer": "Natalie Imbruglia",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-no-scrubs",
+              "prompt": "Who performed \"No Scrubs\" (1999)?",
+              "answer": "TLC",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-mambo",
+              "prompt": "Who performed \"Mambo No. 5\" (1999)?",
+              "answer": "Lou Bega",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-rub-me",
+              "prompt": "In \"Genie in a Bottle\", if you wanna be with her, you gotta do what?",
+              "answer": "\"Rub me the right way\"",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-heartache",
+              "prompt": "Finish the line from \"I Want It That Way\": \"Tell me why, ain't nothin' but a…\"",
+              "answer": "\"…heartache\"",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-mickey-mouse-club",
+              "prompt": "Britney Spears, Christina Aguilera and Justin Timberlake were all child cast members of which TV show?",
+              "answer": "The (All-New) Mickey Mouse Club",
+              "value": 600
+            },
+            {
+              "id": "90s-pop-truly-madly-deeply",
+              "prompt": "Who performed \"Truly Madly Deeply\" (1997)?",
+              "answer": "Savage Garden",
+              "value": 800
+            },
+            {
+              "id": "90s-pop-too-sexy",
+              "prompt": "Who performed \"I'm Too Sexy\" (1991)?",
+              "answer": "Right Said Fred",
+              "value": 800
+            },
+            {
+              "id": "90s-pop-voodoo-dolls",
+              "prompt": "In \"Livin' la Vida Loca\", she's into superstitions, black cats and what?",
+              "answer": "Voodoo dolls",
+              "value": 800
+            },
+            {
+              "id": "90s-pop-out-of-faith",
+              "prompt": "Finish the line from \"Torn\": \"I'm all out of…\"",
+              "answer": "\"…faith\"",
+              "value": 800
+            },
+            {
+              "id": "90s-pop-busta",
+              "prompt": "In \"No Scrubs\", a scrub is a guy who thinks he's fly and is also known as a what?",
+              "answer": "A busta",
+              "value": 800
+            },
+            {
+              "id": "90s-pop-auto-tune",
+              "prompt": "Which 1998 hit made Auto-Tune famous as a vocal effect?",
+              "answer": "\"Believe\" (Cher)",
+              "value": 800
+            },
+            {
+              "id": "90s-pop-kiss-me",
+              "prompt": "Who performed \"Kiss Me\" (1998)?",
+              "answer": "Sixpence None the Richer",
+              "value": 1000
+            },
+            {
+              "id": "90s-pop-steal-my-sunshine",
+              "prompt": "Who performed \"Steal My Sunshine\" (1999)?",
+              "answer": "Len",
+              "value": 1000
+            },
+            {
+              "id": "90s-pop-milky-twilight",
+              "prompt": "Finish the line from \"Kiss Me\": \"Kiss me beneath the milky…\"",
+              "answer": "\"…twilight\"",
+              "value": 1000
+            },
+            {
+              "id": "90s-pop-milli-vanilli",
+              "prompt": "Which duo had its 1990 Best New Artist Grammy taken away for lip-syncing?",
+              "answer": "Milli Vanilli",
+              "value": 1000
+            },
+            {
+              "id": "90s-pop-menudo",
+              "prompt": "Before going solo, Ricky Martin was in which Puerto Rican boy band?",
+              "answer": "Menudo",
+              "value": 1000
+            },
+            {
+              "id": "90s-pop-pearlman",
+              "prompt": "Which Orlando businessman created two of the decade's biggest boy bands, and later went to prison for fraud?",
+              "answer": "Lou Pearlman (Backstreet Boys and *NSYNC)",
+              "value": 1000
+            },
+            {
+              "id": "90s-pop-mulan",
+              "prompt": "Christina Aguilera's first hit recording, \"Reflection\", was from which 1998 Disney movie?",
+              "answer": "Mulan",
+              "value": 1000
+            }
+          ]
         }
       ]
     }
