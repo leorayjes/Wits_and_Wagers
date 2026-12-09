@@ -338,6 +338,7 @@ Merged to `main` on 2026-12-04 from `chore/typescript-7` (AD-34).
 New built-in sets, on `content/pop-culture`. Values follow the board's rows: 200 is something most players know, 1000 is something only a fan would know. A column can hold several questions at a value, so replays get new ones (C-10, G-19).
 
 - [x] "Pop Culture" set with a Star Wars sub-category: 13 questions, two or three at every value (C-3, C-8, C-10)
+- [x] Harry Potter sub-category: 15 questions, three at every value (C-8, C-10)
 - [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
 
 ## Backlog — ideas not yet in the spec
@@ -350,6 +351,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-09 | Harry Potter sub-category added to the Pop Culture set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | Built-in "Pop Culture" set, starting with Star Wars, on `content/pop-culture` | C-3, C-8, C-10 |
 | 2026-12-04 | TypeScript 7 type-checking merged to `main`; AD-34 Accepted | T-4 |
 | 2026-12-04 | The typecheck step runs TypeScript 7; TypeScript 6 stays for typescript-eslint, on `chore/typescript-7` | T-4 |

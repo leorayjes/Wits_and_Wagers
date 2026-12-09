@@ -91,6 +91,102 @@
               "value": 1000
             }
           ]
+        },
+        {
+          "id": "harry-potter",
+          "name": "Harry Potter",
+          "questions": [
+            {
+              "id": "harry-potter-gryffindor",
+              "prompt": "Which Hogwarts house is Harry Potter sorted into?",
+              "answer": "Gryffindor",
+              "value": 200
+            },
+            {
+              "id": "harry-potter-hedwig",
+              "prompt": "What is the name of Harry's snowy owl?",
+              "answer": "Hedwig",
+              "value": 200
+            },
+            {
+              "id": "harry-potter-platform",
+              "prompt": "From which platform at King's Cross station does the Hogwarts Express leave?",
+              "answer": "Platform nine and three-quarters (9¾)",
+              "value": 200
+            },
+            {
+              "id": "harry-potter-alohomora",
+              "prompt": "What does the spell \"Alohomora\" do?",
+              "answer": "Unlocks doors (opens locks)",
+              "value": 400
+            },
+            {
+              "id": "harry-potter-burrow",
+              "prompt": "What is the Weasley family's home called?",
+              "answer": "The Burrow",
+              "value": 400
+            },
+            {
+              "id": "harry-potter-riddle",
+              "prompt": "What was Lord Voldemort's name at birth?",
+              "answer": "Tom Marvolo Riddle (accept Tom Riddle)",
+              "value": 400
+            },
+            {
+              "id": "harry-potter-fluffy",
+              "prompt": "What is the name of Hagrid's three-headed dog?",
+              "answer": "Fluffy",
+              "value": 600
+            },
+            {
+              "id": "harry-potter-prince",
+              "prompt": "Who is the Half-Blood Prince?",
+              "answer": "Severus Snape",
+              "value": 600
+            },
+            {
+              "id": "harry-potter-crookshanks",
+              "prompt": "What is the name of Hermione's cat?",
+              "answer": "Crookshanks",
+              "value": 600
+            },
+            {
+              "id": "harry-potter-wand-core",
+              "prompt": "What is the core of Harry's wand?",
+              "answer": "A phoenix feather (from Fawkes)",
+              "value": 800
+            },
+            {
+              "id": "harry-potter-unforgivable",
+              "prompt": "Name all three Unforgivable Curses.",
+              "answer": "Imperius, Cruciatus, and the Killing Curse (accept Imperio, Crucio, Avada Kedavra)",
+              "value": 800
+            },
+            {
+              "id": "harry-potter-wheezes",
+              "prompt": "What is the name of Fred and George Weasley's joke shop?",
+              "answer": "Weasleys' Wizard Wheezes",
+              "value": 800
+            },
+            {
+              "id": "harry-potter-socks",
+              "prompt": "What does Dumbledore tell Harry he sees in the Mirror of Erised?",
+              "answer": "Himself holding a pair of thick woollen socks",
+              "value": 1000
+            },
+            {
+              "id": "harry-potter-otter",
+              "prompt": "What form does Hermione's Patronus take?",
+              "answer": "An otter",
+              "value": 1000
+            },
+            {
+              "id": "harry-potter-birth-year",
+              "prompt": "In what year was Harry Potter born?",
+              "answer": "1980 (31 July)",
+              "value": 1000
+            }
+          ]
         }
       ]
     }
