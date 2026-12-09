@@ -211,6 +211,210 @@
               "value": 1000
             }
           ]
+        },
+        {
+          "id": "90s-rap",
+          "name": "90s Rap & Hip Hop",
+          "questions": [
+            {
+              "id": "90s-rap-ice-ice-baby",
+              "prompt": "Who performed \"Ice Ice Baby\" (1990)?",
+              "answer": "Vanilla Ice",
+              "value": 200
+            },
+            {
+              "id": "90s-rap-gangstas-paradise",
+              "prompt": "Who performed \"Gangsta's Paradise\" (1995)?",
+              "answer": "Coolio",
+              "value": 200
+            },
+            {
+              "id": "90s-rap-hammer-time",
+              "prompt": "In \"U Can't Touch This\", what comes after \"Stop!\"?",
+              "answer": "\"Hammer time!\"",
+              "value": 200
+            },
+            {
+              "id": "90s-rap-west-philadelphia",
+              "prompt": "In the theme song for \"The Fresh Prince of Bel-Air\", where was he born and raised?",
+              "answer": "West Philadelphia",
+              "value": 200
+            },
+            {
+              "id": "90s-rap-cannot-lie",
+              "prompt": "Finish the opening line of \"Baby Got Back\": \"I like big butts and I…\"",
+              "answer": "\"…cannot lie\"",
+              "value": 200
+            },
+            {
+              "id": "90s-rap-baby-got-back",
+              "prompt": "Who performed \"Baby Got Back\" (1992)?",
+              "answer": "Sir Mix-a-Lot",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-gin-and-juice",
+              "prompt": "Who performed \"Gin and Juice\" (1994)?",
+              "answer": "Snoop Doggy Dogg (accept Snoop Dogg)",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-gettin-jiggy",
+              "prompt": "Who performed \"Gettin' Jiggy wit It\" (1998)?",
+              "answer": "Will Smith",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-collaborate",
+              "prompt": "Finish the line from \"Ice Ice Baby\": \"Alright stop, collaborate and…\"",
+              "answer": "\"…listen\"",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-california-party",
+              "prompt": "In \"California Love\", California knows how to do what?",
+              "answer": "Party",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-backwards",
+              "prompt": "Which duo of kid rappers famously wore their clothes backwards?",
+              "answer": "Kris Kross",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-killing-me-softly",
+              "prompt": "Which group had a 1996 hit with its cover of \"Killing Me Softly\"?",
+              "answer": "The Fugees",
+              "value": 400
+            },
+            {
+              "id": "90s-rap-shoop",
+              "prompt": "Who performed \"Shoop\" (1993)?",
+              "answer": "Salt-N-Pepa",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-jump-around",
+              "prompt": "Who performed \"Jump Around\" (1992)?",
+              "answer": "House of Pain",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-good-day",
+              "prompt": "Who performed \"It Was a Good Day\" (1993)?",
+              "answer": "Ice Cube",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-money-on-my-mind",
+              "prompt": "In \"Gin and Juice\", his mind is on his money and his money is on what?",
+              "answer": "His mind",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-the-chronic",
+              "prompt": "What was the name of Dr. Dre's 1992 debut solo album?",
+              "answer": "The Chronic",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-under-pressure",
+              "prompt": "\"Ice Ice Baby\" is built on the bass line of which Queen and David Bowie song?",
+              "answer": "Under Pressure",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-outkast",
+              "prompt": "Which Atlanta duo is made up of André 3000 and Big Boi?",
+              "answer": "OutKast",
+              "value": 600
+            },
+            {
+              "id": "90s-rap-insane-in-the-brain",
+              "prompt": "Who performed \"Insane in the Brain\" (1993)?",
+              "answer": "Cypress Hill",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-regulate",
+              "prompt": "Who performed \"Regulate\" (1994)?",
+              "answer": "Warren G and Nate Dogg",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-whoomp",
+              "prompt": "Who performed \"Whoomp! (There It Is)\" (1993)?",
+              "answer": "Tag Team",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-clear-white-moon",
+              "prompt": "Finish the opening line of \"Regulate\": \"It was a clear black night, a clear white…\"",
+              "answer": "\"…moon\"",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-let-me-begin",
+              "prompt": "Finish the opening of \"Jump Around\": \"Pack it up, pack it in, let me…\"",
+              "answer": "\"…begin\"",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-dangerous-minds",
+              "prompt": "\"Gangsta's Paradise\" was written for the soundtrack of which 1995 movie?",
+              "answer": "Dangerous Minds",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-beastie-boys",
+              "prompt": "Ad-Rock, MCA and Mike D made up which group, of \"Sabotage\" (1994) fame?",
+              "answer": "The Beastie Boys",
+              "value": 800
+            },
+            {
+              "id": "90s-rap-humpty-dance",
+              "prompt": "Who performed \"The Humpty Dance\" (1990)?",
+              "answer": "Digital Underground",
+              "value": 1000
+            },
+            {
+              "id": "90s-rap-scenario",
+              "prompt": "Who performed \"Scenario\" (1992)?",
+              "answer": "A Tribe Called Quest (with Leaders of the New School)",
+              "value": 1000
+            },
+            {
+              "id": "90s-rap-word-up",
+              "prompt": "In \"Juicy\", \"It was all a dream, I used to read\" which magazine?",
+              "answer": "Word Up!",
+              "value": 1000
+            },
+            {
+              "id": "90s-rap-psalm-23",
+              "prompt": "\"Gangsta's Paradise\" opens by echoing which part of the Bible?",
+              "answer": "Psalm 23 (\"the valley of the shadow of death\")",
+              "value": 1000
+            },
+            {
+              "id": "90s-rap-labels",
+              "prompt": "The 90s East Coast–West Coast rap rivalry centered on which two record labels?",
+              "answer": "Bad Boy (East) and Death Row (West)",
+              "value": 1000
+            },
+            {
+              "id": "90s-rap-miseducation",
+              "prompt": "What was the first hip-hop album to win the Grammy for Album of the Year (1999)?",
+              "answer": "The Miseducation of Lauryn Hill",
+              "value": 1000
+            },
+            {
+              "id": "90s-rap-the-rain",
+              "prompt": "In the 1997 video for \"The Rain (Supa Dupa Fly)\", Missy Elliott wears what?",
+              "answer": "An inflated black suit (it looks like a blown-up trash bag)",
+              "value": 1000
+            }
+          ]
         }
       ]
     }
