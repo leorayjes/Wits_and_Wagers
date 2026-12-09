@@ -200,14 +200,14 @@
             },
             {
               "id": "lotr-gandalf",
-              "prompt": "Which wizard faces the Balrog on the bridge of Khazad-dûm, shouting \"You shall not pass!\"?",
+              "prompt": "Which wizard faces the Balrog on the bridge of Khazad-dûm?",
               "answer": "Gandalf (the Grey)",
               "value": 200
             },
             {
               "id": "lotr-precious",
               "prompt": "What does Gollum call the One Ring?",
-              "answer": "My precious (accept precious)",
+              "answer": "My precious",
               "value": 200
             },
             {
