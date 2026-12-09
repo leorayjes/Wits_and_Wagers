@@ -194,7 +194,7 @@
             },
             {
               "id": "90s-country-ropin-the-wind",
-              "prompt": "Which 1991 Garth Brooks album was the first country album to debut at No. 1 on the Billboard 200 pop chart?",
+              "prompt": "Which 1991 Garth Brooks album was the first ever to debut at No. 1 on both the Billboard 200 and the country albums chart?",
               "answer": "Ropin' the Wind",
               "value": 1000
             },
@@ -242,7 +242,7 @@
             },
             {
               "id": "90s-rap-cannot-lie",
-              "prompt": "Finish the opening line of \"Baby Got Back\": \"I like big butts and I…\"",
+              "prompt": "Finish the famous line from \"Baby Got Back\": \"I like big butts and I…\"",
               "answer": "\"…cannot lie\"",
               "value": 200
             },
@@ -350,7 +350,7 @@
             },
             {
               "id": "90s-rap-clear-white-moon",
-              "prompt": "Finish the opening line of \"Regulate\": \"It was a clear black night, a clear white…\"",
+              "prompt": "Finish the first rapped line of \"Regulate\": \"It was a clear black night, a clear white…\"",
               "answer": "\"…moon\"",
               "value": 800
             },
@@ -482,7 +482,7 @@
             },
             {
               "id": "90s-rock-woo-hoo",
-              "prompt": "What do Blur shout at the start of each chorus of \"Song 2\"?",
+              "prompt": "What do Blur shout over and over in \"Song 2\"?",
               "answer": "\"Woo-hoo!\"",
               "value": 400
             },
@@ -824,7 +824,7 @@
             },
             {
               "id": "90s-pop-mulan",
-              "prompt": "Christina Aguilera's first hit recording, \"Reflection\", was from which 1998 Disney movie?",
+              "prompt": "Christina Aguilera's first single, \"Reflection\", was from which 1998 Disney movie?",
               "answer": "Mulan",
               "value": 1000
             }
