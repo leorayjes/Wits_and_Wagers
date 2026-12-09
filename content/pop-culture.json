@@ -187,6 +187,102 @@
               "value": 1000
             }
           ]
+        },
+        {
+          "id": "lord-of-the-rings",
+          "name": "Lord of the Rings",
+          "questions": [
+            {
+              "id": "lotr-tolkien",
+              "prompt": "Who wrote The Lord of the Rings?",
+              "answer": "J. R. R. Tolkien",
+              "value": 200
+            },
+            {
+              "id": "lotr-gandalf",
+              "prompt": "Which wizard faces the Balrog on the bridge of Khazad-dûm, shouting \"You shall not pass!\"?",
+              "answer": "Gandalf (the Grey)",
+              "value": 200
+            },
+            {
+              "id": "lotr-precious",
+              "prompt": "What does Gollum call the One Ring?",
+              "answer": "My precious (accept precious)",
+              "value": 200
+            },
+            {
+              "id": "lotr-mount-doom",
+              "prompt": "In which volcano must the One Ring be destroyed?",
+              "answer": "Mount Doom (accept Orodruin)",
+              "value": 400
+            },
+            {
+              "id": "lotr-fellowship",
+              "prompt": "How many members make up the Fellowship of the Ring?",
+              "answer": "Nine",
+              "value": 400
+            },
+            {
+              "id": "lotr-smeagol",
+              "prompt": "What was Gollum's name before the Ring corrupted him?",
+              "answer": "Sméagol",
+              "value": 400
+            },
+            {
+              "id": "lotr-shadowfax",
+              "prompt": "What is the name of Gandalf's horse?",
+              "answer": "Shadowfax",
+              "value": 600
+            },
+            {
+              "id": "lotr-gamgee",
+              "prompt": "What is Samwise's surname?",
+              "answer": "Gamgee",
+              "value": 600
+            },
+            {
+              "id": "lotr-shelob",
+              "prompt": "What is the name of the giant spider that stings Frodo?",
+              "answer": "Shelob",
+              "value": 600
+            },
+            {
+              "id": "lotr-anduril",
+              "prompt": "What is the name of Aragorn's sword, reforged from the shards of Narsil?",
+              "answer": "Andúril",
+              "value": 800
+            },
+            {
+              "id": "lotr-sting",
+              "prompt": "What is the name of the Elvish blade Bilbo gives Frodo, which glows blue when orcs are near?",
+              "answer": "Sting",
+              "value": 800
+            },
+            {
+              "id": "lotr-prancing-pony",
+              "prompt": "At which inn in Bree do the hobbits first meet Strider?",
+              "answer": "The Prancing Pony",
+              "value": 800
+            },
+            {
+              "id": "lotr-mellon",
+              "prompt": "What word opens the Doors of Durin, the west gate of Moria?",
+              "answer": "Mellon, Elvish for \"friend\" (accept friend)",
+              "value": 1000
+            },
+            {
+              "id": "lotr-eleventy-one",
+              "prompt": "How old does Bilbo turn at the farewell party where he vanishes?",
+              "answer": "111 (\"eleventy-one\")",
+              "value": 1000
+            },
+            {
+              "id": "lotr-phial",
+              "prompt": "What does Galadriel give Frodo to be a light in dark places?",
+              "answer": "A phial (star-glass) holding the light of Eärendil's star",
+              "value": 1000
+            }
+          ]
         }
       ]
     }
