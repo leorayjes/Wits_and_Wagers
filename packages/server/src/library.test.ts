@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { allCategoryQuestions } from '@wits/shared';
 import { QuestionLibrary } from './library';
 
 const contentDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../content');
@@ -27,7 +28,7 @@ describe('built-in content (C-3, C-8)', () => {
   it('loads every built-in set, valid, with the starter as the default board', async () => {
     const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: null });
     const ids = lib.catalog().map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['starter', 'nature-and-space']));
+    expect(ids).toEqual(expect.arrayContaining(['starter', 'nature-and-space', 'pop-culture']));
     expect(lib.defaultColumns(8)).toHaveLength(6);
     expect(lib.defaultColumns(8).every((k) => k.startsWith('starter/'))).toBe(true);
     for (const c of lib.get('starter')!.categories) {
@@ -42,6 +43,22 @@ describe('built-in content (C-3, C-8)', () => {
     const animals = lib.catalog().find((s) => s.id === 'nature-and-space')!.categories[0]!;
     expect(animals).toMatchObject({ key: 'nature-and-space/animals', questionCount: 15 });
     expect(animals.subcategories.map((s) => s.key)).toContain('nature-and-space/animals/birds');
+  });
+
+  it('gives every built-in column a question at every value, so no board has a gap (G-2, C-10)', async () => {
+    const lib = await QuestionLibrary.load({ builtInDir: contentDir, importDir: null });
+    const values = (qs: { value: number }[]) =>
+      [...new Set(qs.map((q) => q.value))].sort((a, b) => a - b);
+    for (const { id } of lib.catalog()) {
+      for (const c of lib.get(id)!.categories) {
+        const columns = [{ name: c.name, questions: allCategoryQuestions(c) }, ...c.subcategories];
+        for (const column of columns) {
+          expect(values(column.questions), `${id}: ${column.name}`).toEqual([
+            200, 400, 600, 800, 1000,
+          ]);
+        }
+      }
+    }
   });
 });
 

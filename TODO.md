@@ -333,6 +333,13 @@ Merged to `main` on 2026-12-04 from `chore/typescript-7` (AD-34).
 - [x] TypeScript 7 installed as `typescript7` and used by the `typecheck` step; TypeScript 6 kept as `typescript` for typescript-eslint (T-4)
 - [x] Checks: all four projects type-check clean under 7 (about a third faster here), which still fails a deliberate type error; the lockfile lists all 20 platform binaries for 7; lint, 245 unit and 31/31 browser tests pass (T-4, N-18)
 
+## Question content
+
+New built-in sets, on `content/pop-culture`. Values follow the board's rows: 200 is something most players know, 1000 is something only a fan would know. A column can hold several questions at a value, so replays get new ones (C-10, G-19).
+
+- [x] "Pop Culture" set with a Star Wars sub-category: 13 questions, two or three at every value (C-3, C-8, C-10)
+- [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -343,6 +350,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-09 | Built-in "Pop Culture" set, starting with Star Wars, on `content/pop-culture` | C-3, C-8, C-10 |
 | 2026-12-04 | TypeScript 7 type-checking merged to `main`; AD-34 Accepted | T-4 |
 | 2026-12-04 | The typecheck step runs TypeScript 7; TypeScript 6 stays for typescript-eslint, on `chore/typescript-7` | T-4 |
 | 2026-12-04 | TypeScript 7 for type-checking planned (AD-34) | T-4 |

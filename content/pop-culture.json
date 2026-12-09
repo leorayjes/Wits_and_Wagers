@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "id": "pop-culture",
+  "name": "Pop Culture",
+  "description": "Built-in pop-culture set, one sub-category per franchise (SPEC C-3, C-8).",
+  "categories": [
+    {
+      "id": "pop-culture",
+      "name": "Pop Culture",
+      "subcategories": [
+        {
+          "id": "star-wars",
+          "name": "Star Wars",
+          "questions": [
+            {
+              "id": "star-wars-wookiee",
+              "prompt": "Chewbacca is what species?",
+              "answer": "A Wookiee",
+              "value": 200
+            },
+            {
+              "id": "star-wars-carbonite",
+              "prompt": "Han Solo was frozen in what?",
+              "answer": "Carbonite",
+              "value": 200
+            },
+            {
+              "id": "star-wars-endor",
+              "prompt": "What is the home planet of the Ewoks?",
+              "answer": "Endor - strictly, its forest moon",
+              "value": 200
+            },
+            {
+              "id": "star-wars-jango",
+              "prompt": "How are Boba Fett and Jango Fett related?",
+              "answer": "Boba Fett is a clone of Jango Fett",
+              "value": 400
+            },
+            {
+              "id": "star-wars-cantina",
+              "prompt": "What genre of music does the band play in the Mos Eisley cantina?",
+              "answer": "Jizz",
+              "value": 400
+            },
+            {
+              "id": "star-wars-1977",
+              "prompt": "In what year was the first Star Wars movie released?",
+              "answer": "1977",
+              "value": 400
+            },
+            {
+              "id": "star-wars-tauntaun",
+              "prompt": "On the ice planet Hoth, what creature did Han Solo cut open to keep Luke Skywalker warm?",
+              "answer": "A tauntaun",
+              "value": 600
+            },
+            {
+              "id": "star-wars-parsec",
+              "prompt": "A parsec is a measurement of what?",
+              "answer": "Distance",
+              "value": 600
+            },
+            {
+              "id": "star-wars-uncle",
+              "prompt": "What is the name of Luke Skywalker's uncle?",
+              "answer": "Owen Lars (Uncle Owen)",
+              "value": 600
+            },
+            {
+              "id": "star-wars-organa",
+              "prompt": "What is Princess Leia's adopted surname?",
+              "answer": "Organa",
+              "value": 800
+            },
+            {
+              "id": "star-wars-kyber",
+              "prompt": "What powers a lightsaber?",
+              "answer": "A kyber crystal",
+              "value": 800
+            },
+            {
+              "id": "star-wars-droideka",
+              "prompt": "What are the rolling destroyer droids called?",
+              "answer": "Droidekas",
+              "value": 1000
+            },
+            {
+              "id": "star-wars-bb8",
+              "prompt": "Name one of the two actors who \"voiced\" BB-8.",
+              "answer": "Ben Schwartz or Bill Hader",
+              "value": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
