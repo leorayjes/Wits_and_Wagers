@@ -335,7 +335,7 @@ Merged to `main` on 2026-12-04 from `chore/typescript-7` (AD-34).
 
 ## Question content
 
-New built-in sets, on `content/pop-culture`. Values follow the board's rows: 200 is something most players know, 1000 is something only a fan would know. A column can hold several questions at a value, so replays get new ones (C-10, G-19).
+New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Values follow the board's rows: 200 is something most players know, 1000 is something only a fan would know. A column can hold several questions at a value, so replays get new ones (C-10, G-19).
 
 - [x] "Pop Culture" set with a Star Wars sub-category: 13 questions, two or three at every value (C-3, C-8, C-10)
 - [x] Harry Potter sub-category: 15 questions, three at every value (C-8, C-10)
@@ -356,6 +356,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-09 | Pop Culture and Music sets merged to `main` after an accuracy check | C-3, C-8, C-10 |
 | 2026-12-09 | 90s Pop sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | 90s Rock & Alternative sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
 | 2026-12-09 | 90s Rap & Hip Hop sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
