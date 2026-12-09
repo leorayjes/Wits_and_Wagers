@@ -415,6 +415,210 @@
               "value": 1000
             }
           ]
+        },
+        {
+          "id": "90s-rock",
+          "name": "90s Rock & Alternative",
+          "questions": [
+            {
+              "id": "90s-rock-teen-spirit",
+              "prompt": "Who performed \"Smells Like Teen Spirit\" (1991)?",
+              "answer": "Nirvana",
+              "value": 200
+            },
+            {
+              "id": "90s-rock-seattle",
+              "prompt": "Which city was the home of 90s grunge?",
+              "answer": "Seattle",
+              "value": 200
+            },
+            {
+              "id": "90s-rock-get-up-again",
+              "prompt": "Finish the line from \"Tubthumping\": \"I get knocked down…\"",
+              "answer": "\"…but I get up again\"",
+              "value": 200
+            },
+            {
+              "id": "90s-rock-spoons",
+              "prompt": "In \"Ironic\", it's like ten thousand spoons when all you need is… what?",
+              "answer": "\"…a knife\"",
+              "value": 200
+            },
+            {
+              "id": "90s-rock-entertain-us",
+              "prompt": "Finish the line from \"Smells Like Teen Spirit\": \"Here we are now…\"",
+              "answer": "\"…entertain us\"",
+              "value": 200
+            },
+            {
+              "id": "90s-rock-losing-my-religion",
+              "prompt": "Who performed \"Losing My Religion\" (1991)?",
+              "answer": "R.E.M.",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-zombie",
+              "prompt": "Who performed \"Zombie\" (1994)?",
+              "answer": "The Cranberries",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-creep",
+              "prompt": "Who performed \"Creep\" (1992)?",
+              "answer": "Radiohead",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-under-the-bridge",
+              "prompt": "Who performed \"Under the Bridge\" (1992)?",
+              "answer": "Red Hot Chili Peppers",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-gallagher",
+              "prompt": "Which band was led by feuding brothers Liam and Noel Gallagher?",
+              "answer": "Oasis",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-woo-hoo",
+              "prompt": "What do Blur shout at the start of each chorus of \"Song 2\"?",
+              "answer": "\"Woo-hoo!\"",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-dookie",
+              "prompt": "Which band's 1994 breakthrough album was \"Dookie\"?",
+              "answer": "Green Day",
+              "value": 400
+            },
+            {
+              "id": "90s-rock-black-hole-sun",
+              "prompt": "Who performed \"Black Hole Sun\" (1994)?",
+              "answer": "Soundgarden",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-semi-charmed",
+              "prompt": "Who performed \"Semi-Charmed Life\" (1997)?",
+              "answer": "Third Eye Blind",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-whats-up",
+              "prompt": "Who performed \"What's Up?\" (1993), with its chorus of \"What's going on?\"",
+              "answer": "4 Non Blondes",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-whine",
+              "prompt": "In \"Basket Case\", do you have the time to listen to me do what?",
+              "answer": "Whine",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-spotlight",
+              "prompt": "Finish the line from \"Losing My Religion\": \"That's me in the corner, that's me in the…\"",
+              "answer": "\"…spotlight\"",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-lollapalooza",
+              "prompt": "Which touring alternative-music festival did Perry Farrell found in 1991?",
+              "answer": "Lollapalooza",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-nevermind",
+              "prompt": "Which 1991 album's cover shows a baby swimming after a dollar bill on a fishhook?",
+              "answer": "Nevermind (Nirvana)",
+              "value": 600
+            },
+            {
+              "id": "90s-rock-bitter-sweet",
+              "prompt": "Who performed \"Bitter Sweet Symphony\" (1997)?",
+              "answer": "The Verve",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-closing-time",
+              "prompt": "Who performed \"Closing Time\" (1998)?",
+              "answer": "Semisonic",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-spoke-in-class",
+              "prompt": "In \"Jeremy\", where did Jeremy speak today?",
+              "answer": "In class",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-city-of-angels",
+              "prompt": "In \"Under the Bridge\", the singer's only friend is the city he lives in. What does he call it?",
+              "answer": "The City of Angels (Los Angeles)",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-mary-tyler-moore",
+              "prompt": "In \"Buddy Holly\", the singer looks just like Buddy Holly. Who does the girl look like?",
+              "answer": "Mary Tyler Moore",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-bee-girl",
+              "prompt": "In the video for Blind Melon's \"No Rain\", the little girl is dressed as what?",
+              "answer": "A bee",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-foo-fighters",
+              "prompt": "Which drummer-turned-frontman founded the Foo Fighters in 1994?",
+              "answer": "Dave Grohl (Nirvana's drummer)",
+              "value": 800
+            },
+            {
+              "id": "90s-rock-lump",
+              "prompt": "Who performed \"Lump\" (1995)?",
+              "answer": "The Presidents of the United States of America",
+              "value": 1000
+            },
+            {
+              "id": "90s-rock-possum-kingdom",
+              "prompt": "Who performed \"Possum Kingdom\" (1994)?",
+              "answer": "Toadies",
+              "value": 1000
+            },
+            {
+              "id": "90s-rock-1979",
+              "prompt": "Who performed \"1979\" (1996)?",
+              "answer": "The Smashing Pumpkins",
+              "value": 1000
+            },
+            {
+              "id": "90s-rock-wash-away-the-rain",
+              "prompt": "Finish the line from \"Black Hole Sun\": \"Black hole sun, won't you come and…\"",
+              "answer": "\"…wash away the rain\"",
+              "value": 1000
+            },
+            {
+              "id": "90s-rock-crystal-ball",
+              "prompt": "Finish the line from \"Santeria\": \"I don't practice Santería, I ain't got no…\"",
+              "answer": "\"…crystal ball\"",
+              "value": 1000
+            },
+            {
+              "id": "90s-rock-happy-days",
+              "prompt": "Weezer's \"Buddy Holly\" video is set in the diner from which TV show?",
+              "answer": "Happy Days (Arnold's)",
+              "value": 1000
+            },
+            {
+              "id": "90s-rock-darius-rucker",
+              "prompt": "Who was the lead singer of Hootie & the Blowfish, and later went country?",
+              "answer": "Darius Rucker",
+              "value": 1000
+            }
+          ]
         }
       ]
     }
