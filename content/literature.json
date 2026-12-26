@@ -1,0 +1,782 @@
+{
+  "schemaVersion": 2,
+  "id": "literature",
+  "name": "Literature",
+  "description": "Built-in literature set, one sub-category per book (SPEC C-3, C-8).",
+  "categories": [
+    {
+      "id": "literature",
+      "name": "Literature",
+      "subcategories": [
+        {
+          "id": "red-rising",
+          "name": "Red Rising",
+          "questions": [
+            {
+              "id": "red-rising-author",
+              "prompt": "Who wrote Red Rising?",
+              "answer": "Pierce Brown",
+              "value": 200
+            },
+            {
+              "id": "red-rising-darrow",
+              "prompt": "What is the name of the narrator and hero of Red Rising?",
+              "answer": "Darrow",
+              "value": 200
+            },
+            {
+              "id": "red-rising-mars",
+              "prompt": "On which planet does Red Rising begin?",
+              "answer": "Mars",
+              "value": 200
+            },
+            {
+              "id": "red-rising-eo",
+              "prompt": "What is the name of Darrow's young wife, whose execution sets him on his path?",
+              "answer": "Eo",
+              "value": 400
+            },
+            {
+              "id": "red-rising-helldiver",
+              "prompt": "What is the name of Darrow's dangerous mining job, drilling deeper into the rock than anyone else?",
+              "answer": "Helldiver",
+              "value": 400
+            },
+            {
+              "id": "red-rising-gold",
+              "prompt": "Darrow is surgically remade to pass as a member of which ruling Color?",
+              "answer": "Gold",
+              "value": 400
+            },
+            {
+              "id": "red-rising-reaper",
+              "prompt": "What nickname does Darrow earn at the Institute?",
+              "answer": "The Reaper (of Mars)",
+              "value": 600
+            },
+            {
+              "id": "red-rising-sevro",
+              "prompt": "What is the name of the small, savage Gold in a wolf cloak who leads Darrow's Howlers?",
+              "answer": "Sevro (au Barca)",
+              "value": 600
+            },
+            {
+              "id": "red-rising-helium-3",
+              "prompt": "Which element do the Reds mine, told it is needed to make Mars livable?",
+              "answer": "Helium-3",
+              "value": 600
+            },
+            {
+              "id": "red-rising-virginia",
+              "prompt": "What is Mustang's real name?",
+              "answer": "Virginia au Augustus",
+              "value": 800
+            },
+            {
+              "id": "red-rising-mickey",
+              "prompt": "What is the name of the Violet \"Carver\" who rebuilds Darrow's body?",
+              "answer": "Mickey",
+              "value": 800
+            },
+            {
+              "id": "red-rising-burial",
+              "prompt": "After Eo's execution, what does Darrow do that gets him hanged too?",
+              "answer": "He buries her body",
+              "value": 800
+            },
+            {
+              "id": "red-rising-julian",
+              "prompt": "Whom does Darrow kill in the Passage, his first kill at the Institute?",
+              "answer": "Julian au Bellona (Cassius's brother)",
+              "value": 1000
+            },
+            {
+              "id": "red-rising-minerva",
+              "prompt": "At the Institute, Mustang leads the house named after which Roman goddess?",
+              "answer": "Minerva",
+              "value": 1000
+            },
+            {
+              "id": "red-rising-jackal",
+              "prompt": "How is the Jackal, leader of House Pluto, related to Mustang?",
+              "answer": "He is her twin brother (Adrius au Augustus)",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "project-hail-mary",
+          "name": "Project Hail Mary",
+          "questions": [
+            {
+              "id": "phm-author",
+              "prompt": "Which author of The Martian also wrote Project Hail Mary?",
+              "answer": "Andy Weir",
+              "value": 200
+            },
+            {
+              "id": "phm-rocky",
+              "prompt": "What name does Ryland Grace give his alien friend?",
+              "answer": "Rocky",
+              "value": 200
+            },
+            {
+              "id": "phm-gosling",
+              "prompt": "Who plays Ryland Grace in the 2026 film of Project Hail Mary?",
+              "answer": "Ryan Gosling",
+              "value": 200
+            },
+            {
+              "id": "phm-astrophage",
+              "prompt": "What is the name of the microorganism that is dimming the Sun?",
+              "answer": "Astrophage",
+              "value": 400
+            },
+            {
+              "id": "phm-tau-ceti",
+              "prompt": "Which star, oddly unharmed by the microbe, does the Hail Mary fly to?",
+              "answer": "Tau Ceti",
+              "value": 400
+            },
+            {
+              "id": "phm-teacher",
+              "prompt": "What was Ryland Grace's job on Earth before the mission?",
+              "answer": "Junior high (middle school) science teacher",
+              "value": 400
+            },
+            {
+              "id": "phm-chords",
+              "prompt": "How does Rocky speak?",
+              "answer": "In musical notes or chords",
+              "value": 600
+            },
+            {
+              "id": "phm-erid",
+              "prompt": "What does Grace call Rocky's home planet?",
+              "answer": "Erid",
+              "value": 600
+            },
+            {
+              "id": "phm-legs",
+              "prompt": "How many legs does Rocky have?",
+              "answer": "Five",
+              "value": 600
+            },
+            {
+              "id": "phm-stratt",
+              "prompt": "Who runs Project Hail Mary on Earth, with almost unlimited authority?",
+              "answer": "Eva Stratt",
+              "value": 800
+            },
+            {
+              "id": "phm-taumoeba",
+              "prompt": "What is the name of the organism Grace finds that eats Astrophage?",
+              "answer": "Taumoeba",
+              "value": 800
+            },
+            {
+              "id": "phm-beetles",
+              "prompt": "The Hail Mary carries four small probes called Beetles. What are they named?",
+              "answer": "John, Paul, George and Ringo",
+              "value": 800
+            },
+            {
+              "id": "phm-crew",
+              "prompt": "Why is Grace the only one of the Hail Mary's three crew still alive?",
+              "answer": "The other two died during the induced coma for the journey",
+              "value": 1000
+            },
+            {
+              "id": "phm-radiation",
+              "prompt": "What killed the rest of Rocky's crew, something Eridians didn't know about?",
+              "answer": "Radiation",
+              "value": 1000
+            },
+            {
+              "id": "phm-adrian",
+              "prompt": "Rocky names the planet where the Astrophage breeds after his mate. What is it called in English?",
+              "answer": "Adrian",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "the-god-of-the-woods",
+          "name": "The God of the Woods",
+          "questions": [
+            {
+              "id": "gotw-author",
+              "prompt": "Who wrote The God of the Woods?",
+              "answer": "Liz Moore",
+              "value": 200
+            },
+            {
+              "id": "gotw-camp",
+              "prompt": "What is the name of the summer camp a girl vanishes from?",
+              "answer": "Camp Emerson",
+              "value": 200
+            },
+            {
+              "id": "gotw-adirondacks",
+              "prompt": "In which New York mountain range is the book set?",
+              "answer": "The Adirondacks",
+              "value": 200
+            },
+            {
+              "id": "gotw-barbara",
+              "prompt": "What is the name of the 13-year-old girl who disappears from her bunk?",
+              "answer": "Barbara Van Laar",
+              "value": 400
+            },
+            {
+              "id": "gotw-1975",
+              "prompt": "In what year does Barbara disappear?",
+              "answer": "1975",
+              "value": 400
+            },
+            {
+              "id": "gotw-bear",
+              "prompt": "What is the nickname of Barbara's older brother, who vanished years before?",
+              "answer": "Bear",
+              "value": 400
+            },
+            {
+              "id": "gotw-fourteen",
+              "prompt": "How many years before Barbara's disappearance did her brother vanish?",
+              "answer": "14 (in 1961)",
+              "value": 600
+            },
+            {
+              "id": "gotw-judyta",
+              "prompt": "What is the name of the young investigator, often dismissed by her colleagues, who works the case?",
+              "answer": "Judyta (Judy) Luptack",
+              "value": 600
+            },
+            {
+              "id": "gotw-tj",
+              "prompt": "What is the name of the camp director?",
+              "answer": "T.J. Hewitt",
+              "value": 600
+            },
+            {
+              "id": "gotw-self-reliance",
+              "prompt": "What is the Van Laar family's house on the preserve called?",
+              "answer": "Self-Reliance",
+              "value": 800
+            },
+            {
+              "id": "gotw-sluiter",
+              "prompt": "What is the name of the serial killer whose prison escape makes him the obvious suspect?",
+              "answer": "Jacob Sluiter",
+              "value": 800
+            },
+            {
+              "id": "gotw-tracy",
+              "prompt": "Which bunkmate knows Barbara sneaks out at night?",
+              "answer": "Tracy Jewell",
+              "value": 800
+            },
+            {
+              "id": "gotw-bear-fate",
+              "prompt": "What really happened to Bear?",
+              "answer": "He drowned after following his mother onto the lake in a storm; the family covered it up",
+              "value": 1000
+            },
+            {
+              "id": "gotw-tj-helped",
+              "prompt": "Who helped Barbara disappear?",
+              "answer": "T.J. Hewitt, the camp director",
+              "value": 1000
+            },
+            {
+              "id": "gotw-peter",
+              "prompt": "What is Bear's real name?",
+              "answer": "Peter Van Laar IV",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "babel",
+          "name": "Babel",
+          "questions": [
+            {
+              "id": "babel-author",
+              "prompt": "Who wrote Babel, or the Necessity of Violence?",
+              "answer": "R. F. Kuang",
+              "value": 200
+            },
+            {
+              "id": "babel-oxford",
+              "prompt": "At which university is Babel, the Royal Institute of Translation?",
+              "answer": "Oxford",
+              "value": 200
+            },
+            {
+              "id": "babel-silver",
+              "prompt": "Bars of which metal hold the magic in Babel?",
+              "answer": "Silver",
+              "value": 200
+            },
+            {
+              "id": "babel-robin",
+              "prompt": "What English name does the book's hero take?",
+              "answer": "Robin Swift",
+              "value": 400
+            },
+            {
+              "id": "babel-canton",
+              "prompt": "Which Chinese city is Robin from?",
+              "answer": "Canton (Guangzhou)",
+              "value": 400
+            },
+            {
+              "id": "babel-cholera",
+              "prompt": "Which disease killed Robin's family?",
+              "answer": "Cholera",
+              "value": 400
+            },
+            {
+              "id": "babel-lovell",
+              "prompt": "Which Oxford professor brings Robin to England, and turns out to be his father?",
+              "answer": "Professor Richard Lovell",
+              "value": 600
+            },
+            {
+              "id": "babel-hermes",
+              "prompt": "What is the name of the secret society that steals silver to fight the Empire?",
+              "answer": "The Hermes Society",
+              "value": 600
+            },
+            {
+              "id": "babel-match-pairs",
+              "prompt": "What are the pairs of words engraved on a silver bar called?",
+              "answer": "Match-pairs",
+              "value": 600
+            },
+            {
+              "id": "babel-victoire",
+              "prompt": "Which country is Robin's friend Victoire from?",
+              "answer": "Haiti",
+              "value": 800
+            },
+            {
+              "id": "babel-ramy",
+              "prompt": "Which Indian city is Robin's friend Ramy from?",
+              "answer": "Calcutta (Kolkata)",
+              "value": 800
+            },
+            {
+              "id": "babel-opium-war",
+              "prompt": "Which war is Britain scheming to start with China?",
+              "answer": "The First Opium War",
+              "value": 800
+            },
+            {
+              "id": "babel-swift",
+              "prompt": "Robin chooses the surname Swift from his favorite book. Which book?",
+              "answer": "Gulliver's Travels (by Jonathan Swift)",
+              "value": 1000
+            },
+            {
+              "id": "babel-letty",
+              "prompt": "Who betrays the group and shoots Ramy?",
+              "answer": "Letty",
+              "value": 1000
+            },
+            {
+              "id": "babel-tower",
+              "prompt": "How does Robin's story end?",
+              "answer": "He destroys Babel's tower with himself inside",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "burn-down-masters-house",
+          "name": "Burn Down Master's House",
+          "questions": [
+            {
+              "id": "bdmh-author",
+              "prompt": "Which journalist and radio host wrote Burn Down Master's House?",
+              "answer": "Clay Cane",
+              "value": 200
+            },
+            {
+              "id": "bdmh-virginia",
+              "prompt": "In which state is the plantation where the novel begins?",
+              "answer": "Virginia",
+              "value": 200
+            },
+            {
+              "id": "bdmh-last-words",
+              "prompt": "As Henri dies, what does he tell Luke to do?",
+              "answer": "Burn down master's house",
+              "value": 200
+            },
+            {
+              "id": "bdmh-magnolia-row",
+              "prompt": "What is the plantation where the novel begins called?",
+              "answer": "Magnolia Row",
+              "value": 400
+            },
+            {
+              "id": "bdmh-luke",
+              "prompt": "Henri falls in love with which young man on the plantation?",
+              "answer": "Luke",
+              "value": 400
+            },
+            {
+              "id": "bdmh-siriusxm",
+              "prompt": "On which radio service does the author host a weekday show?",
+              "answer": "SiriusXM (Urban View)",
+              "value": 400
+            },
+            {
+              "id": "bdmh-ragland",
+              "prompt": "What is the master of Magnolia Row called?",
+              "answer": "Montgomery Ragland",
+              "value": 600
+            },
+            {
+              "id": "bdmh-grift",
+              "prompt": "What is the title of the author's earlier nonfiction book about Black Republicans?",
+              "answer": "The Grift",
+              "value": 600
+            },
+            {
+              "id": "bdmh-josephine",
+              "prompt": "Which young woman from Magnolia Row later poisons the Baynard family's dinner?",
+              "answer": "Josephine",
+              "value": 600
+            },
+            {
+              "id": "bdmh-clock",
+              "prompt": "Where does Mama Bess hide her arsenic?",
+              "answer": "In the kitchen clock",
+              "value": 800
+            },
+            {
+              "id": "bdmh-blacksmith",
+              "prompt": "What is Larkin Butler's trade before he joins the Union army?",
+              "answer": "Blacksmith",
+              "value": 800
+            },
+            {
+              "id": "bdmh-nathaniel",
+              "prompt": "Nathaniel William, master of the South Carolina plantation, was once what himself?",
+              "answer": "Enslaved (he bought his freedom, then became a slaveholder and trader)",
+              "value": 800
+            },
+            {
+              "id": "bdmh-183-days",
+              "prompt": "Charity counts her days in Pennsylvania, hoping its law will free her. At what count does she declare herself free?",
+              "answer": "183 days (six months)",
+              "value": 1000
+            },
+            {
+              "id": "bdmh-stevens",
+              "prompt": "Which real-life lawyer and future congressman argues Norman Bruce's side against Charity in court?",
+              "answer": "Thaddeus Stevens",
+              "value": 1000
+            },
+            {
+              "id": "bdmh-nathaniel-fate",
+              "prompt": "When the workers seize Nathaniel William's plantation, what do they do to him?",
+              "answer": "Fasten him to the door of his own house and burn it",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "the-butcher-and-the-wren",
+          "name": "The Butcher and the Wren",
+          "questions": [
+            {
+              "id": "butcher-author",
+              "prompt": "Who wrote The Butcher and the Wren?",
+              "answer": "Alaina Urquhart",
+              "value": 200
+            },
+            {
+              "id": "butcher-morbid",
+              "prompt": "The author co-hosts which true crime podcast with her niece Ash Kelley?",
+              "answer": "Morbid",
+              "value": 200
+            },
+            {
+              "id": "butcher-new-orleans",
+              "prompt": "In which city does Dr. Wren Muller work?",
+              "answer": "New Orleans",
+              "value": 200
+            },
+            {
+              "id": "butcher-medical-examiner",
+              "prompt": "What is Wren's job?",
+              "answer": "Medical examiner (forensic pathologist)",
+              "value": 400
+            },
+            {
+              "id": "butcher-jeremy",
+              "prompt": "What is the serial killer's name?",
+              "answer": "Jeremy Rose",
+              "value": 400
+            },
+            {
+              "id": "butcher-bayou-butcher",
+              "prompt": "What do the police and press call the killer?",
+              "answer": "The Bayou Butcher",
+              "value": 400
+            },
+            {
+              "id": "butcher-emily",
+              "prompt": "What was Wren's first name before she changed it?",
+              "answer": "Emily",
+              "value": 600
+            },
+            {
+              "id": "butcher-leroux",
+              "prompt": "Which NOPD detective works the case alongside Wren?",
+              "answer": "John Leroux",
+              "value": 600
+            },
+            {
+              "id": "butcher-autopsy-tech",
+              "prompt": "What was the author's job, which shaped the book's forensic detail?",
+              "answer": "Autopsy technician",
+              "value": 600
+            },
+            {
+              "id": "butcher-cemetery",
+              "prompt": "A victim is found holding a map of which famous New Orleans cemetery?",
+              "answer": "St. Louis Cemetery No. 1",
+              "value": 800
+            },
+            {
+              "id": "butcher-dangerous-game",
+              "prompt": "Pages from which short story about hunting people are stuffed in a victim's throat?",
+              "answer": "\"The Most Dangerous Game\"",
+              "value": 800
+            },
+            {
+              "id": "butcher-sequel",
+              "prompt": "What is the sequel to The Butcher and the Wren called?",
+              "answer": "The Butcher Game",
+              "value": 800
+            },
+            {
+              "id": "butcher-cal",
+              "prompt": "When Wren was a medical student, what name did Jeremy use as her lab partner?",
+              "answer": "Cal",
+              "value": 1000
+            },
+            {
+              "id": "butcher-smartwatch",
+              "prompt": "A number from the cemetery map unlocks a victim's smartwatch. What is it showing?",
+              "answer": "A countdown timer",
+              "value": 1000
+            },
+            {
+              "id": "butcher-decoy",
+              "prompt": "When police think they have killed Jeremy at the end, what has really happened?",
+              "answer": "The body is a decoy; Jeremy escapes through the swamp",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "best-offer-wins",
+          "name": "Best Offer Wins",
+          "questions": [
+            {
+              "id": "bow-author",
+              "prompt": "Who wrote Best Offer Wins?",
+              "answer": "Marisa Kashino",
+              "value": 200
+            },
+            {
+              "id": "bow-dc",
+              "prompt": "Best Offer Wins is set around which American city?",
+              "answer": "Washington, DC",
+              "value": 200
+            },
+            {
+              "id": "bow-real-estate",
+              "prompt": "Best Offer Wins satirizes the cutthroat world of what?",
+              "answer": "House hunting (the housing market)",
+              "value": 200
+            },
+            {
+              "id": "bow-margo-job",
+              "prompt": "What is Margo Miyake's job?",
+              "answer": "Publicist (PR executive)",
+              "value": 400
+            },
+            {
+              "id": "bow-ian",
+              "prompt": "What is Margo's husband's name?",
+              "answer": "Ian",
+              "value": 400
+            },
+            {
+              "id": "bow-off-market",
+              "prompt": "What is unusual about the house Margo sets her heart on?",
+              "answer": "It isn't for sale yet (she tries to buy it before it hits the market)",
+              "value": 400
+            },
+            {
+              "id": "bow-bethesda",
+              "prompt": "In which Maryland suburb is Margo's dream house?",
+              "answer": "Bethesda",
+              "value": 600
+            },
+            {
+              "id": "bow-owners",
+              "prompt": "What are the names of the couple who own the house?",
+              "answer": "Jack and Curt (Curtis)",
+              "value": 600
+            },
+            {
+              "id": "bow-yoga",
+              "prompt": "Where does Margo first make her move on Jack, one of the owners?",
+              "answer": "In a yoga class",
+              "value": 600
+            },
+            {
+              "id": "bow-epa",
+              "prompt": "What does Ian do for a living?",
+              "answer": "He is a lawyer at the EPA",
+              "value": 800
+            },
+            {
+              "id": "bow-plagiarism",
+              "prompt": "What secret does Margo use to blackmail Curt into selling?",
+              "answer": "He plagiarized",
+              "value": 800
+            },
+            {
+              "id": "bow-author-job",
+              "prompt": "What did the author cover as a journalist at Washingtonian and the Washington Post?",
+              "answer": "Real estate",
+              "value": 800
+            },
+            {
+              "id": "bow-alex",
+              "prompt": "Who is Alex, whom Margo kills?",
+              "answer": "Ian's mistress",
+              "value": 1000
+            },
+            {
+              "id": "bow-natalie",
+              "prompt": "Whom does Margo frame for the killing?",
+              "answer": "Natalie, her neighbor",
+              "value": 1000
+            },
+            {
+              "id": "bow-phone",
+              "prompt": "In the final scene, what does Margo find in Ian's bag?",
+              "answer": "Another hidden phone (a sign he's cheating again)",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "remarkably-bright-creatures",
+          "name": "Remarkably Bright Creatures",
+          "questions": [
+            {
+              "id": "rbc-author",
+              "prompt": "Who wrote Remarkably Bright Creatures?",
+              "answer": "Shelby Van Pelt",
+              "value": 200
+            },
+            {
+              "id": "rbc-octopus",
+              "prompt": "What kind of animal narrates parts of Remarkably Bright Creatures?",
+              "answer": "A (giant Pacific) octopus",
+              "value": 200
+            },
+            {
+              "id": "rbc-sally-field",
+              "prompt": "Which two-time Oscar winner plays Tova in the 2026 Netflix film?",
+              "answer": "Sally Field",
+              "value": 200
+            },
+            {
+              "id": "rbc-marcellus",
+              "prompt": "What is the octopus's name?",
+              "answer": "Marcellus",
+              "value": 400
+            },
+            {
+              "id": "rbc-cleaner",
+              "prompt": "What is Tova Sullivan's job at the aquarium?",
+              "answer": "Night cleaner",
+              "value": 400
+            },
+            {
+              "id": "rbc-erik",
+              "prompt": "What was the name of Tova's son, who vanished 30 years earlier?",
+              "answer": "Erik",
+              "value": 400
+            },
+            {
+              "id": "rbc-sowell-bay",
+              "prompt": "In which fictional Washington town is the aquarium?",
+              "answer": "Sowell Bay",
+              "value": 600
+            },
+            {
+              "id": "rbc-cameron",
+              "prompt": "What is the name of the young drifter who comes to town looking for his father?",
+              "answer": "Cameron (Cassmore)",
+              "value": 600
+            },
+            {
+              "id": "rbc-molina",
+              "prompt": "Who voices Marcellus in the Netflix film?",
+              "answer": "Alfred Molina",
+              "value": 600
+            },
+            {
+              "id": "rbc-will",
+              "prompt": "What was the name of Tova's late husband?",
+              "answer": "Will",
+              "value": 800
+            },
+            {
+              "id": "rbc-ring",
+              "prompt": "What object does Marcellus fetch from a tank to help reveal the truth?",
+              "answer": "A class ring (Erik's)",
+              "value": 800
+            },
+            {
+              "id": "rbc-eighteen",
+              "prompt": "How old was Erik when he disappeared one night on Puget Sound?",
+              "answer": "18",
+              "value": 800
+            },
+            {
+              "id": "rbc-grandson",
+              "prompt": "What is Cameron's relationship to Tova?",
+              "answer": "He is her grandson (Erik's son)",
+              "value": 1000
+            },
+            {
+              "id": "rbc-wolf-eel",
+              "prompt": "Into which creature's tank does Cameron throw the ring?",
+              "answer": "The wolf eel's",
+              "value": 1000
+            },
+            {
+              "id": "rbc-ending",
+              "prompt": "What does Tova do for Marcellus at the end of the book?",
+              "answer": "Releases him into the sea, so he can die free",
+              "value": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
