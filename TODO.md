@@ -345,7 +345,7 @@ New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Va
 - [x] 90s Rock & Alternative sub-category: 33 questions, four to eight at every value, the same mix of kinds (C-8, C-10)
 - [x] 90s Pop sub-category: 34 questions, six to eight at every value, the same mix of kinds (C-8, C-10)
 - [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
-- [x] "Literature" set, on `content/literature`: one sub-category per book (Red Rising, Project Hail Mary, The God of the Woods, Babel, Burn Down Master's House, The Butcher and the Wren, Best Offer Wins, Remarkably Bright Creatures), 15 questions each, three at every value (C-3, C-8, C-10)
+- [x] "Literature" set, on `content/literature`: one sub-category per book (Red Rising, Project Hail Mary, The God of the Woods, Babel, Burn Down Master's House, The Butcher and the Wren, Best Offer Wins, Remarkably Bright Creatures), 15 questions each, three at every value; merged to `main` on 2026-12-26 (C-3, C-8, C-10)
 
 ## Backlog — ideas not yet in the spec
 
@@ -357,6 +357,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | Literature set merged to `main` | C-3, C-8, C-10 |
 | 2026-12-26 | Built-in "Literature" set with eight book sub-categories, on `content/literature` | C-3, C-8, C-10 |
 | 2026-12-09 | Pop Culture and Music sets merged to `main` after an accuracy check | C-3, C-8, C-10 |
 | 2026-12-09 | 90s Pop sub-category added to the Music set, on `content/pop-culture` | C-8, C-10 |
