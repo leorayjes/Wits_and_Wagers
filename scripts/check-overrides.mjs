@@ -11,15 +11,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Each override in package.json, why it exists, and the first patched version. */
-export const OVERRIDES = [
-  {
-    parent: 'engine.io-client',
-    dep: 'ws',
-    patched: '8.22.3',
-    why: 'GHSA-37g9-w4hg-h9qr (ws 8.0.0 to 8.22.2), pinned via socket.io-client',
-  },
-];
+/**
+ * Each override in package.json, why it exists, and the first patched version. Shape:
+ *   { parent: 'engine.io-client', dep: 'ws', patched: '8.22.3', why: 'GHSA-… (ws 8.0.0 to 8.22.2)' }
+ * Empty for now: the ws override was removed on 2026-12-26, once engine.io-client 6.6.9
+ * asked for ws ^8.23.0 itself.
+ */
+export const OVERRIDES = [];
 
 /** "8.21.0" -> [8, 21, 0]; ignores pre-release tags. */
 export function parseVersion(v) {

@@ -48,7 +48,7 @@ describe('evaluate', () => {
 describe('check-overrides on this repository', () => {
   it('passes offline against the installed packages', () => {
     const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'check-overrides.mjs');
-    const out = execFileSync(process.execPath, [script], { encoding: 'utf8' });
-    expect(out).toMatch(/ok: engine\.io-client@.* > ws overridden to/);
+    // Throws if the script exits non-zero, e.g. a package.json override with no entry here.
+    expect(() => execFileSync(process.execPath, [script], { encoding: 'utf8' })).not.toThrow();
   });
 });

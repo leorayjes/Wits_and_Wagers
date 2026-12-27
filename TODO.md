@@ -193,6 +193,7 @@ Merged to `main` on 2026-12-03 from `feature/docker` (AD-23).
 One branch per item, each merged and green on CI before the next starts.
 
 - [x] `chore/ws-override`: upstream `engine.io-client` 6.6.8 still pins `ws ~8.21.0` (vulnerable up to 8.22.2), so the override can't go yet. Add a check that it still applies, and that fails once upstream allows a patched `ws`, so it gets removed then. Done: `scripts/check-overrides.mjs` runs offline in `npm run check`; the CI Dependencies job also checks npm's latest version and runs `npm audit` (N-17, AD-2)
+- [x] `chore/remove-ws-override`: the CI Dependencies job failed once `engine.io-client` 6.6.9 asked for `ws ^8.23.0` (patched) itself. Done: override removed from `package.json`, `engine.io-client` updated to 6.6.9 in the lockfile, `ws` still resolves to 8.23.1, `npm audit` clean; the check script keeps an empty list for future overrides (N-17, AD-2)
 - [x] `chore/npm-lockfile`: stop adding a package from dropping other platforms' native packages from the lockfile, and add a check that fails if it happens. Done: reproduced with npm 11.5.2 (56 entries lost) and confirmed fixed in npm 11.21.3; `npm run check:lockfile` runs in pre-commit and CI; `packageManager` records npm 11.21.3 (N-18, AD-24)
 - [x] Upgrade npm on the development machine: now 11.21.3, which keeps every platform's packages (N-18)
 - [x] `chore/flaky-socket-test`: find and fix the cause of the one-off socket-test failure under the pre-commit hook (T-6, T-4).
@@ -357,6 +358,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | `ws` override removed: `engine.io-client` 6.6.9 ships a patched `ws` range, on `chore/remove-ws-override` | N-17 |
 | 2026-12-26 | Literature set merged to `main` | C-3, C-8, C-10 |
 | 2026-12-26 | Built-in "Literature" set with eight book sub-categories, on `content/literature` | C-3, C-8, C-10 |
 | 2026-12-09 | Pop Culture and Music sets merged to `main` after an accuracy check | C-3, C-8, C-10 |
