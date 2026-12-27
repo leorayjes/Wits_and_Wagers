@@ -1,6 +1,7 @@
 // Jeopardy-style grid: a column per category, a row per value (SPEC G-2, N-8).
 // `compact` renders one row per category instead, which fits a phone-sized controller.
 import type { BoardCell, BoardColumn } from '@wits/shared';
+import { ColumnTitle } from './ColumnTitle';
 
 interface BoardProps {
   columns: BoardColumn[];
@@ -65,13 +66,7 @@ export function Board({ columns, selectedId, onSelect, compact = false }: BoardP
       style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
     >
       {columns.map((c) => (
-        <div key={c.key} className="board-head">
-          <span>
-            {/* A sub-category column shows its parent small above it (C-8). */}
-            {c.parentName && <small className="board-parent">{c.parentName}</small>}
-            {c.name}
-          </span>
-        </div>
+        <ColumnTitle key={c.key} name={c.name} parentName={c.parentName} />
       ))}
       {Array.from({ length: rows }, (_, r) =>
         columns.map((c) => {

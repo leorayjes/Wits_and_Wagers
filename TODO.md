@@ -349,6 +349,10 @@ New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Va
 - [x] "Literature" set, on `content/literature`: one sub-category per book (Red Rising, Project Hail Mary, The God of the Woods, Babel, Burn Down Master's House, The Butcher and the Wren, Best Offer Wins, Remarkably Bright Creatures), 15 questions each, three at every value; merged to `main` on 2026-12-26 (C-3, C-8, C-10)
 - [x] 80s, 90s, 2000s and 2010s Top 40 sub-categories in the Music set, on `content/music-top-40`: 34 to 35 questions each, six or seven at every value, the same mix of kinds with short lyric prompts; 90s Top 40 leaves out artists the other 90s columns cover; merged to `main` on 2026-12-26 (C-8, C-10)
 
+## Board titles
+
+- [x] Column titles shrink to fit their tile, in height as well as width, so long names such as "The Butcher and the Wren" are no longer cut off; browser test at several screen sizes, on `fix/board-title-fit` (G-2, C-8, N-8)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -359,6 +363,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | Long column titles fit their board tiles, on `fix/board-title-fit` | G-2, C-8, N-8 |
 | 2026-12-26 | Top 40 Music sub-categories merged to `main` | C-8, C-10 |
 | 2026-12-26 | 80s, 90s, 2000s and 2010s Top 40 sub-categories added to the Music set, on `content/music-top-40` | C-8, C-10 |
 | 2026-12-26 | `ws` override removed: `engine.io-client` 6.6.9 ships a patched `ws` range, on `chore/remove-ws-override` | N-17 |

@@ -359,10 +359,13 @@ label {
   border: none;
   padding: 0.5rem;
 }
+/* The font size here is the largest a title gets; ColumnTitle.tsx shrinks it to fit. */
 .board-head {
+  grid-template-columns: minmax(0, 1fr);
   font-family: var(--display-font);
   text-transform: uppercase;
-  font-size: clamp(0.6rem, 1.6vw, 1.5rem);
+  font-size: 1.6rem;
+  line-height: 1.1;
   text-shadow: 2px 2px 0 #000;
   border-bottom: 4px solid #000;
   overflow-wrap: break-word;
@@ -383,11 +386,11 @@ button.board-cell:hover {
   outline: 4px solid var(--gold);
   animation: pulse 1s ease-in-out infinite alternate;
 }
-/* Tiles are size containers, so their labels can scale to the tile (cqi = % of tile width). */
+.board-head > span {
+  width: 100%;
+}
+/* Tiles are size containers, so their values can scale to the tile (cqi = % of tile width). */
 @supports (font-size: 1cqi) {
-  .board-head > span {
-    font-size: min(13cqi, 1.6rem);
-  }
   .board-cell > span {
     font-size: min(24cqi, 3.5rem);
   }
