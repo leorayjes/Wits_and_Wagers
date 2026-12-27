@@ -165,12 +165,24 @@ export function GameSetup({
 
   return (
     <section className="setup">
-      <h3>
-        Categories{' '}
-        <span className="muted">
-          {setup.columns.length} / {MAX_BOARD_COLUMNS}
-        </span>
-      </h3>
+      <div className="setup-heading">
+        <h3>
+          Categories{' '}
+          <span className="muted">
+            {setup.columns.length} / {MAX_BOARD_COLUMNS}
+          </span>
+        </h3>
+        <button
+          className="link"
+          disabled={disabled || setup.columns.length === 0}
+          onClick={() => {
+            setNote(null);
+            void save({ columns: [] });
+          }}
+        >
+          Deselect all
+        </button>
+      </div>
       {catalog.map((set) => (
         <details
           key={set.id}

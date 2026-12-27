@@ -97,3 +97,20 @@ test('shows why a bad file was rejected, and deletes an imported set (C-4, C-11)
       .getByRole('button', { name: 'Delete' }),
   ).toHaveCount(0);
 });
+
+test('Deselect all clears categories and sub-categories from every set (C-5, C-8)', async ({
+  game,
+}, testInfo) => {
+  const deselect = game.panel.getByRole('button', { name: 'Deselect all' });
+  const nature = game.panel.locator('details', { hasText: 'Nature & Space' }).first();
+  await nature.locator('summary').click();
+  await game.setChecked(/^Birds \(/, true, nature);
+  await expect(game.panel.getByText('7 / 8')).toBeVisible(); // with the default six
+  await game.display.screenshot({ path: testInfo.outputPath('before.png') });
+
+  await deselect.click();
+  await expect(game.panel.getByText('0 / 8')).toBeVisible();
+  await expect(game.panel.locator('.setup-categories input:checked')).toHaveCount(0);
+  await expect(deselect).toBeDisabled();
+  await game.display.screenshot({ path: testInfo.outputPath('after.png') });
+});

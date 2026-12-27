@@ -193,7 +193,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | C-2 | Each question has a prompt, an answer and a point value. | Proposed | 1 |
 | C-3 | The app ships with a built-in starter question set, so a game can run with no setup. | Proposed | 1 |
 | C-4 | The host can import and export question sets as JSON files. Imported sets are saved on the server and offered in every later game. | Brief | 2 |
-| C-5 | Before a game, the host chooses which categories to include and which to exclude, from any mix of sets, up to 8 board columns. | Brief | 2 |
+| C-5 | Before a game, the host chooses which categories to include and which to exclude, from any mix of sets, up to 8 board columns. One button deselects them all. | Brief | 2 |
 | C-6 | Some questions, picked at random, are worth more than their face value. In setup the host sets how many (default 1) and the multiplier (default 2×). | Brief | 2 |
 | C-7 | Which questions are bonus questions stays hidden from everyone, the host included, until the question is picked. | Proposed | 2 |
 | C-8 | A category can hold sub-categories, each a focused set of questions much like a question set of its own (for example, Anime → Villains). A sub-category the host picks becomes its own board column, titled with its name and with the parent category shown small above it. | Brief | 2 |

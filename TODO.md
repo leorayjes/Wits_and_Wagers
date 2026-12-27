@@ -364,6 +364,10 @@ New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Va
 
 - [x] Column titles shrink to fit their tile, in height as well as width, so long names such as "The Butcher and the Wren" are no longer cut off; browser test at several screen sizes, on `fix/board-title-fit`; merged to `main` on 2026-12-26 (G-2, C-8, N-8)
 
+## Category setup
+
+- [x] **Deselect all** beside the category count clears every picked category and sub-category; browser test, on `feature/clear-categories` (C-5, C-8)
+
 ## Backlog — ideas not yet in the spec
 
 These are candidates, not commitments. Before any of them becomes a task, it needs a requirement in SPEC.md (and an AD if it changes the architecture). They're plain bullets so the spec check doesn't treat them as tasks.
@@ -374,6 +378,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | **Deselect all** button for categories in setup, on `feature/clear-categories` | C-5, C-8 |
 | 2026-12-26 | Video Games set merged to `main` | C-3, C-8, C-9, C-10 |
 | 2026-12-26 | "Video Games" question set: nine categories and two sub-categories, on `content/video-games` | C-3, C-8, C-9, C-10 |
 | 2026-12-26 | `npm run share` merged to `main`; AD-35 Accepted | N-23, N-7 |

@@ -756,6 +756,11 @@ button.board-cell:hover {
   margin: 0.4rem 0 0;
   font-size: 1rem;
 }
+.setup-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 .setup-set {
   background: #030722;
   border-radius: 8px;
