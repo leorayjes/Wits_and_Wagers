@@ -25,10 +25,12 @@ const library = await QuestionLibrary.load({
   warn: (message) => console.warn(message),
 });
 // Inside a container, the network addresses are the container's own, not the machine's
-// (ARCHITECTURE AD-23), so they are no use in the join QR.
+// (ARCHITECTURE AD-23), so they are no use in the join QR. Nor are they when the server only
+// listens on this machine, as it does behind `npm run share` (AD-35).
 const inContainer = existsSync('/.dockerenv') || process.env.container !== undefined;
+const thisMachineOnly = ['127.0.0.1', 'localhost', '::1'].includes(host);
 // Read again whenever views are sent, so a host can pick an adapter that came up later (AD-31).
-const network = () => (inContainer ? [] : networkAddresses());
+const network = () => (inContainer || thisMachineOnly ? [] : networkAddresses());
 // When each question was last shown, across lobbies and restarts (SPEC G-20, AD-28).
 const history = await PlayHistory.load({
   file: path.join(dataDir, 'played.json'),

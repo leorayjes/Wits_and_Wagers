@@ -65,25 +65,22 @@ docker compose up -d --build
 
 **[docs/HOSTING.md](docs/HOSTING.md)** has step-by-step guides for any machine with Docker, an always-on home server, EC2, and a named Cloudflare tunnel that keeps the same address between game nights (N-14, N-15).
 
-### Remote players through Cloudflare Tunnel
+### Remote players: `npm run share`
 
 ```sh
-npm start
-cloudflared tunnel --url http://localhost:3000
+npm run share
 ```
 
-`cloudflared` prints an `https://….trycloudflare.com` address. Restart the server with that address so the join QR points at it (AD-13):
+One command builds and starts the game, opens a free [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) (no account needed), and prints a public `https://….trycloudflare.com` link (N-23). Install `cloudflared` once: `winget install Cloudflare.cloudflared` on Windows, or `brew install cloudflared` on macOS.
 
-```sh
-PUBLIC_URL=https://example-words.trycloudflare.com npm start      # bash
-$env:PUBLIC_URL="https://example-words.trycloudflare.com"; npm start  # PowerShell
-```
+1. Open `http://localhost:3000` on the computer driving the display and press **Create game**.
+2. Everyone joins by scanning the QR or opening the link, whether they're in the room or remote.
 
-A quick tunnel's address changes every run. Use a named tunnel for a stable hostname.
+While it runs, the link is the only way in: phones can't use your Wi-Fi address, so nobody gets a shorter route to the buzzer. The link is random, changes every run, and stops working when you press Ctrl-C or close the window. For an address that stays the same, use a [named tunnel](docs/HOSTING.md#4-a-stable-address-with-a-named-cloudflare-tunnel).
 
 **Screens stay awake (N-11):** phones, the display and the controller keep their screens on during a game, over the Wi-Fi address or a tunnel. If a phone shows "This screen may go to sleep", that browser blocked both methods; turn off auto-lock on that phone for the game.
 
-**Buzzer fairness (N-7):** buzz order is the order the server *receives* buzzes. Players on your Wi-Fi reach the server faster than players coming through the tunnel. If you mix the two, tell everyone to join through the same address (the QR already points everyone at one address).
+**Buzzer fairness (N-7):** buzz order is the order the server *receives* buzzes. Players on your Wi-Fi reach the server faster than players coming through the tunnel. If you have both, use `npm run share`, which sends everyone through the tunnel. That evens out the route, but each player's own connection still makes a difference.
 
 ### Writing questions
 

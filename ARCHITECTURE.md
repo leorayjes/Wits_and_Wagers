@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client, plain error messages and type-checking with TypeScript 7. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-34 are Accepted.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client, plain error messages and type-checking with TypeScript 7. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-34 are Accepted. AD-35 (sharing with one command) is Proposed, on `feature/share`.
 
 ---
 
@@ -103,7 +103,7 @@ packages/
     src/wake.ts       # keeps screens awake during a game (AD-19)
 content/    # built-in question sets (JSON, read-only)
 data/       # imported question sets, git-ignored (AD-16)
-scripts/    # spec trace + commit-message checks (AD-14, AD-15); container smoke test (AD-23)
+scripts/    # spec trace + commit-message checks (AD-14, AD-15); container smoke test (AD-23); npm run share (AD-35)
 docs/HOSTING.md  # run steps: Docker, home server, EC2, named tunnel (AD-23)
 Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 .githooks/  # pre-commit and commit-msg hooks (AD-14)
@@ -765,3 +765,25 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
   - *Replace 6 with 7:* the lint check fails to load.
   - *Drop typescript-eslint:* loses linting of the TypeScript code.
   - *Wait for typescript-eslint:* nothing gained in the meantime.
+
+### AD-35 — `npm run share`: the tunnel first, then a server only the tunnel can reach
+
+- **Status:** Proposed · **Serves:** N-23, N-7, N-9, R-9
+- **Context:** A quick tunnel took two terminals and a restart: start the server, start `cloudflared`, copy its random address, and restart with `PUBLIC_URL`. Skipping the restart left the Wi-Fi address in the QR, so players in the room buzzed over a shorter route than remote ones. The owner's Mahjong Rogue does this with one command, `npm run share`.
+- **Decision:**
+  - **One script:** `scripts/share.mjs` runs `cloudflared` and the server as child processes. If either stops, both stop. It has no dependencies beyond the `cloudflared` program. `npm run share` builds first, so it never serves an old client.
+  - **Tunnel first:** the script reads the public address from `cloudflared`'s output, then starts the server with it as `PUBLIC_URL`. The join QR is right from the first lobby (AD-13).
+  - **This machine only:** the server listens on `127.0.0.1`. `cloudflared` and the display on the same computer can reach it; phones on the Wi-Fi can't, so they use the tunnel like everyone else. The server then leaves the network adapters out of the **Join address** list (AD-31), since they wouldn't work.
+  - **Show the link once it works:** a new tunnel's name takes 2 to 3 seconds to appear in DNS, and a phone that asks sooner remembers "not found" for about 30 seconds. The script asks Cloudflare's own name server until the name exists, for up to 10 seconds, before it starts the server.
+  - **Ctrl-C:** the server and the tunnel get it too. The script waits up to 3 seconds for them, so the play history is saved (AD-28), then stops whatever is left.
+- **Pros:**
+  - One command and one link, with nothing to copy.
+  - Nobody can end up on a faster route by accident.
+- **Cons:**
+  - Players in the room go out to Cloudflare and back, so every buzz is a little slower than over Wi-Fi, and the game needs internet access.
+  - The route is the same, but each player's own connection to Cloudflare still differs (N-7).
+  - The address changes on every run. A named tunnel keeps one (docs/HOSTING.md).
+- **Alternatives:**
+  - *Start the server first, as Mahjong Rogue does:* the server would have to learn its public address while running. Mahjong Rogue doesn't need to, because it shows no join address.
+  - *Keep listening on the network and rely on the QR:* the server would still offer Wi-Fi addresses in the lobby and in its log, so one player could get the shorter route.
+  - *Even out the buzzes by measured delay:* the server would have to trust timing reported by phones, which AD-6 rules out.

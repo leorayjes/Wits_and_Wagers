@@ -289,6 +289,16 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 - [x] README and hosting guide: pick the join address in the lobby, or set `PUBLIC_URL` (R-14, N-9)
 - [x] Tests: unit tests for the list and its order; socket tests for a pick, a refused address and a pick from a device without the controls; a browser test that picks an adapter's address, sees the QR follow it after a reload, and joins a phone at it (the browser tests now set `PUBLIC_URL`, so there are always two addresses); the socket tests fail with the pick ignored or with any address accepted; 223 unit and 29/29 browser tests (R-14)
 
+### Share with one command
+
+On `feature/share` (AD-35). Mirrors `npm run share` in Mahjong Rogue.
+
+- [x] `scripts/share.mjs` and `npm run share`: build, open a quick tunnel, start the server with that address in the join QR, print the link; clear messages for a port in use, a missing `cloudflared` and a tunnel that fails; Ctrl-C stops both (N-23, N-9)
+- [x] The server listens on this machine only while sharing, and then offers no network adapters as join addresses (N-23, N-7, R-14)
+- [x] Wait for the new address to exist in DNS before showing it (N-23)
+- [x] Tests: unit tests for reading the link and checking the port; checked by hand through a real tunnel (N-23)
+- [x] README and hosting guide (N-23, N-15)
+
 ## Phase 7 — End-of-game awards
 
 ### Stats cards and awards
@@ -363,6 +373,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | `npm run share`: one command, one public link for everyone, on `feature/share` | N-23, N-7 |
 | 2026-12-26 | Fitted column titles merged to `main` | G-2, C-8, N-8 |
 | 2026-12-26 | Long column titles fit their board tiles, on `fix/board-title-fit` | G-2, C-8, N-8 |
 | 2026-12-26 | Top 40 Music sub-categories merged to `main` | C-8, C-10 |

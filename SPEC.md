@@ -217,7 +217,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-4 | The server enforces privacy: each device receives only what its role may see (R-6, W-6). | Proposed | 1 |
 | N-5 | A player who reloads or briefly loses signal rejoins with the same name and score. | Proposed | 1 |
 | N-6 | A buzz press is confirmed on the player's own phone right away (visual, plus vibration where supported). | Proposed | 1 |
-| N-7 | Known limitation: buzz order is decided by when the server receives each buzz. Remote players on slow connections are at a disadvantage, and so is anyone reaching the server through a tunnel while others are on the same Wi-Fi. The host handles this by telling everyone which address to use, or by not mixing locations. The app does not enforce it. | Brief | 1 |
+| N-7 | Known limitation: buzz order is decided by when the server receives each buzz. Remote players on slow connections are at a disadvantage, and so is anyone reaching the server through a tunnel while others are on the same Wi-Fi. The host handles this by telling everyone which address to use, or by not mixing locations. The app does not enforce it, except when started for sharing (N-23). | Brief | 1 |
 | N-8 | The initial look copies a Jeopardy board: blue grid, gold values. Original styling can replace it later. | Brief | 1 |
 | N-9 | Self-hostable: the whole game runs as one process on one machine. It is reachable from phones on the same network, and from the internet through a tunnel (e.g. Cloudflare Tunnel) for a portable game night. | Brief | 1 |
 | N-10 | Light enough to run on a small cloud VM (e.g. EC2) or a home machine once ready for regular use. | Brief | 1 |
@@ -233,6 +233,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | N-20 | Every page and file the server sends tells the browser to run only the game's own scripts and connect only to the game's own server, not to let other sites show the game inside a frame, and not to guess a file's type. The game still works with these rules on, with no browser warnings. | Proposed | 8 |
 | N-21 | Phones download only browser code: server-only libraries, such as the question-set validator, stay out of the client bundle, and a check keeps them out. Files whose names change with every build are cached by the browser, so a reload doesn't fetch them again. | Proposed | 8 |
 | N-22 | When the server can't save, import or delete a question set, the host sees a plain message saying what failed and what to try, never the server's own error text (which can name files and folders). The details go to the server's log. Losing the connection mid-request also gets a plain message. | Brief (plain messages), Proposed (server log, connection) | 8 |
+| N-23 | One command (`npm run share`) starts a game night for players anywhere: it builds and starts the game, opens a free Cloudflare quick tunnel, and shows the public link. The join QR uses that link, and phones can't reach the game any other way while it runs, so everyone's buzz takes the same route, in the room or not (N-7). Each player's own connection still counts. | Brief | 6 |
 
 ---
 
@@ -245,7 +246,7 @@ A player with 0 points at that moment passes automatically and their score does 
 | 3 — Wagering | Private side bets on the answering player; steals on/off | W-*, G-14 |
 | 4 — Game-night polish | Screens stay awake during a game; timing settings; one host per game; library locked to that host; restart and replay with new questions; container image and hosting guide; reliability | N-11–N-13, G-17, R-11, R-12, C-12, G-18, G-19, N-14–N-18, T-6 |
 | 5 — Authoring | In-app question editor | C-13 |
-| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload; a join-address picker | R-13, C-14, C-15, G-20, N-19, G-21, R-14 |
+| 6 — Host experience | Hand-overs need the holder's approval; sets being edited are locked; a full-screen editor; fairer question reuse; countdowns in step with the server; sound after a reload; a join-address picker; one command to share a game | R-13, C-14, C-15, G-20, N-19, G-21, R-14, N-23 |
 | 7 — End-of-game awards | Stats cards on every phone and the display; awards, with a per-player cap and one for everyone; a starting bank | G-22–G-27 |
 | 8 — Housekeeping | Browser security headers; a lighter, cached phone download; plain error messages | N-20, N-21, N-22 |
 
@@ -262,6 +263,7 @@ None open right now.
 
 | Date | Question | Decision | Spec IDs |
 | --- | --- | --- | --- |
+| 2026-12-26 | How does everyone get an equal chance at the buzzer when some players are remote? | `npm run share`, as in the owner's Mahjong Rogue: one command, one public link. While it runs, the tunnel is the only way in, so nobody at home gets the shorter Wi-Fi route. | N-23, N-7 |
 | 2026-12-04 | What did the housekeeping scan find? | No dependency advisories. Missing browser security headers and a client bundle carrying the server's validator are fixed (N-20, N-21), and so is raw error text shown to hosts (N-22). An unlimited number of games, and socket connections from any site, are accepted for now: idle games are swept, and there are no cookies or logins for another site to use. | N-20, N-21, N-22, N-10 |
 | 2026-12-04 | Do players start with points? | Yes: a starting bank set in the lobby, 500 by default, so betting can start on the first question. Play again resets to it, and late joiners get it. | G-27 |
 | 2026-12-04 | Should the host be able to correct scores by hand? | No: there's no use case for it. The score controls go, and so does the Teacher's Pet award that counted them. | G-12, G-24 |

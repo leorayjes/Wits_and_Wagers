@@ -9,7 +9,7 @@ How to run the game for a game night, from a laptop to an always-on server (SPEC
 | [EC2](#3-ec2) | The internet, through a tunnel | Remote players, no home server |
 | [Named Cloudflare tunnel](#4-a-stable-address-with-a-named-cloudflare-tunnel) | The internet, at an address that never changes | Discord nights, any of the above |
 
-Without Docker, `npm run build && npm start` still works. See the README.
+Without Docker, `npm run build && npm start` still works, and `npm run share` puts a one-off game night on a public link with one command (N-23). See the README.
 
 ## Before you start: the join address
 
@@ -23,7 +23,7 @@ Without `PUBLIC_URL`, opening the display at the LAN address (not `localhost`) a
 
 Outside a container, the lobby's **Join address** list also shows each of the machine's network adapters, so the host can pick the right one without setting anything (R-14).
 
-**Mixing locations:** buzz order is decided by when the server *receives* each buzz. If some players use your Wi-Fi and others a tunnel, tell everyone to join through the same address (N-7).
+**Mixing locations:** buzz order is decided by when the server *receives* each buzz. If some players use your Wi-Fi and others a tunnel, tell everyone to join through the same address (N-7). `npm run share` does this for you: while it runs, the tunnel is the only way in (N-23).
 
 ## 1. Any machine with Docker
 
