@@ -2,7 +2,7 @@
 
 This file explains how the app works, the pillars everything rests on, and why each architectural decision was made. Every decision cites the [SPEC.md](SPEC.md) requirements it serves. Decisions are numbered `AD-n` and are never renumbered. If a decision is replaced, mark it **Superseded by AD-m** and add the new one at the end.
 
-**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload and the join-address picker on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client, plain error messages and type-checking with TypeScript 7. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-34 are Accepted. AD-35 (sharing with one command) is Proposed, on `feature/share`.
+**Status:** Phases 1–5 are merged to `main`: the core game, content tools, wagering, game-night polish (screen wake, timing settings, one host per game, restart/replay) and the question editor. Phase 6 (host experience) has approved hand-overs, editor locks, the full-screen editor, the server-wide play history, countdowns in server time, sound after a reload, the join-address picker and sharing with one command on `main`. Phase 7 (end-of-game awards) has stats cards, awards and a starting bank on `main`, and Phase 8 (housekeeping) has security headers, a lighter cached client, plain error messages and type-checking with TypeScript 7. A decision is **Proposed** until the first code that depends on it is merged to `main`; it then becomes **Accepted**. AD-1–AD-35 are Accepted.
 
 ---
 
@@ -768,7 +768,7 @@ Dockerfile, docker-compose.yml, .env.example  # the container image (AD-23)
 
 ### AD-35 — `npm run share`: the tunnel first, then a server only the tunnel can reach
 
-- **Status:** Proposed · **Serves:** N-23, N-7, N-9, R-9
+- **Status:** Accepted · **Serves:** N-23, N-7, N-9, R-9
 - **Context:** A quick tunnel took two terminals and a restart: start the server, start `cloudflared`, copy its random address, and restart with `PUBLIC_URL`. Skipping the restart left the Wi-Fi address in the QR, so players in the room buzzed over a shorter route than remote ones. The owner's Mahjong Rogue does this with one command, `npm run share`.
 - **Decision:**
   - **One script:** `scripts/share.mjs` runs `cloudflared` and the server as child processes. If either stops, both stop. It has no dependencies beyond the `cloudflared` program. `npm run share` builds first, so it never serves an old client.

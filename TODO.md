@@ -291,7 +291,7 @@ Merged to `main` on 2026-12-04 from `feature/join-address-picker` (AD-31).
 
 ### Share with one command
 
-On `feature/share` (AD-35). Mirrors `npm run share` in Mahjong Rogue.
+Merged to `main` on 2026-12-26 from `feature/share` (AD-35). Mirrors `npm run share` in Mahjong Rogue.
 
 - [x] `scripts/share.mjs` and `npm run share`: build, open a quick tunnel, start the server with that address in the join QR, print the link; clear messages for a port in use, a missing `cloudflared` and a tunnel that fails; Ctrl-C stops both (N-23, N-9)
 - [x] The server listens on this machine only while sharing, and then offers no network adapters as join addresses (N-23, N-7, R-14)
@@ -373,6 +373,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | `npm run share` merged to `main`; AD-35 Accepted | N-23, N-7 |
 | 2026-12-26 | `npm run share`: one command, one public link for everyone, on `feature/share` | N-23, N-7 |
 | 2026-12-26 | Fitted column titles merged to `main` | G-2, C-8, N-8 |
 | 2026-12-26 | Long column titles fit their board tiles, on `fix/board-title-fit` | G-2, C-8, N-8 |
