@@ -351,7 +351,7 @@ New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Va
 
 ## Board titles
 
-- [x] Column titles shrink to fit their tile, in height as well as width, so long names such as "The Butcher and the Wren" are no longer cut off; browser test at several screen sizes, on `fix/board-title-fit` (G-2, C-8, N-8)
+- [x] Column titles shrink to fit their tile, in height as well as width, so long names such as "The Butcher and the Wren" are no longer cut off; browser test at several screen sizes, on `fix/board-title-fit`; merged to `main` on 2026-12-26 (G-2, C-8, N-8)
 
 ## Backlog — ideas not yet in the spec
 
@@ -363,6 +363,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | Fitted column titles merged to `main` | G-2, C-8, N-8 |
 | 2026-12-26 | Long column titles fit their board tiles, on `fix/board-title-fit` | G-2, C-8, N-8 |
 | 2026-12-26 | Top 40 Music sub-categories merged to `main` | C-8, C-10 |
 | 2026-12-26 | 80s, 90s, 2000s and 2010s Top 40 sub-categories added to the Music set, on `content/music-top-40` | C-8, C-10 |
