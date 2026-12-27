@@ -366,7 +366,7 @@ New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Va
 
 ## Category setup
 
-- [x] **Deselect all** beside the category count clears every picked category and sub-category; browser test, on `feature/clear-categories` (C-5, C-8)
+- [x] **Deselect all** beside the category count clears every picked category and sub-category; browser test, on `feature/clear-categories`; merged to `main` on 2026-12-26 (C-5, C-8)
 
 ## Backlog — ideas not yet in the spec
 
@@ -378,6 +378,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | **Deselect all** button merged to `main` | C-5, C-8 |
 | 2026-12-26 | **Deselect all** button for categories in setup, on `feature/clear-categories` | C-5, C-8 |
 | 2026-12-26 | Video Games set merged to `main` | C-3, C-8, C-9, C-10 |
 | 2026-12-26 | "Video Games" question set: nine categories and two sub-categories, on `content/video-games` | C-3, C-8, C-9, C-10 |
