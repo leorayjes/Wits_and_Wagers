@@ -1,0 +1,1656 @@
+{
+  "schemaVersion": 2,
+  "id": "video-games",
+  "name": "Video Games",
+  "description": "Built-in video game set, one category per company or decade (SPEC C-3, C-8).",
+  "categories": [
+    {
+      "id": "fromsoft",
+      "name": "Fromsoft Games",
+      "questions": [
+        {
+          "id": "fromsoft-elden-ring",
+          "prompt": "Which 2022 FromSoftware game did George R. R. Martin help write the backstory for?",
+          "answer": "Elden Ring",
+          "value": 200
+        },
+        {
+          "id": "fromsoft-you-died",
+          "prompt": "Which two words fill the screen every time you die in Dark Souls?",
+          "answer": "\"You Died\"",
+          "value": 200
+        },
+        {
+          "id": "fromsoft-bonfire",
+          "prompt": "In Dark Souls, what do you rest at to heal and save your progress?",
+          "answer": "A bonfire",
+          "value": 200
+        },
+        {
+          "id": "fromsoft-shadows-die",
+          "prompt": "Finish the title of this 2019 ninja game: \"Sekiro: Shadows Die…\"",
+          "answer": "\"…Twice\"",
+          "value": 200
+        },
+        {
+          "id": "fromsoft-torrent",
+          "prompt": "What is the name of the horse you ride in Elden Ring?",
+          "answer": "Torrent",
+          "value": 400
+        },
+        {
+          "id": "fromsoft-estus",
+          "prompt": "What is the name of the refillable healing flask in Dark Souls?",
+          "answer": "The Estus Flask",
+          "value": 400
+        },
+        {
+          "id": "fromsoft-runes",
+          "prompt": "What do you spend to level up in Elden Ring?",
+          "answer": "Runes",
+          "value": 400
+        },
+        {
+          "id": "fromsoft-praise-the-sun",
+          "prompt": "What is Solaire of Astora's catchphrase in Dark Souls, made with both arms raised?",
+          "answer": "\"Praise the Sun!\"",
+          "value": 400
+        },
+        {
+          "id": "fromsoft-yharnam",
+          "prompt": "Bloodborne takes place in which plague-stricken city?",
+          "answer": "Yharnam",
+          "value": 400
+        },
+        {
+          "id": "fromsoft-prosthetic",
+          "prompt": "In Sekiro, what replaces the hero's missing left arm?",
+          "answer": "A prosthetic arm (the Shinobi Prosthetic)",
+          "value": 600
+        },
+        {
+          "id": "fromsoft-ornstein-smough",
+          "prompt": "Which pair of bosses do you fight together in the cathedral of Anor Londo in Dark Souls?",
+          "answer": "Ornstein and Smough",
+          "value": 600
+        },
+        {
+          "id": "fromsoft-malenia",
+          "prompt": "Which Elden Ring boss introduces herself as the \"Blade of Miquella\"?",
+          "answer": "Malenia",
+          "value": 600
+        },
+        {
+          "id": "fromsoft-erdtree",
+          "prompt": "What is the name of Elden Ring's 2024 expansion?",
+          "answer": "Shadow of the Erdtree",
+          "value": 600
+        },
+        {
+          "id": "fromsoft-armored-core",
+          "prompt": "Which FromSoftware series about piloting giant mechs returned in 2023 with \"Fires of Rubicon\"?",
+          "answer": "Armored Core (VI)",
+          "value": 600
+        },
+        {
+          "id": "fromsoft-miyazaki",
+          "prompt": "Who directed Dark Souls, Bloodborne and Elden Ring, and became FromSoftware's president?",
+          "answer": "Hidetaka Miyazaki",
+          "value": 800
+        },
+        {
+          "id": "fromsoft-hunters-dream",
+          "prompt": "What is the name of the safe hub area in Bloodborne?",
+          "answer": "The Hunter's Dream",
+          "value": 800
+        },
+        {
+          "id": "fromsoft-sif",
+          "prompt": "Which giant wolf guards the grave of Artorias in Dark Souls?",
+          "answer": "Sif (the Great Grey Wolf)",
+          "value": 800
+        },
+        {
+          "id": "fromsoft-margit",
+          "prompt": "Which \"Fell Omen\" blocks the way to Stormveil Castle in Elden Ring?",
+          "answer": "Margit",
+          "value": 800
+        },
+        {
+          "id": "fromsoft-let-me-solo-her",
+          "prompt": "Which player, wearing little but a jar on their head, became famous for beating Malenia for strangers?",
+          "answer": "Let Me Solo Her",
+          "value": 800
+        },
+        {
+          "id": "fromsoft-kings-field",
+          "prompt": "What was FromSoftware's first video game, released for the PlayStation in 1994?",
+          "answer": "King's Field",
+          "value": 1000
+        },
+        {
+          "id": "fromsoft-kuro",
+          "prompt": "What is the name of the Divine Heir that Sekiro's hero is sworn to protect?",
+          "answer": "Kuro",
+          "value": 1000
+        },
+        {
+          "id": "fromsoft-alexander",
+          "prompt": "What is the name of the friendly warrior jar you find stuck in the ground in Elden Ring?",
+          "answer": "Alexander (Iron Fist Alexander)",
+          "value": 1000
+        },
+        {
+          "id": "fromsoft-bluepoint",
+          "prompt": "Which studio, not FromSoftware, made the 2020 PlayStation 5 remake of Demon's Souls?",
+          "answer": "Bluepoint Games",
+          "value": 1000
+        },
+        {
+          "id": "fromsoft-undead-asylum",
+          "prompt": "In which prison does the first Dark Souls begin?",
+          "answer": "The (Northern) Undead Asylum",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "riot",
+      "name": "Riot Games",
+      "questions": [
+        {
+          "id": "riot-valorant",
+          "prompt": "What is the name of Riot's 5v5 tactical shooter, released in 2020?",
+          "answer": "Valorant",
+          "value": 200
+        },
+        {
+          "id": "riot-arcane",
+          "prompt": "Which animated Netflix series is based on Riot's characters?",
+          "answer": "Arcane",
+          "value": 200
+        },
+        {
+          "id": "riot-tft",
+          "prompt": "Riot's auto battler is known as TFT. What does TFT stand for?",
+          "answer": "Teamfight Tactics",
+          "value": 200
+        },
+        {
+          "id": "riot-spike",
+          "prompt": "In Valorant, what is the bomb that attackers plant called?",
+          "answer": "The Spike",
+          "value": 200
+        },
+        {
+          "id": "riot-agents",
+          "prompt": "What are Valorant's playable characters called?",
+          "answer": "Agents",
+          "value": 400
+        },
+        {
+          "id": "riot-arcane-sisters",
+          "prompt": "Which two sisters are at the heart of Arcane?",
+          "answer": "Vi and Jinx (accept Powder for Jinx)",
+          "value": 400
+        },
+        {
+          "id": "riot-sage",
+          "prompt": "Which Valorant character can heal teammates and bring one back to life?",
+          "answer": "Sage",
+          "value": 400
+        },
+        {
+          "id": "riot-thirteen",
+          "prompt": "How many rounds does a team need to win a standard Valorant match, without overtime?",
+          "answer": "13",
+          "value": 400
+        },
+        {
+          "id": "riot-piltover-zaun",
+          "prompt": "Arcane is set in which two rival cities?",
+          "answer": "Piltover and Zaun",
+          "value": 600
+        },
+        {
+          "id": "riot-jett",
+          "prompt": "Which knife-throwing Valorant character from South Korea dashes on the wind?",
+          "answer": "Jett",
+          "value": 600
+        },
+        {
+          "id": "riot-enemy",
+          "prompt": "Which band performed \"Enemy\", the theme song of Arcane, with rapper JID?",
+          "answer": "Imagine Dragons",
+          "value": 600
+        },
+        {
+          "id": "riot-runeterra",
+          "prompt": "What is the name of the fictional world that Arcane takes place in?",
+          "answer": "Runeterra",
+          "value": 600
+        },
+        {
+          "id": "riot-2xko",
+          "prompt": "What is the name of Riot's 2v2 tag-team fighting game?",
+          "answer": "2XKO",
+          "value": 600
+        },
+        {
+          "id": "riot-tencent",
+          "prompt": "Which Chinese company owns Riot Games?",
+          "answer": "Tencent",
+          "value": 800
+        },
+        {
+          "id": "riot-vanguard",
+          "prompt": "What is the name of Riot's anti-cheat software, introduced with Valorant?",
+          "answer": "Vanguard",
+          "value": 800
+        },
+        {
+          "id": "riot-steinfeld",
+          "prompt": "Which actor and singer voices Vi in the English version of Arcane?",
+          "answer": "Hailee Steinfeld",
+          "value": 800
+        },
+        {
+          "id": "riot-bind",
+          "prompt": "Instead of a middle lane, the Valorant map Bind has a pair of what?",
+          "answer": "One-way teleporters",
+          "value": 800
+        },
+        {
+          "id": "riot-fortiche",
+          "prompt": "Which French animation studio made Arcane with Riot?",
+          "answer": "Fortiche",
+          "value": 800
+        },
+        {
+          "id": "riot-founders",
+          "prompt": "Who are the two co-founders of Riot Games?",
+          "answer": "Brandon Beck and Marc Merrill",
+          "value": 1000
+        },
+        {
+          "id": "riot-founded",
+          "prompt": "In what year was Riot Games founded?",
+          "answer": "2006",
+          "value": 1000
+        },
+        {
+          "id": "riot-project-a",
+          "prompt": "What was Valorant's codename when Riot first announced it in 2019?",
+          "answer": "Project A",
+          "value": 1000
+        },
+        {
+          "id": "riot-acend",
+          "prompt": "Which team won the first Valorant Champions tournament, in 2021?",
+          "answer": "Acend",
+          "value": 1000
+        },
+        {
+          "id": "riot-riftbound",
+          "prompt": "What is the name of Riot's physical trading card game, released in 2025?",
+          "answer": "Riftbound",
+          "value": 1000
+        }
+      ],
+      "subcategories": [
+        {
+          "id": "league-of-legends",
+          "name": "League of Legends",
+          "questions": [
+            {
+              "id": "lol-five",
+              "prompt": "How many players are on each team in a standard League of Legends match?",
+              "answer": "Five",
+              "value": 200
+            },
+            {
+              "id": "lol-nexus",
+              "prompt": "Which structure in the enemy base do you have to destroy to win a League of Legends match?",
+              "answer": "The Nexus",
+              "value": 200
+            },
+            {
+              "id": "lol-moba",
+              "prompt": "League of Legends is a MOBA. What does MOBA stand for?",
+              "answer": "Multiplayer online battle arena",
+              "value": 200
+            },
+            {
+              "id": "lol-summoners-rift",
+              "prompt": "What is the name of League of Legends' main map, with three lanes and a jungle?",
+              "answer": "Summoner's Rift",
+              "value": 200
+            },
+            {
+              "id": "lol-teemo",
+              "prompt": "Which small, furry League of Legends champion plants poisonous mushrooms?",
+              "answer": "Teemo",
+              "value": 400
+            },
+            {
+              "id": "lol-ahri",
+              "prompt": "Which League of Legends champion is a nine-tailed fox?",
+              "answer": "Ahri",
+              "value": 400
+            },
+            {
+              "id": "lol-flash",
+              "prompt": "Which League of Legends summoner spell instantly moves you a short distance?",
+              "answer": "Flash",
+              "value": 400
+            },
+            {
+              "id": "lol-jungler",
+              "prompt": "Which League of Legends role kills neutral monsters instead of staying in a lane?",
+              "answer": "Jungler",
+              "value": 400
+            },
+            {
+              "id": "lol-baron",
+              "prompt": "In League of Legends, which giant purple monster in the river gives a powerful buff to the team that kills it?",
+              "answer": "Baron Nashor",
+              "value": 400
+            },
+            {
+              "id": "lol-faker",
+              "prompt": "Which South Korean mid laner has won the most League of Legends World Championships?",
+              "answer": "Faker (Lee Sang-hyeok)",
+              "value": 600
+            },
+            {
+              "id": "lol-aram",
+              "prompt": "What does the League of Legends mode ARAM stand for?",
+              "answer": "All Random, All Mid",
+              "value": 600
+            },
+            {
+              "id": "lol-dota",
+              "prompt": "Which Warcraft III mod was the main inspiration for League of Legends?",
+              "answer": "Defense of the Ancients (DotA)",
+              "value": 600
+            },
+            {
+              "id": "lol-kda",
+              "prompt": "Which virtual K-pop group of League of Legends champions released \"Pop/Stars\" in 2018?",
+              "answer": "K/DA",
+              "value": 600
+            },
+            {
+              "id": "lol-lux",
+              "prompt": "Which League of Legends light mage is Garen's younger sister?",
+              "answer": "Lux",
+              "value": 600
+            },
+            {
+              "id": "lol-release-year",
+              "prompt": "In what year was League of Legends released?",
+              "answer": "2009",
+              "value": 800
+            },
+            {
+              "id": "lol-jhin",
+              "prompt": "Which number is the League of Legends champion Jhin obsessed with?",
+              "answer": "Four",
+              "value": 800
+            },
+            {
+              "id": "lol-summoners-cup",
+              "prompt": "What is the League of Legends World Championship trophy called?",
+              "answer": "The Summoner's Cup",
+              "value": 800
+            },
+            {
+              "id": "lol-warriors",
+              "prompt": "What is the title of the 2014 League of Legends World Championship song, covered in 2020 by 2WEI and Edda Hayes?",
+              "answer": "Warriors",
+              "value": 800
+            },
+            {
+              "id": "lol-howling-abyss",
+              "prompt": "What is the name of League of Legends' original single-lane, ice-covered ARAM map?",
+              "answer": "Howling Abyss",
+              "value": 800
+            },
+            {
+              "id": "lol-fnatic",
+              "prompt": "Which team won the first League of Legends World Championship, in 2011?",
+              "answer": "Fnatic",
+              "value": 1000
+            },
+            {
+              "id": "lol-taipei",
+              "prompt": "Which team won the League of Legends World Championship in 2012?",
+              "answer": "Taipei Assassins",
+              "value": 1000
+            },
+            {
+              "id": "lol-viego",
+              "prompt": "In League of Legends, what is the first name of the Ruined King, who is searching for his wife Isolde?",
+              "answer": "Viego",
+              "value": 1000
+            },
+            {
+              "id": "lol-chimes",
+              "prompt": "What does the League of Legends champion Bard collect around the map?",
+              "answer": "Chimes",
+              "value": 1000
+            },
+            {
+              "id": "lol-yone",
+              "prompt": "In League of Legends, what is the name of Yasuo's older half-brother?",
+              "answer": "Yone",
+              "value": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "square-enix",
+      "name": "Square Enix",
+      "questions": [
+        {
+          "id": "square-enix-kingdom-hearts",
+          "prompt": "Which series mixes Square Enix characters with Disney worlds?",
+          "answer": "Kingdom Hearts",
+          "value": 200
+        },
+        {
+          "id": "square-enix-lara-croft",
+          "prompt": "Which archaeologist and adventurer starred in Square Enix's 2013 Tomb Raider?",
+          "answer": "Lara Croft",
+          "value": 200
+        },
+        {
+          "id": "square-enix-donald-goofy",
+          "prompt": "Which two Disney characters travel with the hero of Kingdom Hearts?",
+          "answer": "Donald Duck and Goofy",
+          "value": 200
+        },
+        {
+          "id": "square-enix-keyblade",
+          "prompt": "What is the name of the key-shaped sword in Kingdom Hearts?",
+          "answer": "The Keyblade",
+          "value": 200
+        },
+        {
+          "id": "square-enix-sora",
+          "prompt": "What is the name of the spiky-haired hero of Kingdom Hearts?",
+          "answer": "Sora",
+          "value": 400
+        },
+        {
+          "id": "square-enix-dragon-quest",
+          "prompt": "Which role-playing series has a smiling blue Slime as its mascot?",
+          "answer": "Dragon Quest",
+          "value": 400
+        },
+        {
+          "id": "square-enix-chrono-trigger",
+          "prompt": "In which 1995 role-playing game does Crono travel through time?",
+          "answer": "Chrono Trigger",
+          "value": 400
+        },
+        {
+          "id": "square-enix-nier-automata",
+          "prompt": "Androids 2B and 9S are the heroes of which 2017 game?",
+          "answer": "NieR:Automata",
+          "value": 400
+        },
+        {
+          "id": "square-enix-max-rewind",
+          "prompt": "In Life Is Strange, what power does Max discover she has?",
+          "answer": "She can rewind time",
+          "value": 400
+        },
+        {
+          "id": "square-enix-toriyama",
+          "prompt": "Which manga artist, creator of Dragon Ball, designed the characters of Dragon Quest?",
+          "answer": "Akira Toriyama",
+          "value": 600
+        },
+        {
+          "id": "square-enix-dragon-warrior",
+          "prompt": "Under what name did the first Dragon Quest come out in North America?",
+          "answer": "Dragon Warrior",
+          "value": 600
+        },
+        {
+          "id": "square-enix-octopath",
+          "prompt": "Which 2018 role-playing game follows eight heroes, each with their own story?",
+          "answer": "Octopath Traveler",
+          "value": 600
+        },
+        {
+          "id": "square-enix-chrono-cross",
+          "prompt": "What is the name of the 1999 follow-up to Chrono Trigger?",
+          "answer": "Chrono Cross",
+          "value": 600
+        },
+        {
+          "id": "square-enix-adam-jensen",
+          "prompt": "Who is the cyborg hero of Deus Ex: Human Revolution?",
+          "answer": "Adam Jensen",
+          "value": 600
+        },
+        {
+          "id": "square-enix-utada",
+          "prompt": "Who sang \"Simple and Clean\", the theme song of Kingdom Hearts?",
+          "answer": "Hikaru Utada",
+          "value": 800
+        },
+        {
+          "id": "square-enix-yoko-taro",
+          "prompt": "Which NieR director is known for wearing a large round mask in public?",
+          "answer": "Yoko Taro",
+          "value": 800
+        },
+        {
+          "id": "square-enix-lavos",
+          "prompt": "Which creature destroys the world in 1999 in Chrono Trigger?",
+          "answer": "Lavos",
+          "value": 800
+        },
+        {
+          "id": "square-enix-shibuya",
+          "prompt": "The World Ends with You is set in which district of Tokyo?",
+          "answer": "Shibuya",
+          "value": 800
+        },
+        {
+          "id": "square-enix-rico",
+          "prompt": "Who is the grappling-hook-swinging hero of the Just Cause series?",
+          "answer": "Rico Rodriguez",
+          "value": 800
+        },
+        {
+          "id": "square-enix-horii",
+          "prompt": "Which designer created Dragon Quest?",
+          "answer": "Yuji Horii",
+          "value": 1000
+        },
+        {
+          "id": "square-enix-seiken-densetsu",
+          "prompt": "The Mana series, including Secret of Mana, has what name in Japan?",
+          "answer": "Seiken Densetsu",
+          "value": 1000
+        },
+        {
+          "id": "square-enix-einhander",
+          "prompt": "Which 1997 Square space shooter has a German name meaning a one-handed sword?",
+          "answer": "Einhänder",
+          "value": 1000
+        },
+        {
+          "id": "square-enix-embracer",
+          "prompt": "Which Swedish company bought the Tomb Raider series from Square Enix in 2022?",
+          "answer": "Embracer Group",
+          "value": 1000
+        },
+        {
+          "id": "square-enix-organization-xiii",
+          "prompt": "In Kingdom Hearts, which letter is added to a person's name to make their Organization XIII name?",
+          "answer": "X",
+          "value": 1000
+        }
+      ],
+      "subcategories": [
+        {
+          "id": "final-fantasy",
+          "name": "Final Fantasy",
+          "questions": [
+            {
+              "id": "ff-chocobo",
+              "prompt": "What are the big yellow birds that characters ride in Final Fantasy?",
+              "answer": "Chocobos",
+              "value": 200
+            },
+            {
+              "id": "ff-cloud",
+              "prompt": "Who is the spiky-haired hero of Final Fantasy VII, known for his huge sword?",
+              "answer": "Cloud Strife",
+              "value": 200
+            },
+            {
+              "id": "ff-sephiroth",
+              "prompt": "Who is the silver-haired villain of Final Fantasy VII?",
+              "answer": "Sephiroth",
+              "value": 200
+            },
+            {
+              "id": "ff-moogle",
+              "prompt": "Which small Final Fantasy creatures with a pom-pom on their head say \"kupo\"?",
+              "answer": "Moogles",
+              "value": 200
+            },
+            {
+              "id": "ff-aerith",
+              "prompt": "Which party member is killed by the villain in Final Fantasy VII?",
+              "answer": "Aerith (accept Aeris)",
+              "value": 400
+            },
+            {
+              "id": "ff-phoenix-down",
+              "prompt": "Which Final Fantasy item brings a fallen party member back into the fight?",
+              "answer": "Phoenix Down",
+              "value": 400
+            },
+            {
+              "id": "ff-cid",
+              "prompt": "Which name is shared by a different character, often an airship engineer, in nearly every Final Fantasy game?",
+              "answer": "Cid",
+              "value": 400
+            },
+            {
+              "id": "ff-shinra",
+              "prompt": "Which power company drains the planet's energy in Final Fantasy VII?",
+              "answer": "Shinra",
+              "value": 400
+            },
+            {
+              "id": "ff-blitzball",
+              "prompt": "Which underwater sport is played in Final Fantasy X?",
+              "answer": "Blitzball",
+              "value": 400
+            },
+            {
+              "id": "ff-kefka",
+              "prompt": "Which clown-like villain becomes a god in Final Fantasy VI?",
+              "answer": "Kefka (Palazzo)",
+              "value": 600
+            },
+            {
+              "id": "ff-triple-triad",
+              "prompt": "What is the name of the card game in Final Fantasy VIII?",
+              "answer": "Triple Triad",
+              "value": 600
+            },
+            {
+              "id": "ff-midgar",
+              "prompt": "In which city does Final Fantasy VII begin?",
+              "answer": "Midgar",
+              "value": 600
+            },
+            {
+              "id": "ff-lightning",
+              "prompt": "Which pink-haired soldier is the hero of Final Fantasy XIII?",
+              "answer": "Lightning (Claire Farron)",
+              "value": 600
+            },
+            {
+              "id": "ff-noctis",
+              "prompt": "Which prince goes on a road trip with three friends in Final Fantasy XV?",
+              "answer": "Noctis",
+              "value": 600
+            },
+            {
+              "id": "ff-sakaguchi",
+              "prompt": "Who created the Final Fantasy series?",
+              "answer": "Hironobu Sakaguchi",
+              "value": 800
+            },
+            {
+              "id": "ff-uematsu",
+              "prompt": "Who composed the music for most of the early Final Fantasy games?",
+              "answer": "Nobuo Uematsu",
+              "value": 800
+            },
+            {
+              "id": "ff-gunblade",
+              "prompt": "What kind of weapon does Squall use in Final Fantasy VIII?",
+              "answer": "A gunblade",
+              "value": 800
+            },
+            {
+              "id": "ff-zidane",
+              "prompt": "Which thief with a monkey-like tail is the hero of Final Fantasy IX?",
+              "answer": "Zidane (Tribal)",
+              "value": 800
+            },
+            {
+              "id": "ff-tonberry",
+              "prompt": "Which small, robed Final Fantasy monster walks slowly toward you with a lantern and a kitchen knife?",
+              "answer": "Tonberry",
+              "value": 800
+            },
+            {
+              "id": "ff-celes",
+              "prompt": "Which former general stands in for an opera star in Final Fantasy VI?",
+              "answer": "Celes (Chere)",
+              "value": 1000
+            },
+            {
+              "id": "ff-ff6-ff3",
+              "prompt": "Under which number did Final Fantasy VI first come out in North America?",
+              "answer": "III (Final Fantasy III)",
+              "value": 1000
+            },
+            {
+              "id": "ff-garland",
+              "prompt": "Which knight is the first boss of the original Final Fantasy?",
+              "answer": "Garland",
+              "value": 1000
+            },
+            {
+              "id": "ff-ivalice",
+              "prompt": "Final Fantasy XII and Final Fantasy Tactics share which setting?",
+              "answer": "Ivalice",
+              "value": 1000
+            },
+            {
+              "id": "ff-cecil",
+              "prompt": "Which dark knight becomes a paladin in Final Fantasy IV?",
+              "answer": "Cecil (Harvey)",
+              "value": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capcom",
+      "name": "Capcom",
+      "questions": [
+        {
+          "id": "capcom-hadoken",
+          "prompt": "What do Ryu and Ken shout when they throw a fireball in Street Fighter?",
+          "answer": "\"Hadoken!\"",
+          "value": 200
+        },
+        {
+          "id": "capcom-resident-evil",
+          "prompt": "Which horror series is about zombies and the evil Umbrella Corporation?",
+          "answer": "Resident Evil",
+          "value": 200
+        },
+        {
+          "id": "capcom-mega-man",
+          "prompt": "Which blue robot hero takes the weapons of the bosses he beats?",
+          "answer": "Mega Man",
+          "value": 200
+        },
+        {
+          "id": "capcom-phoenix-wright",
+          "prompt": "Which spiky-haired lawyer is famous for shouting \"Objection!\"?",
+          "answer": "Phoenix Wright",
+          "value": 200
+        },
+        {
+          "id": "capcom-chun-li",
+          "prompt": "Which Street Fighter character is known for her hair buns and lightning-fast kicks?",
+          "answer": "Chun-Li",
+          "value": 400
+        },
+        {
+          "id": "capcom-dante",
+          "prompt": "Who is the white-haired demon hunter of Devil May Cry?",
+          "answer": "Dante",
+          "value": 400
+        },
+        {
+          "id": "capcom-raccoon-city",
+          "prompt": "Which city is overrun by zombies in Resident Evil 2 and 3?",
+          "answer": "Raccoon City",
+          "value": 400
+        },
+        {
+          "id": "capcom-wily",
+          "prompt": "Which mad scientist is Mega Man's archenemy?",
+          "answer": "Dr. Wily",
+          "value": 400
+        },
+        {
+          "id": "capcom-leon",
+          "prompt": "Who is sent to rescue the president's daughter in Resident Evil 4?",
+          "answer": "Leon (S.) Kennedy",
+          "value": 400
+        },
+        {
+          "id": "capcom-mr-x",
+          "prompt": "What nickname do players use for the giant in a trench coat who stalks you in Resident Evil 2?",
+          "answer": "Mr. X (the Tyrant)",
+          "value": 600
+        },
+        {
+          "id": "capcom-dimitrescu",
+          "prompt": "Which very tall vampire lady became the breakout star of Resident Evil Village?",
+          "answer": "Lady (Alcina) Dimitrescu",
+          "value": 600
+        },
+        {
+          "id": "capcom-palico",
+          "prompt": "What are the cat companions in Monster Hunter called?",
+          "answer": "Palicoes (accept Felynes)",
+          "value": 600
+        },
+        {
+          "id": "capcom-rush",
+          "prompt": "What is the name of Mega Man's robot dog?",
+          "answer": "Rush",
+          "value": 600
+        },
+        {
+          "id": "capcom-guile",
+          "prompt": "Which Street Fighter character with a tall blond flattop throws the Sonic Boom?",
+          "answer": "Guile",
+          "value": 600
+        },
+        {
+          "id": "capcom-biohazard",
+          "prompt": "What is Resident Evil called in Japan?",
+          "answer": "Biohazard",
+          "value": 800
+        },
+        {
+          "id": "capcom-frank-west",
+          "prompt": "Which photojournalist fights zombies in a shopping mall in Dead Rising?",
+          "answer": "Frank West",
+          "value": 800
+        },
+        {
+          "id": "capcom-amaterasu",
+          "prompt": "Which sun goddess do you play as, in the form of a white wolf, in Okami?",
+          "answer": "Amaterasu",
+          "value": 800
+        },
+        {
+          "id": "capcom-edgeworth",
+          "prompt": "Which prosecutor in a frilly cravat is Phoenix Wright's rival?",
+          "answer": "Miles Edgeworth",
+          "value": 800
+        },
+        {
+          "id": "capcom-arthur",
+          "prompt": "Which knight loses his armor and runs around in his underwear in Ghosts 'n Goblins?",
+          "answer": "Arthur",
+          "value": 800
+        },
+        {
+          "id": "capcom-capsule",
+          "prompt": "The name Capcom is short for which two words?",
+          "answer": "Capsule Computers",
+          "value": 1000
+        },
+        {
+          "id": "capcom-mikami",
+          "prompt": "Who directed the original Resident Evil?",
+          "answer": "Shinji Mikami",
+          "value": 1000
+        },
+        {
+          "id": "capcom-dmc-re4",
+          "prompt": "Devil May Cry began as an early version of which other Capcom game?",
+          "answer": "Resident Evil 4",
+          "value": 1000
+        },
+        {
+          "id": "capcom-balrog",
+          "prompt": "Which Street Fighter boxer is called M. Bison in Japan?",
+          "answer": "Balrog",
+          "value": 1000
+        },
+        {
+          "id": "capcom-1942",
+          "prompt": "Which 1984 Capcom arcade shooter is named after a year of World War II?",
+          "answer": "1942",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "blizzard",
+      "name": "Blizzard Games",
+      "questions": [
+        {
+          "id": "blizzard-wow",
+          "prompt": "Which online role-playing game did Blizzard launch in 2004?",
+          "answer": "World of Warcraft",
+          "value": 200
+        },
+        {
+          "id": "blizzard-alliance-horde",
+          "prompt": "What are the two warring factions in World of Warcraft?",
+          "answer": "The Alliance and the Horde",
+          "value": 200
+        },
+        {
+          "id": "blizzard-starcraft",
+          "prompt": "The Zerg, the Protoss and the Terrans fight in which strategy series?",
+          "answer": "StarCraft",
+          "value": 200
+        },
+        {
+          "id": "blizzard-hearthstone",
+          "prompt": "Which digital card game is set in the Warcraft universe?",
+          "answer": "Hearthstone",
+          "value": 200
+        },
+        {
+          "id": "blizzard-tracer",
+          "prompt": "Which Overwatch hero says \"Cheers, love! The cavalry's here!\"?",
+          "answer": "Tracer",
+          "value": 400
+        },
+        {
+          "id": "blizzard-leeroy",
+          "prompt": "Which player became a legend for charging in alone, shouting their own name, in World of Warcraft?",
+          "answer": "Leeroy Jenkins",
+          "value": 400
+        },
+        {
+          "id": "blizzard-winston",
+          "prompt": "Which Overwatch hero is a genetically engineered gorilla and scientist?",
+          "answer": "Winston",
+          "value": 400
+        },
+        {
+          "id": "blizzard-blizzcon",
+          "prompt": "What is Blizzard's fan convention called?",
+          "answer": "BlizzCon",
+          "value": 400
+        },
+        {
+          "id": "blizzard-lord-of-terror",
+          "prompt": "Which Blizzard villain is known as the Lord of Terror?",
+          "answer": "Diablo",
+          "value": 400
+        },
+        {
+          "id": "blizzard-frostmourne",
+          "prompt": "What is the name of the Lich King's cursed sword?",
+          "answer": "Frostmourne",
+          "value": 600
+        },
+        {
+          "id": "blizzard-burning-crusade",
+          "prompt": "What was the first World of Warcraft expansion, released in 2007?",
+          "answer": "The Burning Crusade",
+          "value": 600
+        },
+        {
+          "id": "blizzard-azeroth",
+          "prompt": "What is the name of the world where Warcraft takes place?",
+          "answer": "Azeroth",
+          "value": 600
+        },
+        {
+          "id": "blizzard-kerrigan",
+          "prompt": "Who becomes the Queen of Blades in StarCraft?",
+          "answer": "Sarah Kerrigan",
+          "value": 600
+        },
+        {
+          "id": "blizzard-heroes-storm",
+          "prompt": "In which 2015 game do heroes from all of Blizzard's series fight each other?",
+          "answer": "Heroes of the Storm",
+          "value": 600
+        },
+        {
+          "id": "blizzard-cow-level",
+          "prompt": "Which famous secret area in Diablo II is full of armed farm animals?",
+          "answer": "The (Secret) Cow Level",
+          "value": 800
+        },
+        {
+          "id": "blizzard-corrupted-blood",
+          "prompt": "Which virtual plague accidentally spread through World of Warcraft's cities in 2005?",
+          "answer": "Corrupted Blood",
+          "value": 800
+        },
+        {
+          "id": "blizzard-titan",
+          "prompt": "Overwatch grew out of which canceled Blizzard online game?",
+          "answer": "Titan (Project Titan)",
+          "value": 800
+        },
+        {
+          "id": "blizzard-raynor",
+          "prompt": "Which former marshal leads his own band of Raiders in StarCraft?",
+          "answer": "Jim Raynor",
+          "value": 800
+        },
+        {
+          "id": "blizzard-tristram",
+          "prompt": "Beneath which town's cathedral does the first Diablo take place?",
+          "answer": "Tristram",
+          "value": 800
+        },
+        {
+          "id": "blizzard-silicon-synapse",
+          "prompt": "Under what name was Blizzard founded in 1991?",
+          "answer": "Silicon & Synapse",
+          "value": 1000
+        },
+        {
+          "id": "blizzard-lost-vikings",
+          "prompt": "Erik the Swift, Baleog the Fierce and Olaf the Stout star in which early Blizzard game?",
+          "answer": "The Lost Vikings",
+          "value": 1000
+        },
+        {
+          "id": "blizzard-aiur",
+          "prompt": "What is the homeworld of the Protoss?",
+          "answer": "Aiur",
+          "value": 1000
+        },
+        {
+          "id": "blizzard-invincible",
+          "prompt": "What is the name of Arthas's horse?",
+          "answer": "Invincible",
+          "value": 1000
+        },
+        {
+          "id": "blizzard-power-overwhelming",
+          "prompt": "What do you type to become invincible in the original StarCraft?",
+          "answer": "\"power overwhelming\"",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "activision",
+      "name": "Activision",
+      "questions": [
+        {
+          "id": "activision-guitar-hero",
+          "prompt": "Which series has you play rock songs on a plastic guitar with colored buttons?",
+          "answer": "Guitar Hero",
+          "value": 200
+        },
+        {
+          "id": "activision-tony-hawk",
+          "prompt": "Which skateboarder has had a series of Activision games since 1999?",
+          "answer": "Tony Hawk",
+          "value": 200
+        },
+        {
+          "id": "activision-zombies",
+          "prompt": "Which undead enemies have their own mode in many Call of Duty games?",
+          "answer": "Zombies",
+          "value": 200
+        },
+        {
+          "id": "activision-spyro",
+          "prompt": "Which small purple dragon returned in a 2018 \"Reignited Trilogy\"?",
+          "answer": "Spyro",
+          "value": 200
+        },
+        {
+          "id": "activision-warzone",
+          "prompt": "What is the name of Call of Duty's free battle royale, launched in 2020?",
+          "answer": "Warzone",
+          "value": 400
+        },
+        {
+          "id": "activision-captain-price",
+          "prompt": "Which mustached British captain is a hero of the Modern Warfare games?",
+          "answer": "Captain (John) Price",
+          "value": 400
+        },
+        {
+          "id": "activision-microsoft",
+          "prompt": "Which company bought Activision Blizzard in 2023?",
+          "answer": "Microsoft",
+          "value": 400
+        },
+        {
+          "id": "activision-skylanders",
+          "prompt": "Which series brought toy figures to life when you put them on a \"Portal of Power\"?",
+          "answer": "Skylanders",
+          "value": 400
+        },
+        {
+          "id": "activision-skate-letters",
+          "prompt": "Which five letters do you collect in each level of Tony Hawk's Pro Skater?",
+          "answer": "S-K-A-T-E",
+          "value": 400
+        },
+        {
+          "id": "activision-pitfall",
+          "prompt": "In which 1982 Atari game do you swing on vines over crocodiles and tar pits?",
+          "answer": "Pitfall!",
+          "value": 600
+        },
+        {
+          "id": "activision-no-russian",
+          "prompt": "What is the name of the controversial airport level in Modern Warfare 2 (2009)?",
+          "answer": "No Russian",
+          "value": 600
+        },
+        {
+          "id": "activision-fire-flames",
+          "prompt": "Which DragonForce song is the famously hard final challenge of Guitar Hero III?",
+          "answer": "Through the Fire and Flames",
+          "value": 600
+        },
+        {
+          "id": "activision-cortex",
+          "prompt": "Which mad scientist is Crash Bandicoot's archenemy?",
+          "answer": "Dr. Neo Cortex",
+          "value": 600
+        },
+        {
+          "id": "activision-soap",
+          "prompt": "What is John MacTavish's nickname in Modern Warfare?",
+          "answer": "Soap",
+          "value": 600
+        },
+        {
+          "id": "activision-infinity-ward",
+          "prompt": "Which studio made the first Call of Duty?",
+          "answer": "Infinity Ward",
+          "value": 800
+        },
+        {
+          "id": "activision-treyarch",
+          "prompt": "Which studio created the Black Ops series?",
+          "answer": "Treyarch",
+          "value": 800
+        },
+        {
+          "id": "activision-atari",
+          "prompt": "Activision was founded in 1979 by programmers who had left which company?",
+          "answer": "Atari",
+          "value": 800
+        },
+        {
+          "id": "activision-superman-goldfinger",
+          "prompt": "Which ska punk band performs \"Superman\" in the first Tony Hawk's Pro Skater?",
+          "answer": "Goldfinger",
+          "value": 800
+        },
+        {
+          "id": "activision-mason",
+          "prompt": "\"The numbers, … what do they mean?\" Which Black Ops hero is being asked?",
+          "answer": "(Alex) Mason",
+          "value": 800
+        },
+        {
+          "id": "activision-crane",
+          "prompt": "Who designed Pitfall!?",
+          "answer": "David Crane",
+          "value": 1000
+        },
+        {
+          "id": "activision-river-raid",
+          "prompt": "Which pioneering programmer created River Raid (1982)?",
+          "answer": "Carol Shaw",
+          "value": 1000
+        },
+        {
+          "id": "activision-nacht",
+          "prompt": "What is the name of the first Call of Duty Zombies map, in World at War?",
+          "answer": "Nacht der Untoten",
+          "value": 1000
+        },
+        {
+          "id": "activision-harmonix",
+          "prompt": "Which studio developed the first two Guitar Hero games, then went on to make Rock Band?",
+          "answer": "Harmonix",
+          "value": 1000
+        },
+        {
+          "id": "activision-kotick",
+          "prompt": "Who was Activision's CEO from 1991 until the end of 2023?",
+          "answer": "Bobby Kotick",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "popular-90s",
+      "name": "Popular Games - 90s",
+      "questions": [
+        {
+          "id": "popular-90s-sonic",
+          "prompt": "Which fast blue hedgehog first appeared in 1991?",
+          "answer": "Sonic",
+          "value": 200
+        },
+        {
+          "id": "popular-90s-pokemon",
+          "prompt": "Which Game Boy series asked players to catch 'em all?",
+          "answer": "Pokémon",
+          "value": 200
+        },
+        {
+          "id": "popular-90s-mario-64",
+          "prompt": "Which 1996 game was Mario's first big 3D adventure?",
+          "answer": "Super Mario 64",
+          "value": 200
+        },
+        {
+          "id": "popular-90s-goldeneye",
+          "prompt": "Which 1997 Nintendo 64 shooter stars James Bond?",
+          "answer": "GoldenEye 007",
+          "value": 200
+        },
+        {
+          "id": "popular-90s-mortal-kombat",
+          "prompt": "Which 1992 fighting game became infamous for its bloody Fatalities?",
+          "answer": "Mortal Kombat",
+          "value": 400
+        },
+        {
+          "id": "popular-90s-doom",
+          "prompt": "In which 1993 shooter does a lone marine fight demons on the moons of Mars?",
+          "answer": "Doom",
+          "value": 400
+        },
+        {
+          "id": "popular-90s-tails",
+          "prompt": "What is the name of Sonic's two-tailed fox friend?",
+          "answer": "Tails (Miles Prower)",
+          "value": 400
+        },
+        {
+          "id": "popular-90s-ocarina",
+          "prompt": "Which 1998 Zelda game is named after a musical instrument?",
+          "answer": "Ocarina of Time",
+          "value": 400
+        },
+        {
+          "id": "popular-90s-dysentery",
+          "prompt": "Which disease was a famous way to die in The Oregon Trail, a hit in 90s classrooms?",
+          "answer": "Dysentery",
+          "value": 400
+        },
+        {
+          "id": "popular-90s-gordon-freeman",
+          "prompt": "Which scientist with a crowbar is the hero of Half-Life (1998)?",
+          "answer": "Gordon Freeman",
+          "value": 600
+        },
+        {
+          "id": "popular-90s-barrel-roll",
+          "prompt": "Which move does Peppy Hare tell you to do in Star Fox 64?",
+          "answer": "A barrel roll",
+          "value": 600
+        },
+        {
+          "id": "popular-90s-solid-snake",
+          "prompt": "Which soldier sneaks onto Shadow Moses Island in Metal Gear Solid?",
+          "answer": "Solid Snake",
+          "value": 600
+        },
+        {
+          "id": "popular-90s-myst",
+          "prompt": "Which 1993 puzzle game leaves you alone on a strange island after you open a book?",
+          "answer": "Myst",
+          "value": 600
+        },
+        {
+          "id": "popular-90s-dk-bananas",
+          "prompt": "What has King K. Rool's crew stolen at the start of Donkey Kong Country?",
+          "answer": "Donkey Kong's bananas",
+          "value": 600
+        },
+        {
+          "id": "popular-90s-oddjob",
+          "prompt": "Which short GoldenEye character is often banned by house rules, because he's hard to hit?",
+          "answer": "Oddjob",
+          "value": 800
+        },
+        {
+          "id": "popular-90s-gruntilda",
+          "prompt": "What is the name of the rhyming witch in Banjo-Kazooie?",
+          "answer": "Gruntilda (accept Grunty)",
+          "value": 800
+        },
+        {
+          "id": "popular-90s-alucard",
+          "prompt": "Which son of Dracula is the hero of Castlevania: Symphony of the Night?",
+          "answer": "Alucard",
+          "value": 800
+        },
+        {
+          "id": "popular-90s-ness",
+          "prompt": "Which boy with a baseball bat is the hero of EarthBound?",
+          "answer": "Ness",
+          "value": 800
+        },
+        {
+          "id": "popular-90s-parappa",
+          "prompt": "Which paper-thin rapping dog starred in a 1996 PlayStation rhythm game?",
+          "answer": "PaRappa",
+          "value": 800
+        },
+        {
+          "id": "popular-90s-mantis",
+          "prompt": "What do you do with your controller to beat Psycho Mantis in Metal Gear Solid?",
+          "answer": "Plug it into the second controller port",
+          "value": 1000
+        },
+        {
+          "id": "popular-90s-esrb",
+          "prompt": "Games such as Mortal Kombat led to which US ratings board being founded in 1994?",
+          "answer": "The ESRB (Entertainment Software Rating Board)",
+          "value": 1000
+        },
+        {
+          "id": "popular-90s-virtual-boy",
+          "prompt": "Nintendo's Virtual Boy (1995) showed its games in black and which one color?",
+          "answer": "Red",
+          "value": 1000
+        },
+        {
+          "id": "popular-90s-dreamcast",
+          "prompt": "Which console launched in North America on September 9, 1999 (9/9/99)?",
+          "answer": "The Sega Dreamcast",
+          "value": 1000
+        },
+        {
+          "id": "popular-90s-manny",
+          "prompt": "Which travel agent for the dead is the hero of Grim Fandango (1998)?",
+          "answer": "Manny Calavera",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "popular-2000s",
+      "name": "Popular Games - 2000s",
+      "questions": [
+        {
+          "id": "popular-2000s-master-chief",
+          "prompt": "Which armored super-soldier is the hero of Halo?",
+          "answer": "Master Chief",
+          "value": 200
+        },
+        {
+          "id": "popular-2000s-wii-sports",
+          "prompt": "Which game with bowling and tennis came with the Wii in most countries?",
+          "answer": "Wii Sports",
+          "value": 200
+        },
+        {
+          "id": "popular-2000s-sims",
+          "prompt": "In which series, begun in 2000, do you build houses and run people's daily lives?",
+          "answer": "The Sims",
+          "value": 200
+        },
+        {
+          "id": "popular-2000s-angry-birds",
+          "prompt": "Which 2009 mobile game has you slingshot birds at green pigs?",
+          "answer": "Angry Birds",
+          "value": 200
+        },
+        {
+          "id": "popular-2000s-portal",
+          "prompt": "Which 2007 puzzle game made \"the cake is a lie\" famous?",
+          "answer": "Portal",
+          "value": 400
+        },
+        {
+          "id": "popular-2000s-kratos",
+          "prompt": "Which angry Spartan is the hero of God of War?",
+          "answer": "Kratos",
+          "value": 400
+        },
+        {
+          "id": "popular-2000s-san-andreas",
+          "prompt": "In which Grand Theft Auto game do you play as CJ?",
+          "answer": "San Andreas",
+          "value": 400
+        },
+        {
+          "id": "popular-2000s-cortana",
+          "prompt": "What is the name of the AI who helps the hero of Halo?",
+          "answer": "Cortana",
+          "value": 400
+        },
+        {
+          "id": "popular-2000s-farmville",
+          "prompt": "Which 2009 Facebook game had friends sending each other requests about their crops?",
+          "answer": "FarmVille",
+          "value": 400
+        },
+        {
+          "id": "popular-2000s-rapture",
+          "prompt": "What is the name of the underwater city in BioShock?",
+          "answer": "Rapture",
+          "value": 600
+        },
+        {
+          "id": "popular-2000s-shepard",
+          "prompt": "Which commander is the hero of the Mass Effect trilogy?",
+          "answer": "Commander Shepard",
+          "value": 600
+        },
+        {
+          "id": "popular-2000s-glados",
+          "prompt": "What is the name of the sarcastic AI who runs the tests in Portal?",
+          "answer": "GLaDOS",
+          "value": 600
+        },
+        {
+          "id": "popular-2000s-drake",
+          "prompt": "Which treasure hunter is the hero of the Uncharted series?",
+          "answer": "Nathan Drake",
+          "value": 600
+        },
+        {
+          "id": "popular-2000s-capital-wasteland",
+          "prompt": "Fallout 3 is set in the ruins of which American city?",
+          "answer": "Washington, D.C.",
+          "value": 600
+        },
+        {
+          "id": "popular-2000s-would-you-kindly",
+          "prompt": "Which polite three-word phrase secretly controls the hero of BioShock?",
+          "answer": "\"Would you kindly\"",
+          "value": 800
+        },
+        {
+          "id": "popular-2000s-katamari",
+          "prompt": "In which 2004 game does a tiny prince roll up objects into an ever bigger ball?",
+          "answer": "Katamari Damacy",
+          "value": 800
+        },
+        {
+          "id": "popular-2000s-vercetti",
+          "prompt": "Who is the hero of Grand Theft Auto: Vice City?",
+          "answer": "Tommy Vercetti",
+          "value": 800
+        },
+        {
+          "id": "popular-2000s-flood",
+          "prompt": "What is the name of the parasite that infects other species in Halo?",
+          "answer": "The Flood",
+          "value": 800
+        },
+        {
+          "id": "popular-2000s-fenix",
+          "prompt": "Which soldier is the hero of the first Gears of War (2006)?",
+          "answer": "Marcus Fenix",
+          "value": 800
+        },
+        {
+          "id": "popular-2000s-colossi",
+          "prompt": "How many colossi do you have to defeat in Shadow of the Colossus?",
+          "answer": "16",
+          "value": 1000
+        },
+        {
+          "id": "popular-2000s-agro",
+          "prompt": "What is the name of the hero's horse in Shadow of the Colossus?",
+          "answer": "Agro",
+          "value": 1000
+        },
+        {
+          "id": "popular-2000s-revan",
+          "prompt": "In Star Wars: Knights of the Old Republic, which Sith Lord does the hero turn out to be?",
+          "answer": "Darth Revan",
+          "value": 1000
+        },
+        {
+          "id": "popular-2000s-raz",
+          "prompt": "Which young psychic runs away from the circus in Psychonauts (2005)?",
+          "answer": "Raz (Razputin Aquato)",
+          "value": 1000
+        },
+        {
+          "id": "popular-2000s-braid",
+          "prompt": "Who created Braid, the 2008 indie platformer about rewinding time?",
+          "answer": "Jonathan Blow",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "id": "popular-2010s",
+      "name": "Popular Games - 2010s",
+      "questions": [
+        {
+          "id": "popular-2010s-fortnite",
+          "prompt": "Which battle royale game lets players build walls and ramps and do viral dances?",
+          "answer": "Fortnite",
+          "value": 200
+        },
+        {
+          "id": "popular-2010s-creeper",
+          "prompt": "Which green Minecraft monster sneaks up on you and explodes?",
+          "answer": "A Creeper",
+          "value": 200
+        },
+        {
+          "id": "popular-2010s-pokemon-go",
+          "prompt": "Which 2016 mobile game sent people outside to catch creatures with their phones?",
+          "answer": "Pokémon Go",
+          "value": 200
+        },
+        {
+          "id": "popular-2010s-candy-crush",
+          "prompt": "Which 2012 mobile game is about matching three or more sweets?",
+          "answer": "Candy Crush Saga",
+          "value": 200
+        },
+        {
+          "id": "popular-2010s-arrow-knee",
+          "prompt": "In Skyrim, guards used to be adventurers until they took an arrow where?",
+          "answer": "In the knee",
+          "value": 400
+        },
+        {
+          "id": "popular-2010s-rocket-league",
+          "prompt": "Which 2015 game is soccer played with rocket-powered cars?",
+          "answer": "Rocket League",
+          "value": 400
+        },
+        {
+          "id": "popular-2010s-joel-ellie",
+          "prompt": "Who are the two main characters of The Last of Us (2013)?",
+          "answer": "Joel and Ellie",
+          "value": 400
+        },
+        {
+          "id": "popular-2010s-geralt",
+          "prompt": "Which white-haired monster hunter is the hero of The Witcher 3?",
+          "answer": "Geralt (of Rivia)",
+          "value": 400
+        },
+        {
+          "id": "popular-2010s-goose",
+          "prompt": "Which bird do you play as to annoy a whole village in a 2019 indie hit?",
+          "answer": "A goose (Untitled Goose Game)",
+          "value": 400
+        },
+        {
+          "id": "popular-2010s-gta-v",
+          "prompt": "Name the three playable criminals in Grand Theft Auto V.",
+          "answer": "Michael, Franklin and Trevor",
+          "value": 600
+        },
+        {
+          "id": "popular-2010s-arthur-morgan",
+          "prompt": "Which outlaw is the hero of Red Dead Redemption 2?",
+          "answer": "Arthur Morgan",
+          "value": 600
+        },
+        {
+          "id": "popular-2010s-atreus",
+          "prompt": "What is the name of Kratos's son in God of War (2018)?",
+          "answer": "Atreus",
+          "value": 600
+        },
+        {
+          "id": "popular-2010s-pubg",
+          "prompt": "What does PUBG stand for?",
+          "answer": "PlayerUnknown's Battlegrounds",
+          "value": 600
+        },
+        {
+          "id": "popular-2010s-cuphead",
+          "prompt": "Cuphead (2017) is drawn in the style of cartoons from which decade?",
+          "answer": "The 1930s",
+          "value": 600
+        },
+        {
+          "id": "popular-2010s-gwent",
+          "prompt": "What is the name of the card game played all over The Witcher 3?",
+          "answer": "Gwent",
+          "value": 800
+        },
+        {
+          "id": "popular-2010s-concernedape",
+          "prompt": "Which farming game was made entirely by one person, Eric Barone?",
+          "answer": "Stardew Valley",
+          "value": 800
+        },
+        {
+          "id": "popular-2010s-aloy",
+          "prompt": "Which red-haired hunter is the hero of Horizon Zero Dawn?",
+          "answer": "Aloy",
+          "value": 800
+        },
+        {
+          "id": "popular-2010s-notch",
+          "prompt": "What is the nickname of Markus Persson, the creator of Minecraft?",
+          "answer": "Notch",
+          "value": 800
+        },
+        {
+          "id": "popular-2010s-sans",
+          "prompt": "Which joke-telling skeleton in a blue hoodie appears in Undertale?",
+          "answer": "Sans",
+          "value": 800
+        },
+        {
+          "id": "popular-2010s-dong-nguyen",
+          "prompt": "Which Vietnamese developer pulled the hit Flappy Bird from app stores in 2014?",
+          "answer": "Dong Nguyen",
+          "value": 1000
+        },
+        {
+          "id": "popular-2010s-hallownest",
+          "prompt": "What is the name of the ruined insect kingdom in Hollow Knight?",
+          "answer": "Hallownest",
+          "value": 1000
+        },
+        {
+          "id": "popular-2010s-alduin",
+          "prompt": "What is the name of the dragon known as the World-Eater in Skyrim?",
+          "answer": "Alduin",
+          "value": 1000
+        },
+        {
+          "id": "popular-2010s-innersloth",
+          "prompt": "Which studio made Among Us (2018)?",
+          "answer": "Innersloth",
+          "value": 1000
+        },
+        {
+          "id": "popular-2010s-madeline",
+          "prompt": "What is the name of the young woman who climbs the mountain in Celeste (2018)?",
+          "answer": "Madeline",
+          "value": 1000
+        }
+      ]
+    }
+  ]
+}

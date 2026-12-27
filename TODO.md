@@ -358,6 +358,7 @@ New built-in sets. Merged to `main` on 2026-12-09 from `content/pop-culture`. Va
 - [x] Test: every built-in column has a question at every value, so no board has a gap (G-2, C-10)
 - [x] "Literature" set, on `content/literature`: one sub-category per book (Red Rising, Project Hail Mary, The God of the Woods, Babel, Burn Down Master's House, The Butcher and the Wren, Best Offer Wins, Remarkably Bright Creatures), 15 questions each, three at every value; merged to `main` on 2026-12-26 (C-3, C-8, C-10)
 - [x] 80s, 90s, 2000s and 2010s Top 40 sub-categories in the Music set, on `content/music-top-40`: 34 to 35 questions each, six or seven at every value, the same mix of kinds with short lyric prompts; 90s Top 40 leaves out artists the other 90s columns cover; merged to `main` on 2026-12-26 (C-8, C-10)
+- [x] "Video Games" set, on `content/video-games`: nine categories (Fromsoft Games, Riot Games, Square Enix, Capcom, Blizzard Games, Activision, and Popular Games for the 90s, 2000s and 2010s), with League of Legends as a sub-category of Riot Games and Final Fantasy of Square Enix; 23 or 24 questions each, four or five at every value (C-3, C-8, C-9, C-10)
 
 ## Board titles
 
@@ -373,6 +374,7 @@ Nothing right now. CSV import and keeping games across a server restart were dro
 
 | Date | What | Spec IDs |
 | --- | --- | --- |
+| 2026-12-26 | "Video Games" question set: nine categories and two sub-categories, on `content/video-games` | C-3, C-8, C-9, C-10 |
 | 2026-12-26 | `npm run share` merged to `main`; AD-35 Accepted | N-23, N-7 |
 | 2026-12-26 | `npm run share`: one command, one public link for everyone, on `feature/share` | N-23, N-7 |
 | 2026-12-26 | Fitted column titles merged to `main` | G-2, C-8, N-8 |
