@@ -829,6 +829,858 @@
               "value": 1000
             }
           ]
+        },
+        {
+          "id": "80s-top-40",
+          "name": "80s Top 40",
+          "questions": [
+            {
+              "id": "80s-top-40-billie-jean",
+              "prompt": "Who performed \"Billie Jean\" (1983)?",
+              "answer": "Michael Jackson",
+              "value": 200
+            },
+            {
+              "id": "80s-top-40-like-a-virgin",
+              "prompt": "Who performed \"Like a Virgin\" (1984)?",
+              "answer": "Madonna",
+              "value": 200
+            },
+            {
+              "id": "80s-top-40-girls-just-want",
+              "prompt": "Who performed \"Girls Just Want to Have Fun\" (1983)?",
+              "answer": "Cyndi Lauper",
+              "value": 200
+            },
+            {
+              "id": "80s-top-40-lonely-world",
+              "prompt": "In Journey's \"Don't Stop Believin'\", the small-town girl is living in what kind of world?",
+              "answer": "A lonely world",
+              "value": 200
+            },
+            {
+              "id": "80s-top-40-we-are-the-world",
+              "prompt": "Which 1985 charity single, written by Michael Jackson and Lionel Richie, was sung by dozens of stars as USA for Africa?",
+              "answer": "\"We Are the World\"",
+              "value": 200
+            },
+            {
+              "id": "80s-top-40-ghostbusters",
+              "prompt": "In Ray Parker Jr.'s 1984 movie theme, who you gonna call?",
+              "answer": "Ghostbusters",
+              "value": 200
+            },
+            {
+              "id": "80s-top-40-take-on-me",
+              "prompt": "Who performed \"Take On Me\" (1985), with its pencil-sketch video?",
+              "answer": "a-ha",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-flashdance",
+              "prompt": "Irene Cara's 1983 No. 1 \"What a Feeling\" is the theme of which movie?",
+              "answer": "Flashdance",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-not-my-son",
+              "prompt": "In \"Billie Jean\", the kid is not his what?",
+              "answer": "His son",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-jessies-girl",
+              "prompt": "In Rick Springfield's 1981 No. 1, whose girl does he wish he had?",
+              "answer": "Jessie's",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-rickroll",
+              "prompt": "Which 1987 hit is the song behind the internet prank called \"rickrolling\"?",
+              "answer": "\"Never Gonna Give You Up\" (Rick Astley)",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-danger-zone",
+              "prompt": "Kenny Loggins's \"Danger Zone\" plays in which 1986 Tom Cruise movie?",
+              "answer": "Top Gun",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-purple-rain",
+              "prompt": "Prince starred in which 1984 movie, named after its title song?",
+              "answer": "Purple Rain",
+              "value": 400
+            },
+            {
+              "id": "80s-top-40-tommy-and-gina",
+              "prompt": "In \"Livin' on a Prayer\", what are the names of the young couple?",
+              "answer": "Tommy and Gina",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-come-on-eileen",
+              "prompt": "Who performed \"Come On Eileen\" (1982)?",
+              "answer": "Dexys Midnight Runners",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-boy-george",
+              "prompt": "Who was Culture Club's lead singer, famous for his makeup and androgynous style?",
+              "answer": "Boy George",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-jenny",
+              "prompt": "In Tommy Tutone's 1982 hit, what is Jenny's phone number?",
+              "answer": "867-5309",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-breakfast-club",
+              "prompt": "Simple Minds' \"Don't You (Forget About Me)\" was the theme of which 1985 John Hughes movie?",
+              "answer": "The Breakfast Club",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-walk-like-an-egyptian",
+              "prompt": "Which all-female band had a 1986 No. 1 with \"Walk Like an Egyptian\"?",
+              "answer": "The Bangles",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-when-doves-cry",
+              "prompt": "Which 1984 Prince No. 1 is named for birds that are weeping?",
+              "answer": "\"When Doves Cry\"",
+              "value": 600
+            },
+            {
+              "id": "80s-top-40-beat-it",
+              "prompt": "Which rock guitarist played the solo on Michael Jackson's \"Beat It\"?",
+              "answer": "Eddie Van Halen",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-sledgehammer",
+              "prompt": "Which Peter Gabriel video won a record nine MTV Video Music Awards in 1987?",
+              "answer": "\"Sledgehammer\"",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-physical",
+              "prompt": "Which Olivia Newton-John song spent 10 weeks at No. 1, the longest run of the decade?",
+              "answer": "\"Physical\" (1981)",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-mtv-first",
+              "prompt": "What was the first music video MTV played when it launched in 1981?",
+              "answer": "\"Video Killed the Radio Star\" (The Buggles)",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-kilimanjaro",
+              "prompt": "In Toto's \"Africa\", which African mountain is compared to Mount Olympus?",
+              "answer": "Kilimanjaro",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-money-for-nothing",
+              "prompt": "Which 1985 Dire Straits hit opens with Sting singing \"I want my MTV\"?",
+              "answer": "\"Money for Nothing\"",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-a-cappella",
+              "prompt": "Which 1988 song was the first a cappella song to reach No. 1 on the Hot 100?",
+              "answer": "\"Don't Worry, Be Happy\" (Bobby McFerrin)",
+              "value": 800
+            },
+            {
+              "id": "80s-top-40-johnnie-ray",
+              "prompt": "In \"Come On Eileen\", which 1950s singer is called \"poor old\"?",
+              "answer": "Johnnie Ray",
+              "value": 1000
+            },
+            {
+              "id": "80s-top-40-la-isla-bonita",
+              "prompt": "Which Madonna hit is about dreaming of the island of San Pedro?",
+              "answer": "\"La Isla Bonita\"",
+              "value": 1000
+            },
+            {
+              "id": "80s-top-40-the-revolution",
+              "prompt": "What was the name of Prince's backing band on \"Purple Rain\"?",
+              "answer": "The Revolution",
+              "value": 1000
+            },
+            {
+              "id": "80s-top-40-islands-in-the-stream",
+              "prompt": "Which brothers wrote \"Islands in the Stream\", the 1983 No. 1 for Kenny Rogers and Dolly Parton?",
+              "answer": "The Bee Gees (Barry, Robin and Maurice Gibb)",
+              "value": 1000
+            },
+            {
+              "id": "80s-top-40-barbarella",
+              "prompt": "Which band took its name from a villain in the 1968 sci-fi movie \"Barbarella\"?",
+              "answer": "Duran Duran (from Dr. Durand Durand)",
+              "value": 1000
+            },
+            {
+              "id": "80s-top-40-go-gos",
+              "prompt": "Before \"Heaven Is a Place on Earth\" (1987), Belinda Carlisle sang lead in which band?",
+              "answer": "The Go-Go's",
+              "value": 1000
+            },
+            {
+              "id": "80s-top-40-safety-dance",
+              "prompt": "Who performed the 1983 hit \"The Safety Dance\"?",
+              "answer": "Men Without Hats",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "90s-top-40",
+          "name": "90s Top 40",
+          "questions": [
+            {
+              "id": "90s-top-40-opened-up-my-eyes",
+              "prompt": "In \"The Sign\" (1994), what did the sign open up?",
+              "answer": "Her eyes",
+              "value": 200
+            },
+            {
+              "id": "90s-top-40-all-star",
+              "prompt": "Who performed \"All Star\" (1999)?",
+              "answer": "Smash Mouth",
+              "value": 200
+            },
+            {
+              "id": "90s-top-40-candle-in-the-wind",
+              "prompt": "Elton John reworked \"Candle in the Wind\" in 1997 as a tribute to whom?",
+              "answer": "Diana, Princess of Wales",
+              "value": 200
+            },
+            {
+              "id": "90s-top-40-dont-hurt-me",
+              "prompt": "Finish the line from Haddaway's \"What Is Love\": \"Baby, don't hurt me…\"",
+              "answer": "\"…don't hurt me, no more\"",
+              "value": 200
+            },
+            {
+              "id": "90s-top-40-everybody-dance-now",
+              "prompt": "Which three-word command is the hook of C+C Music Factory's \"Gonna Make You Sweat\" (1990)?",
+              "answer": "\"Everybody dance now!\"",
+              "value": 200
+            },
+            {
+              "id": "90s-top-40-lion-king",
+              "prompt": "Elton John's 1994 hit \"Can You Feel the Love Tonight\" is from which Disney movie?",
+              "answer": "The Lion King",
+              "value": 200
+            },
+            {
+              "id": "90s-top-40-the-sign",
+              "prompt": "Who performed \"The Sign\", Billboard's top song of 1994?",
+              "answer": "Ace of Base",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-iris",
+              "prompt": "Who performed \"Iris\" (1998)?",
+              "answer": "Goo Goo Dolls",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-shrek",
+              "prompt": "Which 2001 animated movie opens with \"All Star\" playing?",
+              "answer": "Shrek",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-friends-theme",
+              "prompt": "The Rembrandts' \"I'll Be There for You\" (1995) is the theme song of which sitcom?",
+              "answer": "Friends",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-go-play",
+              "prompt": "In \"All Star\", once you get your game on, what should you do?",
+              "answer": "Go play",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-batman-forever",
+              "prompt": "Seal's \"Kiss from a Rose\" became a hit in 1995 thanks to which superhero movie?",
+              "answer": "Batman Forever",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-the-boy-is-mine",
+              "prompt": "Which 1998 duet by Brandy and Monica spent 13 weeks at No. 1?",
+              "answer": "\"The Boy Is Mine\"",
+              "value": 400
+            },
+            {
+              "id": "90s-top-40-tears-in-heaven",
+              "prompt": "Eric Clapton wrote which 1992 hit after the death of his four-year-old son?",
+              "answer": "\"Tears in Heaven\"",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-robin-hood",
+              "prompt": "Bryan Adams's \"(Everything I Do) I Do It for You\" was the theme of which 1991 movie?",
+              "answer": "Robin Hood: Prince of Thieves",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-dawsons-creek",
+              "prompt": "Paula Cole's \"I Don't Want to Wait\" was the theme song of which teen drama?",
+              "answer": "Dawson's Creek",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-hold-on",
+              "prompt": "Who performed \"Hold On\" (1990)?",
+              "answer": "Wilson Phillips",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-cant-help-falling",
+              "prompt": "UB40's 1993 No. 1 was a reggae cover of which Elvis Presley ballad?",
+              "answer": "\"Can't Help Falling in Love\"",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-beach-boys",
+              "prompt": "Two members of Wilson Phillips are daughters of Brian Wilson, of which band?",
+              "answer": "The Beach Boys",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-jewel",
+              "prompt": "Which singer-songwriter, raised in Alaska, had hits with \"Who Will Save Your Soul\" and \"You Were Meant for Me\"?",
+              "answer": "Jewel",
+              "value": 600
+            },
+            {
+              "id": "90s-top-40-santa-monica",
+              "prompt": "In Sheryl Crow's \"All I Wanna Do\", she wants to have fun until the sun comes up over which street?",
+              "answer": "Santa Monica Boulevard",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-nothing-compares",
+              "prompt": "Which singer wrote \"Nothing Compares 2 U\", a 1990 No. 1 for Sinéad O'Connor?",
+              "answer": "Prince",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-miss-america",
+              "prompt": "Which singer of \"Save the Best for Last\" (1992) had been the first Black Miss America?",
+              "answer": "Vanessa Williams",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-unforgettable",
+              "prompt": "Natalie Cole's 1991 \"Unforgettable\" was a studio-made duet with which late singer?",
+              "answer": "Her father, Nat King Cole",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-more-than-words",
+              "prompt": "Which hard-rock band reached No. 1 in 1991 with the acoustic ballad \"More Than Words\"?",
+              "answer": "Extreme",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-mmm-mmm",
+              "prompt": "Who performed \"Mmm Mmm Mmm Mmm\" (1993)?",
+              "answer": "Crash Test Dummies",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-slob",
+              "prompt": "In Joan Osborne's \"One of Us\" (1995), what if God was just a what, like one of us?",
+              "answer": "A slob",
+              "value": 800
+            },
+            {
+              "id": "90s-top-40-lisa-loeb",
+              "prompt": "Whose 1994 hit \"Stay (I Missed You)\" was the first No. 1 by an artist without a record deal?",
+              "answer": "Lisa Loeb",
+              "value": 1000
+            },
+            {
+              "id": "90s-top-40-you-get-what-you-give",
+              "prompt": "Who performed \"You Get What You Give\" (1998)?",
+              "answer": "New Radicals",
+              "value": 1000
+            },
+            {
+              "id": "90s-top-40-the-film",
+              "prompt": "In Deep Blue Something's \"Breakfast at Tiffany's\", what is the one thing the couple has in common?",
+              "answer": "They both kind of liked the movie \"Breakfast at Tiffany's\"",
+              "value": 1000
+            },
+            {
+              "id": "90s-top-40-the-festival",
+              "prompt": "Fastball's \"The Way\" (1998) was inspired by an elderly Texas couple who vanished on their way to what?",
+              "answer": "A festival (they were found weeks later, far off course)",
+              "value": 1000
+            },
+            {
+              "id": "90s-top-40-greatest-fan",
+              "prompt": "In Edwin McCain's \"I'll Be\" (1998), he promises to be the greatest what of your life?",
+              "answer": "Fan",
+              "value": 1000
+            },
+            {
+              "id": "90s-top-40-neneh-cherry",
+              "prompt": "Which singer of \"Buffalo Stance\" (1989) is the sister of \"Save Tonight\" singer Eagle-Eye Cherry?",
+              "answer": "Neneh Cherry (his half-sister)",
+              "value": 1000
+            },
+            {
+              "id": "90s-top-40-unbelievable",
+              "prompt": "Which EMF song, a one-word title for something too amazing to be true, was a 1991 No. 1?",
+              "answer": "\"Unbelievable\"",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "2000s-top-40",
+          "name": "2000s Top 40",
+          "questions": [
+            {
+              "id": "2000s-top-40-crazy-in-love",
+              "prompt": "Who performed \"Crazy in Love\" (2003)?",
+              "answer": "Beyoncé (featuring Jay-Z)",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-umbrella",
+              "prompt": "Who performed \"Umbrella\" (2007)?",
+              "answer": "Rihanna (featuring Jay-Z)",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-bananas",
+              "prompt": "Which fruit does Gwen Stefani spell out in \"Hollaback Girl\"?",
+              "answer": "Bananas (B-A-N-A-N-A-S)",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-american-idol",
+              "prompt": "Kelly Clarkson became famous in 2002 by winning the first season of which TV show?",
+              "answer": "American Idol",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-high-school-musical",
+              "prompt": "Which 2006 Disney Channel movie's soundtrack had the hit \"Breaking Free\"?",
+              "answer": "High School Musical",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-colombia",
+              "prompt": "Which country is \"Hips Don't Lie\" singer Shakira from?",
+              "answer": "Colombia",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-birthday",
+              "prompt": "In 50 Cent's \"In da Club\", what is shorty celebrating?",
+              "answer": "Her birthday",
+              "value": 200
+            },
+            {
+              "id": "2000s-top-40-hot-in-herre",
+              "prompt": "Who performed \"Hot in Herre\" (2002)?",
+              "answer": "Nelly",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-stand-up",
+              "prompt": "In Eminem's 2000 hit, what is the real Slim Shady asked to do?",
+              "answer": "Please stand up",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-dont-cha",
+              "prompt": "Which 2005 Pussycat Dolls hit asks if you wish your girlfriend was hot like her?",
+              "answer": "\"Don't Cha\"",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-boots-with-the-fur",
+              "prompt": "In Flo Rida's \"Low\", what do her boots have?",
+              "answer": "Fur (\"boots with the fur\")",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-ring-on-it",
+              "prompt": "In \"Single Ladies\", if you liked it, what should you have done?",
+              "answer": "Put a ring on it",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-just-dance",
+              "prompt": "What was Lady Gaga's debut single, a 2008 song about partying after one drink too many?",
+              "answer": "\"Just Dance\"",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-sk8er-boi",
+              "prompt": "Which 2002 Avril Lavigne hit is about a punk the ballet girl turned down, who becomes a rock star?",
+              "answer": "\"Sk8er Boi\"",
+              "value": 400
+            },
+            {
+              "id": "2000s-top-40-x-factor",
+              "prompt": "\"Bleeding Love\" singer Leona Lewis won which British TV talent show in 2006?",
+              "answer": "The X Factor",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-mr-brightside",
+              "prompt": "Who performed \"Mr. Brightside\"?",
+              "answer": "The Killers",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-bring-me-to-life",
+              "prompt": "Which 2003 Evanescence hit, from the movie \"Daredevil\", begs someone to wake her up inside?",
+              "answer": "\"Bring Me to Life\"",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-in-her-hair",
+              "prompt": "In Train's \"Drops of Jupiter\" (2001), where does she have the drops of Jupiter?",
+              "answer": "In her hair",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-good-night",
+              "prompt": "In \"I Gotta Feeling\" (2009), what kind of night is tonight gonna be?",
+              "answer": "A good night (\"a good, good night\")",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-new-york-city",
+              "prompt": "In \"Hey There Delilah\", which city is Delilah in?",
+              "answer": "New York City",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-it-wasnt-me",
+              "prompt": "Who performed \"It Wasn't Me\" (2000)?",
+              "answer": "Shaggy",
+              "value": 600
+            },
+            {
+              "id": "2000s-top-40-ray-charles",
+              "prompt": "In Kanye West's \"Gold Digger\" (2005), Jamie Foxx imitates which singer?",
+              "answer": "Ray Charles",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-daft-punk",
+              "prompt": "Kanye West's \"Stronger\" (2007) samples which French electronic duo?",
+              "answer": "Daft Punk",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-viva-la-vida",
+              "prompt": "Which 2008 Coldplay No. 1 is sung by a king who has lost his throne?",
+              "answer": "\"Viva la Vida\"",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-ceelo",
+              "prompt": "Gnarls Barkley, of \"Crazy\" (2006), paired producer Danger Mouse with which singer?",
+              "answer": "CeeLo Green",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-a-thousand-miles",
+              "prompt": "Who performed \"A Thousand Miles\" (2002)?",
+              "answer": "Vanessa Carlton",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-british-army",
+              "prompt": "Before \"You're Beautiful\" (2005), James Blunt was an officer in which army?",
+              "answer": "The British Army",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-timbaland",
+              "prompt": "Which producer made, and raps on, Nelly Furtado's \"Promiscuous\" (2006)?",
+              "answer": "Timbaland",
+              "value": 800
+            },
+            {
+              "id": "2000s-top-40-lose-yourself",
+              "prompt": "What was the first rap song to win the Oscar for Best Original Song (2003)?",
+              "answer": "\"Lose Yourself\" (Eminem)",
+              "value": 1000
+            },
+            {
+              "id": "2000s-top-40-tainted-love",
+              "prompt": "Rihanna's 2006 hit \"SOS\" is built on a sample of which 1981 Soft Cell song?",
+              "answer": "\"Tainted Love\"",
+              "value": 1000
+            },
+            {
+              "id": "2000s-top-40-bad-day",
+              "prompt": "Which Daniel Powter song was Billboard's top song of 2006?",
+              "answer": "\"Bad Day\"",
+              "value": 1000
+            },
+            {
+              "id": "2000s-top-40-hanging-by-a-moment",
+              "prompt": "Which Lifehouse song was Billboard's top song of 2001?",
+              "answer": "\"Hanging by a Moment\"",
+              "value": 1000
+            },
+            {
+              "id": "2000s-top-40-stand-by-me",
+              "prompt": "Sean Kingston's \"Beautiful Girls\" (2007) is built on which Ben E. King classic?",
+              "answer": "\"Stand by Me\"",
+              "value": 1000
+            },
+            {
+              "id": "2000s-top-40-rikrok",
+              "prompt": "In Shaggy's \"It Wasn't Me\", which singer plays the man caught cheating, whom Shaggy tells to deny it?",
+              "answer": "Rikrok",
+              "value": 1000
+            },
+            {
+              "id": "2000s-top-40-back-to-black",
+              "prompt": "Which British singer won five Grammys in 2008 for the album \"Back to Black\"?",
+              "answer": "Amy Winehouse",
+              "value": 1000
+            }
+          ]
+        },
+        {
+          "id": "2010s-top-40",
+          "name": "2010s Top 40",
+          "questions": [
+            {
+              "id": "2010s-top-40-old-town-road",
+              "prompt": "Who performed the 2019 hit \"Old Town Road\"?",
+              "answer": "Lil Nas X (the remix adds Billy Ray Cyrus)",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-call-me-maybe",
+              "prompt": "In \"Call Me Maybe\", after \"Hey, I just met you\", what does she hand over?",
+              "answer": "Her number",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-room-without-a-roof",
+              "prompt": "In Pharrell's \"Happy\" (2013), clap along if you feel like a room without a what?",
+              "answer": "A roof",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-gangnam-style",
+              "prompt": "Which 2012 song by Psy was the first YouTube video to reach a billion views?",
+              "answer": "\"Gangnam Style\"",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-haters",
+              "prompt": "In Taylor Swift's \"Shake It Off\", the players gonna play and the haters gonna do what?",
+              "answer": "Hate",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-frozen",
+              "prompt": "Idina Menzel's \"Let It Go\" is from which 2013 Disney movie?",
+              "answer": "Frozen",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-hello",
+              "prompt": "Who performed \"Hello\" (2015)?",
+              "answer": "Adele",
+              "value": 200
+            },
+            {
+              "id": "2010s-top-40-uptown-funk",
+              "prompt": "Who performed \"Uptown Funk\" (2014)?",
+              "answer": "Mark Ronson (featuring Bruno Mars)",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-slowly",
+              "prompt": "What does \"Despacito\", the 2017 hit by Luis Fonsi and Daddy Yankee, mean in English?",
+              "answer": "Slowly",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-best-new-artist",
+              "prompt": "\"Thrift Shop\" duo Macklemore & Ryan Lewis beat Kendrick Lamar for which Grammy in 2014?",
+              "answer": "Best New Artist",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-new-zealand",
+              "prompt": "Which country is \"Royals\" singer Lorde from?",
+              "answer": "New Zealand",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-shape-of-you",
+              "prompt": "Who performed \"Shape of You\" (2017)?",
+              "answer": "Ed Sheeran",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-no-treble",
+              "prompt": "Meghan Trainor is all about that bass, and no what?",
+              "answer": "Treble",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-left-shark",
+              "prompt": "Which backup dancer became a meme after Katy Perry's 2015 Super Bowl halftime show?",
+              "answer": "Left Shark",
+              "value": 400
+            },
+            {
+              "id": "2010s-top-40-pumped-up-kicks",
+              "prompt": "Who performed \"Pumped Up Kicks\" (2011)?",
+              "answer": "Foster the People",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-glee",
+              "prompt": "A cover on which Fox musical TV show helped make fun.'s \"We Are Young\" a hit?",
+              "answer": "Glee",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-body-paint",
+              "prompt": "In the video for Gotye's \"Somebody That I Used to Know\" (2011), what slowly covers the two singers?",
+              "answer": "Body paint (it blends them into the background)",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-despicable-me-2",
+              "prompt": "Pharrell's \"Happy\" first appeared in which 2013 animated movie?",
+              "answer": "Despicable Me 2",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-nae-nae",
+              "prompt": "In Silentó's \"Watch Me\" (2015), after \"watch me whip\", what's the next dance?",
+              "answer": "The Nae Nae",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-halsey",
+              "prompt": "Which singer duets with The Chainsmokers on \"Closer\", No. 1 for 12 weeks in 2016?",
+              "answer": "Halsey",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-blinding-lights",
+              "prompt": "Which 2019 song by The Weeknd was later named Billboard's top Hot 100 song of all time?",
+              "answer": "\"Blinding Lights\"",
+              "value": 600
+            },
+            {
+              "id": "2010s-top-40-black-beatles",
+              "prompt": "Which Rae Sremmurd song went to No. 1 in 2016 thanks to the viral Mannequin Challenge?",
+              "answer": "\"Black Beatles\" (featuring Gucci Mane)",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-nineteen-weeks",
+              "prompt": "\"Old Town Road\" set a record in 2019 by spending how many weeks at No. 1?",
+              "answer": "19",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-one-dance",
+              "prompt": "Which Drake song spent 10 weeks at No. 1 in 2016?",
+              "answer": "\"One Dance\"",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-harlem-shake",
+              "prompt": "Which 2013 Baauer track went to No. 1 as a viral dance-video meme?",
+              "answer": "\"Harlem Shake\"",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-fancy",
+              "prompt": "Who performed \"Fancy\" (2014) with Charli XCX?",
+              "answer": "Iggy Azalea",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-jamaica",
+              "prompt": "Which Caribbean country is \"Cheerleader\" (2015) singer OMI from?",
+              "answer": "Jamaica",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-party-rock-anthem",
+              "prompt": "Which 2011 LMFAO No. 1 says that every day they're shufflin'?",
+              "answer": "\"Party Rock Anthem\"",
+              "value": 800
+            },
+            {
+              "id": "2010s-top-40-blurred-lines",
+              "prompt": "A 2015 jury found that \"Blurred Lines\" copied which Marvin Gaye song?",
+              "answer": "\"Got to Give It Up\"",
+              "value": 1000
+            },
+            {
+              "id": "2010s-top-40-lorde-age",
+              "prompt": "How old was Lorde when \"Royals\" reached No. 1 in 2013?",
+              "answer": "16",
+              "value": 1000
+            },
+            {
+              "id": "2010s-top-40-first-taylor-no-1",
+              "prompt": "What was Taylor Swift's first No. 1 on the Hot 100 (2012)?",
+              "answer": "\"We Are Never Ever Getting Back Together\"",
+              "value": 1000
+            },
+            {
+              "id": "2010s-top-40-bad-guy",
+              "prompt": "Which Billie Eilish song ended the record run of \"Old Town Road\" at No. 1 in 2019?",
+              "answer": "\"Bad Guy\"",
+              "value": 1000
+            },
+            {
+              "id": "2010s-top-40-tik-tok",
+              "prompt": "Which Ke$ha song was Billboard's top song of 2010?",
+              "answer": "\"TiK ToK\"",
+              "value": 1000
+            },
+            {
+              "id": "2010s-top-40-chandelier",
+              "prompt": "Which Sia song's video stars young dancer Maddie Ziegler in a blonde wig and a flesh-colored leotard?",
+              "answer": "\"Chandelier\"",
+              "value": 1000
+            },
+            {
+              "id": "2010s-top-40-bieber-tweet",
+              "prompt": "Which pop star's 2011 tweet about \"Call Me Maybe\" helped launch Carly Rae Jepsen's career?",
+              "answer": "Justin Bieber",
+              "value": 1000
+            }
+          ]
         }
       ]
     }
